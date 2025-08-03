@@ -1,6 +1,7 @@
 import { NSFGrant } from '@shared/schema';
-import { User, University, MapPin, Calendar } from 'lucide-react';
+import { User, University, MapPin, Calendar, ExternalLink } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 
 interface GrantCardProps {
   grant: NSFGrant;
@@ -40,13 +41,22 @@ export default function GrantCard({ grant, isNew }: GrantCardProps) {
     }
   };
 
+  const getNSFAwardURL = (awardId: string) => {
+    return `https://www.nsf.gov/awardsearch/showAward?AWD_ID=${awardId}`;
+  };
+
   return (
     <div className="p-6 hover:bg-gray-50 transition-colors border-b border-gray-200">
       <div className="flex items-start justify-between">
         <div className="flex-1 min-w-0">
           <div className="flex items-center space-x-3 mb-2">
             <h3 className="text-lg font-medium text-gray-900 truncate">
-              <a href="#" className="hover:text-primary transition-colors">
+              <a 
+                href={getNSFAwardURL(grant.id)} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="hover:text-primary transition-colors"
+              >
                 {grant.title}
               </a>
             </h3>
@@ -94,14 +104,30 @@ export default function GrantCard({ grant, isNew }: GrantCardProps) {
         </div>
         
         <div className="ml-6 flex-shrink-0 text-right">
-          <div className="text-lg font-semibold text-gray-900">
+          <div className="text-lg font-semibold text-gray-900 mb-2">
             {formatCurrency(grant.fundsObligatedAmt)}
           </div>
           {grant.expDate && grant.startDate && (
-            <div className="text-sm text-gray-600">
+            <div className="text-sm text-gray-600 mb-3">
               {Math.ceil((new Date(grant.expDate).getTime() - new Date(grant.startDate).getTime()) / (1000 * 60 * 60 * 24 * 365))} years
             </div>
           )}
+          <Button
+            size="sm"
+            variant="outline"
+            asChild
+            className="text-xs"
+          >
+            <a 
+              href={getNSFAwardURL(grant.id)} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="flex items-center space-x-1"
+            >
+              <span>View Details</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
+          </Button>
         </div>
       </div>
     </div>
