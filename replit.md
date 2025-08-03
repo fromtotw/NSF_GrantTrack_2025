@@ -1,0 +1,100 @@
+# Overview
+
+This is a full-stack NSF Grants Explorer application that provides a modern web interface for browsing, filtering, and analyzing National Science Foundation research grants. The application fetches grant data from the NSF API, stores it locally using a file-based system, and presents it through an intuitive dashboard with advanced filtering and search capabilities.
+
+The system is built as a React frontend with an Express.js backend, featuring a comprehensive UI component library and real-time data management capabilities.
+
+# User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+# System Architecture
+
+## Frontend Architecture
+- **Framework**: React 18 with TypeScript
+- **Routing**: Wouter for lightweight client-side routing
+- **UI Components**: Comprehensive shadcn/ui component library with Radix UI primitives
+- **Styling**: Tailwind CSS with CSS custom properties for theming
+- **State Management**: TanStack Query for server state management
+- **HTTP Client**: Axios for API requests
+- **Build Tool**: Vite with React plugin
+
+## Backend Architecture
+- **Runtime**: Node.js with Express.js server
+- **Language**: TypeScript with ES modules
+- **API Pattern**: RESTful API design
+- **File Storage**: JSON-based file system for grant data storage
+- **Data Processing**: In-memory filtering and pagination
+- **External API Integration**: NSF Awards API for data fetching
+
+## Data Storage Solutions
+- **Primary Storage**: File-based JSON storage organized by grant categories
+- **Database Configuration**: Drizzle ORM configured for PostgreSQL (prepared but not actively used)
+- **Data Organization**: Grants stored in category-specific JSON files for efficient loading
+- **Caching Strategy**: In-memory data caching with periodic refresh capabilities
+
+## Authentication and Authorization
+- **Current State**: No authentication implemented
+- **Session Management**: Express session configuration present but not utilized
+- **Security**: Basic CORS and request logging middleware
+
+## External Service Integrations
+- **NSF API**: Direct integration with National Science Foundation Awards API
+- **Data Refresh**: Manual and automated data synchronization from NSF endpoints
+- **Error Handling**: Comprehensive error handling for external API failures
+
+## Key Architectural Decisions
+
+### File-Based Storage Choice
+- **Problem**: Need for fast data access without database complexity
+- **Solution**: JSON file storage organized by grant categories
+- **Rationale**: Simplifies deployment, reduces infrastructure requirements, and provides adequate performance for read-heavy workloads
+- **Trade-offs**: Limited scalability but sufficient for current data volumes
+
+### React Query Integration
+- **Problem**: Complex client-server state synchronization
+- **Solution**: TanStack Query for declarative data fetching and caching
+- **Benefits**: Automatic background updates, optimistic updates, and comprehensive error handling
+
+### Component Library Strategy
+- **Problem**: Need for consistent, accessible UI components
+- **Solution**: shadcn/ui with Radix UI primitives
+- **Benefits**: Pre-built accessible components, consistent design system, and TypeScript support
+
+### Monolithic File Structure
+- **Problem**: Separation of concerns between frontend and backend
+- **Solution**: Unified project structure with shared TypeScript schemas
+- **Benefits**: Simplified development, shared type definitions, and reduced code duplication
+
+# External Dependencies
+
+## Core Framework Dependencies
+- **React 18**: Frontend framework with modern hooks and concurrent features
+- **Express.js**: Backend web server framework
+- **TypeScript**: Type-safe development across frontend and backend
+- **Vite**: Fast build tool and development server
+
+## UI and Styling
+- **Tailwind CSS**: Utility-first CSS framework
+- **Radix UI**: Accessible component primitives
+- **shadcn/ui**: Pre-built component library
+- **Lucide React**: Icon library for consistent iconography
+
+## Data Management
+- **TanStack Query**: Server state management and caching
+- **Drizzle ORM**: Database toolkit (configured for PostgreSQL)
+- **Zod**: Schema validation for runtime type checking
+- **Axios**: HTTP client for API requests
+
+## Development Tools
+- **Drizzle Kit**: Database migration and schema management
+- **PostCSS**: CSS processing with Autoprefixer
+- **ESBuild**: Fast JavaScript bundler for production builds
+
+## External APIs
+- **NSF Awards API**: Primary data source for grant information
+- **Neon Database**: Serverless PostgreSQL (configured but not actively used)
+
+## Development Environment
+- **Replit Integration**: Development environment with hot reloading and error overlays
+- **TypeScript Configuration**: Strict type checking with path mapping for clean imports

@@ -1,0 +1,145 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { grantFiltersSchema } from "@shared/schema";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Refresh grants data from NSF API
+  app.post("/api/grants/refresh", async (req, res) => {
+    try {
+      await storage.refreshGrantsData();
+      res.json({ success: true, message: "Data refreshed successfully" });
+    } catch (error) {
+      console.error('Error refreshing data:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: error instanceof Error ? error.message : "Failed to refresh data" 
+      });
+    }
+  });
+
+  // Get grants with filtering
+  app.get("/api/grants", async (req, res) => {
+    try {
+      const filters = grantFiltersSchema.parse({
+        searchQuery: req.query.searchQuery,
+        dateFrom: req.query.dateFrom,
+        dateTo: req.query.dateTo,
+        fundPrograms: req.query.fundPrograms ? 
+          (Array.isArray(req.query.fundPrograms) ? req.query.fundPrograms : [req.query.fundPrograms]) : 
+          undefined,
+        minAmount: req.query.minAmount ? Number(req.query.minAmount) : undefined,
+        maxAmount: req.query.maxAmount ? Number(req.query.maxAmount) : undefined,
+        selectedState: req.query.selectedState,
+        amountRange: req.query.amountRange,
+        sortBy: req.query.sortBy,
+        page: req.query.page ? Number(req.query.page) : undefined,
+        pageSize: req.query.pageSize ? Number(req.query.pageSize) : undefined
+      });
+
+      const result = await storage.getGrants(filters);
+      res.json(result);
+    } catch (error) {
+      console.error('Error fetching grants:', error);
+      res.status(500).json({ 
+        message: "Failed to fetch grants",
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      });
+    }
+  });
+
+  // Get statistics
+  app.get("/api/stats", async (req, res) => {
+    try {
+      const stats = await storage.getStats();
+      if (!stats) {
+        res.json({
+          totalGrants: 0,
+          totalFunding: 0,
+          uniqueInstitutions: 0,
+          newGrants: 0,
+          lastUpdated: new Date().toISOString()
+        });
+      } else {
+        res.json(stats);
+      }
+    } catch (error) {
+      console.error('Error fetching stats:', error);
+      res.status(500).json({ 
+        message: "Failed to fetch statistics",
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      });
+    }
+  });
+
+  // Get available categories
+  app.get("/api/categories", async (req, res) => {
+    try {
+      const categories = await storage.getCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      res.status(500).json({ 
+        message: "Failed to fetch categories",
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      });
+    }
+  });
+
+  // Export grants data
+  app.get("/api/grants/export", async (req, res) => {
+    try {
+      const filters = grantFiltersSchema.parse({
+        searchQuery: req.query.searchQuery,
+        dateFrom: req.query.dateFrom,
+        dateTo: req.query.dateTo,
+        fundPrograms: req.query.fundPrograms ? 
+          (Array.isArray(req.query.fundPrograms) ? req.query.fundPrograms : [req.query.fundPrograms]) : 
+          undefined,
+        minAmount: req.query.minAmount ? Number(req.query.minAmount) : undefined,
+        maxAmount: req.query.maxAmount ? Number(req.query.maxAmount) : undefined,
+        selectedState: req.query.selectedState,
+        sortBy: req.query.sortBy
+      });
+
+      const { grants } = await storage.getGrants(filters);
+      
+      // Convert to CSV format
+      const headers = [
+        'ID', 'Title', 'PI Name', 'Institution', 'City', 'State', 
+        'Funding Amount', 'Award Date', 'Program', 'Category'
+      ];
+      
+      const csvRows = [
+        headers.join(','),
+        ...grants.map(grant => [
+          grant.id,
+          `"${grant.title.replace(/"/g, '""')}"`,
+          `"${grant.piFirstName} ${grant.piLastName}"`,
+          `"${grant.awardeeName.replace(/"/g, '""')}"`,
+          grant.awardeeCity,
+          grant.awardeeStateCode,
+          grant.fundsObligatedAmt,
+          grant.date,
+          `"${grant.fundProgramName?.replace(/"/g, '""') || ''}"`,
+          grant.category
+        ].join(','))
+      ];
+
+      const csvContent = csvRows.join('\n');
+      
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', 'attachment; filename=nsf_grants.csv');
+      res.send(csvContent);
+    } catch (error) {
+      console.error('Error exporting grants:', error);
+      res.status(500).json({ 
+        message: "Failed to export grants",
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

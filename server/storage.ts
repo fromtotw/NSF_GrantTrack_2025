@@ -1,0 +1,125 @@
+import { NSFGrant, InsertGrant, GrantFilters, GrantStats } from "@shared/schema";
+import { FileManager } from './services/fileManager';
+import { NSFApiService } from './services/nsfApi';
+
+export interface IStorage {
+  refreshGrantsData(): Promise<void>;
+  getGrants(filters?: GrantFilters): Promise<{ grants: NSFGrant[]; total: number }>;
+  getStats(): Promise<GrantStats | null>;
+  getCategories(): Promise<string[]>;
+}
+
+export class MemStorage implements IStorage {
+  private fileManager: FileManager;
+  private nsfApi: NSFApiService;
+
+  constructor() {
+    this.fileManager = new FileManager();
+    this.nsfApi = new NSFApiService();
+  }
+
+  async refreshGrantsData(): Promise<void> {
+    try {
+      console.log('Starting NSF grants data refresh...');
+      const newGrants = await this.nsfApi.fetchLastMonthGrants();
+      await this.fileManager.saveGrantsByCategory(newGrants);
+      console.log('Data refresh completed successfully');
+    } catch (error) {
+      console.error('Error refreshing grants data:', error);
+      throw error;
+    }
+  }
+
+  async getGrants(filters?: GrantFilters): Promise<{ grants: NSFGrant[]; total: number }> {
+    let grants = await this.fileManager.loadAllGrants();
+    
+    if (!filters) {
+      return { grants: grants.slice(0, 25), total: grants.length };
+    }
+
+    // Apply filters
+    if (filters.searchQuery) {
+      const query = filters.searchQuery.toLowerCase();
+      grants = grants.filter(grant => 
+        grant.title.toLowerCase().includes(query) ||
+        grant.awardeeName.toLowerCase().includes(query) ||
+        grant.piFirstName.toLowerCase().includes(query) ||
+        grant.piLastName.toLowerCase().includes(query) ||
+        grant.abstractText?.toLowerCase().includes(query)
+      );
+    }
+
+    if (filters.dateFrom || filters.dateTo) {
+      grants = grants.filter(grant => {
+        const grantDate = new Date(grant.date);
+        const fromDate = filters.dateFrom ? new Date(filters.dateFrom) : new Date('1900-01-01');
+        const toDate = filters.dateTo ? new Date(filters.dateTo) : new Date('2100-01-01');
+        return grantDate >= fromDate && grantDate <= toDate;
+      });
+    }
+
+    if (filters.fundPrograms && filters.fundPrograms.length > 0) {
+      grants = grants.filter(grant => 
+        filters.fundPrograms!.some(program => 
+          grant.category.toLowerCase().includes(program.toLowerCase())
+        )
+      );
+    }
+
+    if (filters.minAmount || filters.maxAmount) {
+      grants = grants.filter(grant => {
+        const amount = parseInt(grant.fundsObligatedAmt.replace(/[^\d]/g, '')) || 0;
+        const min = filters.minAmount || 0;
+        const max = filters.maxAmount || Number.MAX_SAFE_INTEGER;
+        return amount >= min && amount <= max;
+      });
+    }
+
+    if (filters.selectedState) {
+      grants = grants.filter(grant => 
+        grant.awardeeStateCode === filters.selectedState
+      );
+    }
+
+    // Apply sorting
+    if (filters.sortBy) {
+      grants.sort((a, b) => {
+        switch (filters.sortBy) {
+          case 'date':
+            return new Date(b.date).getTime() - new Date(a.date).getTime();
+          case 'amount':
+            const amountA = parseInt(a.fundsObligatedAmt.replace(/[^\d]/g, '')) || 0;
+            const amountB = parseInt(b.fundsObligatedAmt.replace(/[^\d]/g, '')) || 0;
+            return amountB - amountA;
+          case 'title':
+            return a.title.localeCompare(b.title);
+          case 'institution':
+            return a.awardeeName.localeCompare(b.awardeeName);
+          default:
+            return 0;
+        }
+      });
+    } else {
+      // Default sort by date (newest first)
+      grants.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    }
+
+    const total = grants.length;
+    const page = filters.page || 1;
+    const pageSize = filters.pageSize || 25;
+    const startIndex = (page - 1) * pageSize;
+    const paginatedGrants = grants.slice(startIndex, startIndex + pageSize);
+
+    return { grants: paginatedGrants, total };
+  }
+
+  async getStats(): Promise<GrantStats | null> {
+    return await this.fileManager.loadStats();
+  }
+
+  async getCategories(): Promise<string[]> {
+    return await this.fileManager.getGrantCategories();
+  }
+}
+
+export const storage = new MemStorage();
