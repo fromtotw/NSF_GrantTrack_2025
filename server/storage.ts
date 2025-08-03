@@ -4,18 +4,22 @@ import { NSFApiService } from './services/nsfApi';
 
 export interface IStorage {
   refreshGrantsData(): Promise<void>;
+  fetchAllHistoricalData(): Promise<void>;
   getGrants(filters?: GrantFilters): Promise<{ grants: NSFGrant[]; total: number }>;
   getStats(): Promise<GrantStats | null>;
   getCategories(): Promise<string[]>;
+  startAutoRefresh(): void;
 }
 
 export class MemStorage implements IStorage {
   private fileManager: FileManager;
   private nsfApi: NSFApiService;
+  private refreshInterval: NodeJS.Timeout | null = null;
 
   constructor() {
     this.fileManager = new FileManager();
     this.nsfApi = new NSFApiService();
+    this.startAutoRefresh();
   }
 
   async refreshGrantsData(): Promise<void> {
@@ -30,8 +34,23 @@ export class MemStorage implements IStorage {
     }
   }
 
+  async fetchAllHistoricalData(): Promise<void> {
+    try {
+      console.log('Starting to fetch all historical NSF grants data from January 2023...');
+      await this.nsfApi.fetchAllHistoricalGrants();
+      console.log('Historical data fetch completed successfully');
+    } catch (error) {
+      console.error('Error fetching historical grants data:', error);
+      throw error;
+    }
+  }
+
   async getGrants(filters?: GrantFilters): Promise<{ grants: NSFGrant[]; total: number }> {
-    let grants = await this.fileManager.loadAllGrants();
+    // Try to load from monthly files first, fallback to category files
+    let grants = await this.fileManager.loadGrantsFromMonthlyFiles();
+    if (grants.length === 0) {
+      grants = await this.fileManager.loadAllGrants();
+    }
     
     if (!filters) {
       return { grants: grants.slice(0, 25), total: grants.length };
@@ -118,7 +137,35 @@ export class MemStorage implements IStorage {
   }
 
   async getCategories(): Promise<string[]> {
-    return await this.fileManager.getGrantCategories();
+    // Get both old category files and new monthly files
+    const categories = await this.fileManager.getGrantCategories();
+    const monthlyFiles = await this.fileManager.getMonthlyFiles();
+    return [...categories, ...monthlyFiles];
+  }
+
+  startAutoRefresh(): void {
+    // Refresh every 3 days (3 * 24 * 60 * 60 * 1000 milliseconds)
+    const threeDaysInMs = 3 * 24 * 60 * 60 * 1000;
+    
+    console.log('Starting automatic refresh every 3 days...');
+    
+    this.refreshInterval = setInterval(async () => {
+      try {
+        console.log('Running scheduled data refresh...');
+        await this.refreshGrantsData();
+        console.log('Scheduled refresh completed successfully');
+      } catch (error) {
+        console.error('Error in scheduled refresh:', error);
+      }
+    }, threeDaysInMs);
+  }
+
+  stopAutoRefresh(): void {
+    if (this.refreshInterval) {
+      clearInterval(this.refreshInterval);
+      this.refreshInterval = null;
+      console.log('Automatic refresh stopped');
+    }
   }
 }
 

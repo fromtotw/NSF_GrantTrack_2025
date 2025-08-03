@@ -5,11 +5,13 @@ import { NSFGrant, GrantStats } from '@shared/schema';
 export class FileManager {
   private dataDir = path.join(process.cwd(), 'data');
   private grantsDir = path.join(this.dataDir, 'grants');
+  private monthlyDir = path.join(this.dataDir, 'monthly_grants');
 
   async ensureDirectories(): Promise<void> {
     try {
       await fs.mkdir(this.dataDir, { recursive: true });
       await fs.mkdir(this.grantsDir, { recursive: true });
+      await fs.mkdir(this.monthlyDir, { recursive: true });
     } catch (error) {
       console.error('Error creating directories:', error);
     }
@@ -60,7 +62,18 @@ export class FileManager {
   }
 
   private async saveStats(newGrants: NSFGrant[]): Promise<void> {
-    const allGrants = await this.loadAllGrants();
+    // Load grants from both monthly files and category files
+    const monthlyGrants = await this.loadGrantsFromMonthlyFiles();
+    const categoryGrants = await this.loadAllGrants();
+    
+    // Combine and deduplicate grants by ID
+    const allGrantsMap = new Map<string, NSFGrant>();
+    
+    [...monthlyGrants, ...categoryGrants].forEach(grant => {
+      allGrantsMap.set(grant.id, grant);
+    });
+    
+    const allGrants = Array.from(allGrantsMap.values());
     
     const stats: GrantStats = {
       totalGrants: allGrants.length,
@@ -122,6 +135,112 @@ export class FileManager {
     }
   }
 
+  async saveGrantsForMonth(grants: NSFGrant[], year: number, month: number): Promise<void> {
+    await this.ensureDirectories();
+    
+    const monthKey = `${year}-${String(month).padStart(2, '0')}`;
+    const filename = `${monthKey}.csv`;
+    const filepath = path.join(this.monthlyDir, filename);
+    
+    try {
+      // Convert grants to CSV format
+      const csvHeader = 'id,agency,title,abstractText,awardeeCity,awardeeName,awardeeStateCode,awardeeZipCode,date,startDate,expDate,fundsObligatedAmt,estimatedTotalAmt,piFirstName,piLastName,piEmail,fundProgramName,cfdaNumber,transType,perfCity,perfStateCode,perfLocation,coPDPI,poName,poEmail,poPhone,primaryProgram,fetchedAt,category\n';
+      
+      const csvRows = grants.map(grant => {
+        // Escape commas and quotes in text fields
+        const escapeCSV = (value: string) => {
+          if (value.includes(',') || value.includes('"') || value.includes('\n')) {
+            return `"${value.replace(/"/g, '""')}"`;
+          }
+          return value;
+        };
+        
+        return [
+          grant.id,
+          grant.agency,
+          escapeCSV(grant.title),
+          escapeCSV(grant.abstractText || ''),
+          escapeCSV(grant.awardeeCity || ''),
+          escapeCSV(grant.awardeeName),
+          grant.awardeeStateCode || '',
+          grant.awardeeZipCode || '',
+          grant.date || '',
+          grant.startDate || '',
+          grant.expDate || '',
+          grant.fundsObligatedAmt,
+          grant.estimatedTotalAmt,
+          escapeCSV(grant.piFirstName || ''),
+          escapeCSV(grant.piLastName || ''),
+          grant.piEmail || '',
+          escapeCSV(grant.fundProgramName || ''),
+          grant.cfdaNumber || '',
+          grant.transType || '',
+          escapeCSV(grant.perfCity || ''),
+          grant.perfStateCode || '',
+          escapeCSV(grant.perfLocation || ''),
+          escapeCSV(grant.coPDPI || ''),
+          escapeCSV(grant.poName || ''),
+          grant.poEmail || '',
+          grant.poPhone || '',
+          escapeCSV(grant.primaryProgram || ''),
+          grant.fetchedAt,
+          escapeCSV(grant.category)
+        ].join(',');
+      });
+      
+      const csvContent = csvHeader + csvRows.join('\n');
+      await fs.writeFile(filepath, csvContent);
+      
+      console.log(`Saved ${grants.length} grants to ${filename}`);
+      
+      // Also save as JSON for easier loading in the app
+      const jsonFilepath = path.join(this.monthlyDir, `${monthKey}.json`);
+      await fs.writeFile(jsonFilepath, JSON.stringify(grants, null, 2));
+      
+      // Update global stats after saving monthly data
+      await this.saveStats(grants);
+      
+    } catch (error) {
+      console.error(`Error saving grants for ${monthKey}:`, error);
+    }
+  }
+
+  async loadGrantsFromMonthlyFiles(): Promise<NSFGrant[]> {
+    await this.ensureDirectories();
+    
+    try {
+      const files = await fs.readdir(this.monthlyDir);
+      const jsonFiles = files.filter(file => file.endsWith('.json'));
+      
+      const allGrants: NSFGrant[] = [];
+      const seenIds = new Set<string>();
+      
+      for (const file of jsonFiles) {
+        try {
+          const filepath = path.join(this.monthlyDir, file);
+          const data = await fs.readFile(filepath, 'utf-8');
+          const grants: NSFGrant[] = JSON.parse(data);
+          
+          // Add only unique grants based on ID
+          grants.forEach(grant => {
+            if (!seenIds.has(grant.id)) {
+              seenIds.add(grant.id);
+              allGrants.push(grant);
+            }
+          });
+        } catch (error) {
+          console.error(`Error reading monthly file ${file}:`, error);
+        }
+      }
+      
+      console.log(`Loaded ${allGrants.length} grants from ${jsonFiles.length} monthly files`);
+      return allGrants;
+    } catch (error) {
+      console.error('Error loading grants from monthly files:', error);
+      return [];
+    }
+  }
+
   async getGrantCategories(): Promise<string[]> {
     await this.ensureDirectories();
     
@@ -130,6 +249,20 @@ export class FileManager {
       return files
         .filter(file => file.endsWith('.json'))
         .map(file => file.replace('.json', ''));
+    } catch (error) {
+      return [];
+    }
+  }
+
+  async getMonthlyFiles(): Promise<string[]> {
+    await this.ensureDirectories();
+    
+    try {
+      const files = await fs.readdir(this.monthlyDir);
+      return files
+        .filter(file => file.endsWith('.csv'))
+        .map(file => file.replace('.csv', ''))
+        .sort(); // Sort chronologically
     } catch (error) {
       return [];
     }

@@ -31,6 +31,11 @@ export const grantsApi = {
     return response.json();
   },
 
+  async fetchHistoricalData(): Promise<{ success: boolean; message: string }> {
+    const response = await apiRequest('POST', '/api/grants/fetch-historical');
+    return response.json();
+  },
+
   async getStats(): Promise<GrantStats> {
     const response = await apiRequest('GET', '/api/stats');
     return response.json();

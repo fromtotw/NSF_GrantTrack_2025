@@ -18,6 +18,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Fetch all historical data from January 2023 to today
+  app.post("/api/grants/fetch-historical", async (req, res) => {
+    try {
+      // Send immediate response since this is a long-running operation
+      res.json({ success: true, message: "Historical data fetch started. This may take several minutes..." });
+      
+      // Start the historical fetch in the background
+      storage.fetchAllHistoricalData().catch(error => {
+        console.error('Background historical fetch failed:', error);
+      });
+    } catch (error) {
+      console.error('Error starting historical data fetch:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: error instanceof Error ? error.message : "Failed to start historical data fetch" 
+      });
+    }
+  });
+
   // Get grants with filtering
   app.get("/api/grants", async (req, res) => {
     try {

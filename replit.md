@@ -9,11 +9,13 @@ The system is built as a React frontend with an Express.js backend, featuring a 
 ## August 3, 2025
 - ✅ **NSF Grants Dashboard Completed**: Built comprehensive React + Express.js dashboard
 - ✅ **Real Data Integration**: Successfully fetched 2,157 NSF grants from last month ($1.1B+ in funding)
-- ✅ **File-Based Storage**: Implemented categorized text file storage organized by discipline and state
+- ✅ **Monthly File Storage**: Changed from category-based to monthly CSV/JSON file organization
+- ✅ **Historical Data Fetch**: Added functionality to download ALL grants from January 2023 to present
+- ✅ **Automatic Refresh**: Implemented 3-day automatic refresh cycle (no manual refresh needed)
 - ✅ **Advanced Filtering**: Added search, date range, funding amount, and category filters
 - ✅ **Responsive UI**: Created dashboard with grant cards, statistics, and pagination
 - ✅ **NSF API Integration**: Connected to live NSF Awards API with rate limiting and error handling
-- ✅ **Data Organization**: Grants automatically categorized by research area (Computer Science, Biology, Engineering, etc.) and state
+- ✅ **Data Organization**: Grants organized by month with CSV export and JSON loading capabilities
 
 # User Preferences
 
@@ -39,10 +41,11 @@ Preferred communication style: Simple, everyday language.
 - **External API Integration**: NSF Awards API for data fetching
 
 ## Data Storage Solutions
-- **Primary Storage**: File-based JSON storage organized by grant categories
-- **Database Configuration**: Drizzle ORM configured for PostgreSQL (prepared but not actively used)
-- **Data Organization**: Grants stored in category-specific JSON files for efficient loading
-- **Caching Strategy**: In-memory data caching with periodic refresh capabilities
+- **Primary Storage**: File-based CSV/JSON storage organized by month (YYYY-MM format)
+- **Database Configuration**: Drizzle ORM configured for PostgreSQL (not used per user preference)
+- **Data Organization**: Grants stored in monthly CSV files with JSON copies for efficient loading
+- **Historical Coverage**: Complete data from January 2023 to present day
+- **Automatic Refresh**: Background refresh every 3 days with no manual intervention needed
 
 ## Authentication and Authorization
 - **Current State**: No authentication implemented
