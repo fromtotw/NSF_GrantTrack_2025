@@ -85,13 +85,21 @@ export class FileManager {
       const jsonFiles = files.filter(file => file.endsWith('.json'));
       
       const allGrants: NSFGrant[] = [];
+      const seenIds = new Set<string>();
       
       for (const file of jsonFiles) {
         try {
           const filepath = path.join(this.grantsDir, file);
           const data = await fs.readFile(filepath, 'utf-8');
           const grants: NSFGrant[] = JSON.parse(data);
-          allGrants.push(...grants);
+          
+          // Add only unique grants based on ID
+          grants.forEach(grant => {
+            if (!seenIds.has(grant.id)) {
+              seenIds.add(grant.id);
+              allGrants.push(grant);
+            }
+          });
         } catch (error) {
           console.error(`Error reading file ${file}:`, error);
         }

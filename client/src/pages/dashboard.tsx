@@ -84,15 +84,15 @@ export default function Dashboard() {
 
   // Auto-apply filters for pagination and sorting
   useEffect(() => {
-    if (appliedFilters.page !== filters.page || appliedFilters.sortBy !== filters.sortBy) {
+    if (appliedFilters.sortBy !== filters.sortBy || appliedFilters.pageSize !== filters.pageSize) {
       setAppliedFilters(prev => ({
         ...prev,
-        page: filters.page,
         sortBy: filters.sortBy,
-        pageSize: filters.pageSize
+        pageSize: filters.pageSize,
+        page: 1 // Reset to page 1 when sort or page size changes
       }));
     }
-  }, [filters.page, filters.sortBy, filters.pageSize, appliedFilters.page, appliedFilters.sortBy]);
+  }, [filters.sortBy, filters.pageSize, appliedFilters.sortBy, appliedFilters.pageSize]);
 
   if (grantsError) {
     return (
@@ -146,7 +146,7 @@ export default function Dashboard() {
           <MainContent
             grants={grantsData?.grants || []}
             total={grantsData?.total || 0}
-            filters={filters}
+            filters={appliedFilters}
             onFiltersChange={handleAppliedFiltersChange}
             isLoading={grantsLoading}
           />

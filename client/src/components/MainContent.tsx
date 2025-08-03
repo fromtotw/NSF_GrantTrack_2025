@@ -181,9 +181,9 @@ export default function MainContent({
             </div>
           ) : (
             <div>
-              {grants.map((grant) => (
+              {grants.map((grant, index) => (
                 <GrantCard 
-                  key={grant.id} 
+                  key={`${grant.id}-${index}`} 
                   grant={grant} 
                   isNew={isNewGrant(grant)}
                 />
