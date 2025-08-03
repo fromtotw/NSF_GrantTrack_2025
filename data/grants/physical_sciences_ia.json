@@ -1,0 +1,72 @@
+[
+  {
+    "id": "2510779",
+    "agency": "NSF",
+    "title": "Plasma Seismology: Fully Exploiting Velocity Distributions to Recover Spatial Electric Field Structure",
+    "abstractText": "This award supports development of a novel space plasma measurement methodology called plasma seismology that uses measurements of the velocity distribution function of particles at a single point in space to reconstruct the variation of the electric field over an extended spatial region. In space plasmas, the electric field plays a key role in collisionless wave-particle interactions that govern the acceleration of particles to high energy.  Such a new capability may provide valuable information needed to understand the dynamics of space phenomena with significant societal impacts, such as severe space weather events that can impact our communication and navigation satellites as well as potentially cause severe damage to the electrical power grid. Further, by determining the electric field over an extended spatial range with fewer spacecraft, this innovative technique holds the promise to reduce the cost of future spacecraft missions. This project will also support the education and training of a graduate student in both the numerical and experimental investigation of kinetic plasma physics.    This project will first validate the plasma seismology technique for electrostatic dynamics to determine the spatial variation of the electric field through single-point, time-series measurements of the electron velocity distribution function using kinetic electrostatic simulations. Second, the procedure for plasma seismology in electromagnetic plasmas relevant to space environments will be developed and validated using single-point, time-series measurements of the electron velocity distribution from kinetic electromagnetic simulations of plasma turbulence. Finally, the feasibility of the plasma seismology implementation will be confirmed by determining the spatial variation of the parallel electric field in laboratory experiments. Close coordination of the analytical, numerical, and experimental tasks will enable the development of the innovative technique of plasma seismology to be used as a new tool to probe the electric fields in laboratory and space plasmas over a greater spatial extent than currently possible with existing technological capabilities.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "IOWA CITY",
+    "awardeeName": "University of Iowa",
+    "awardeeStateCode": "IA",
+    "awardeeZipCode": "522421316",
+    "date": "07/03/2025",
+    "startDate": "07/15/2025",
+    "expDate": "06/30/2028",
+    "fundsObligatedAmt": "449999",
+    "estimatedTotalAmt": "449999",
+    "piFirstName": "Gregory",
+    "piLastName": "Howes",
+    "piEmail": "gregory-howes@uiowa.edu",
+    "fundProgramName": "PLASMA PHYSICS",
+    "cfdaNumber": "47.049",
+    "transType": "Standard Grant",
+    "perfCity": "IOWA CITY",
+    "perfStateCode": "IA",
+    "perfLocation": "University of Iowa",
+    "coPDPI": [
+      "Frederick N Skiff"
+    ],
+    "poName": "Vyacheslav (Slava) Lukin",
+    "poEmail": "vlukin@nsf.gov",
+    "poPhone": "7032927382",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-03T10:30:47.818Z",
+    "category": "Physical Sciences",
+    "fileCategory": "physical_sciences_ia"
+  },
+  {
+    "id": "2452400",
+    "agency": "NSF",
+    "title": "Collaborative Research: GEM--Plasmapause Control of Outer Radiation Belt Electron Enhancements",
+    "abstractText": "The radiation belts are a region of high-energy particles that orbit around the Earth. These energetic particles present a hazard to human exploration and technology in space, especially for satellites in geostationary orbit. Understanding the timing and dominant mechanism of radiation belt enhancement events (sudden, system-wide energization of radiation belt particles) is critical to nation security. This project will determine how the plasmapause (the outer boundary of a region of cold, dense plasma surrounding the Earth) controls radiation belt enhancements. One major acceleration mechanism of radiation belt particles (local acceleration) is driven by plasma waves that only occur outside the plasmapause, so we expect that the radiation belt enhancements that are driven by local acceleration would occur outside the plasmapause while other acceleration mechanisms may drive enhancements inside the plasmasphere. This study will systematically evaluate the long-term behavior of radiation belt enhancements and conduct in-depth case studies to evaluate how plasmapause controls radiation belt enhancement events.    Radiation belt enhancement events occur when electrons in near-Earth space are accelerated close to the speed of light. Local acceleration is a major acceleration mechanism, which occurs when 10’s – 100’s keV electrons interact with chorus waves, resulting in particle energization to multiple MeV. Chorus waves can only happen outside the plasmapause, so radiation belt enhancements tend to occur outside the plasmasphere. This study will use multi-spacecraft observations provided by the Global Positioning System (GPS) constellation to study the control of the plasmapause on radiation belt enhancements on timescales over a solar cycle. We will study data from 2008 (when 8 GPS with combined X-ray dosimeters, CXDs, were active) until 2023 (25 active GPS with CXD) and combine these data with plasmapause models to statistically analyze the offset of enhancement locations from the plasmapause and energy-dependence of radiation belt enhancements. Case studies will then be performed to examine why the radiation belt enhancements tend to be offset from the plasmapause, determine the spatial extent of the region of electron energization, and evaluate why some radiation belt enhancements occur inside the plasmasphere.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "IOWA CITY",
+    "awardeeName": "University of Iowa",
+    "awardeeStateCode": "IA",
+    "awardeeZipCode": "522421316",
+    "date": "07/08/2025",
+    "startDate": "07/15/2025",
+    "expDate": "06/30/2028",
+    "fundsObligatedAmt": "51126",
+    "estimatedTotalAmt": "51126",
+    "piFirstName": "Allison",
+    "piLastName": "Jaynes",
+    "piEmail": "allison-n-jaynes@uiowa.edu",
+    "fundProgramName": "MAGNETOSPHERIC PHYSICS",
+    "cfdaNumber": "47.050",
+    "transType": "Standard Grant",
+    "perfCity": "IOWA CITY",
+    "perfStateCode": "IA",
+    "perfLocation": "University of Iowa",
+    "coPDPI": "",
+    "poName": "Chia-Lin Huang",
+    "poEmail": "chihuang@nsf.gov",
+    "poPhone": "7032927544",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-03T10:30:54.894Z",
+    "category": "Physical Sciences",
+    "fileCategory": "physical_sciences_ia"
+  }
+]

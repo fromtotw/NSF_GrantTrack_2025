@@ -1,0 +1,40 @@
+[
+  {
+    "id": "2524353",
+    "agency": "NSF",
+    "title": "Collaborative Research: From Pathways to Progressions: Empowering Districts to Equip K-12 Computational Thinkers with Data Science and Machine Learning Foundations",
+    "abstractText": "Data science is a vital link in bridging computational thinking with artificial intelligence and machine learning. Therefore, it is essential that all students have an entry level comprehension of data science for their future careers and civic life. This CSforAll Pathways project is a research-practice partnership between Digital Promise, in collaboration with Looking Glass Ventures, Data Science 4 Everyone, and four school districts across four different states: Broward County (FL), Indian Prairie (IL), Iowa City (IA), and Talladega County (AL) that aims to support school districts in developing practical and scalable pathways for teaching data science from early elementary through high school. The project helps districts design and implement instructional progressions that integrate data science with computational thinking and core academic subjects. Key to the work is adapting each district’s specific existing computational pathways and considering specific context needs, while also holding to a common trajectory and key data science concepts.    The project contributes to new knowledge about how districts can design and scale data science pathways. Grounded in a research practice partnership model, the project examines how district leaders adapt and extend existing computational thinking pathways to incorporate data science and machine learning. The research focuses on understanding the conditions that support integration, including district-level planning structures, instructional tools, and cross-district collaboration. Using a mixed-methods approach, the study analyzes implementation artifacts, district leader and teacher feedback, and course data to identify scalable practices and assess their impact on instructional coherence and district-level capacity. By comparing implementation approaches across four districts, the project advances models for sustainable, peer-driven expansion of integrated computing and data science education, contributing to the growing evidence base on how to support innovation at the systems level.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "WASHINGTON",
+    "awardeeName": "Digital Promise Global",
+    "awardeeStateCode": "DC",
+    "awardeeZipCode": "200365565",
+    "date": "07/20/2025",
+    "startDate": "10/01/2025",
+    "expDate": "09/30/2029",
+    "fundsObligatedAmt": "889630",
+    "estimatedTotalAmt": "889630",
+    "piFirstName": "Quinn",
+    "piLastName": "Burke",
+    "piEmail": "qburke@digitalpromise.org",
+    "fundProgramName": "CSforAll-Computer Sci for All",
+    "cfdaNumber": "47.070",
+    "transType": "Standard Grant",
+    "perfCity": "WASHINGTON",
+    "perfStateCode": "DC",
+    "perfLocation": "Digital Promise Global",
+    "coPDPI": [
+      "Shuchi Grover",
+      "Sharin Jacob",
+      "Zarek Drozda"
+    ],
+    "poName": "Stephanie Gage",
+    "poEmail": "sgage@nsf.gov",
+    "poPhone": "7032924748",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-03T10:29:14.174Z",
+    "category": "Computer & Information Science",
+    "fileCategory": "computer_science_dc"
+  }
+]

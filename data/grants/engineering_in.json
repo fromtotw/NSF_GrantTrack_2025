@@ -1,0 +1,72 @@
+[
+  {
+    "id": "2452533",
+    "agency": "NSF",
+    "title": "Research: Developing and Piloting a Prompt Engineering Competency Framework for Software Engineering Education",
+    "abstractText": "As an award under the Research in the Formation of Engineers program, this project will investigate how to form software engineers for the era of Generative Artificial Intelligence (GenAI). We will study how generative AI tools (e.g., ChatGPT) are used by software engineers to understand what knowledge, skills, and dispositions are necessary to effectively use GenAI to develop software. GenAI is revolutionizing how software engineers do their work, but so far, there have been limited efforts to adapt software engineering education to account for these changes. The first step in this process is to understand how professional software engineers are using GenAI tools and identify the knowledge, skills, and dispositions they demonstrate, which we refer to collectively as prompt engineering competency. We will use two approaches to characterize prompt engineering competency in the context of software development. First, we will analyze a sample of prompts that are available through a public database of prompts from professional software engineers across industries and job roles. Second, we will conduct interviews and surveys will leaders in software engineering companies as well as practicing software engineers. By analyzing these data, we can understand what an effective prompt looks like and identify the skills necessary to craft such prompts. Our study will contribute to the formation of software engineers by developing a prompt engineering competency framework that can inform future efforts to develop software engineering courses and degree programs that prepare future engineers to use GenAI effectively in their software development processes. GenAI tools are being used by practicing software engineers in every industry and it is essential that software engineering education adapt to teach prompt engineering competency to improve the economic competitiveness of the United States.    In this interdisciplinary project, we will characterize prompt engineering (PE) competency in the context of software engineering. We will address the following overarching research question: What knowledge, skills, and dispositions characterize prompt engineering competency in software engineering? We will build on our preliminary work, which found that these elements can be integrated into a PE competency framework using two existing frameworks: Socratic Questioning and the Goals-Operators-Methods-Selection Rules (GOMS). To build this novel PE competency framework, we will carry out three activities. First, we will use a hybrid coding approach to analyze an existing database of Developer-ChatGPT conversations to identify knowledge and skills needed for PE. Second, we will conduct a Delphi study with expert software engineers and educators to refine the PE competency framework. Our study will include multiple phases and collect perspectives via both interviews and surveys. Our project will contribute a PE competency framework grounded in theory and the research of software engineering practice. This framework can inform future research on PE practices and PE competency development in software engineering workplaces as well as in engineering education. This project is designed to deliver four societally relevant outcomes. Our PE framework, learning modules, and related rubric can be used to inform both (1) undergraduate STEM education, and (2) workforce development in software engineering. We also anticipate that our framework could be adapted or extended for use in other STEM disciplines for additional educational impact. The effective use of GenAI technologies has been shown to dramatically increase software engineering productivity, so our results will also (3) promote the economic competitiveness of the United States. Finally, (4) we expect increased academia-industry partnerships through the Delphi study and the new connections made via our advisory board.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "WEST LAFAYETTE",
+    "awardeeName": "Purdue University",
+    "awardeeStateCode": "IN",
+    "awardeeZipCode": "479061332",
+    "date": "07/24/2025",
+    "startDate": "01/01/2026",
+    "expDate": "12/31/2028",
+    "fundsObligatedAmt": "350000",
+    "estimatedTotalAmt": "350000",
+    "piFirstName": "Kirsten",
+    "piLastName": "Davis",
+    "piEmail": "kad@purdue.edu",
+    "fundProgramName": "EngEd-Engineering Education",
+    "cfdaNumber": "47.041",
+    "transType": "Standard Grant",
+    "perfCity": "WEST LAFAYETTE",
+    "perfStateCode": "IN",
+    "perfLocation": "Purdue University",
+    "coPDPI": [
+      "James C Davis"
+    ],
+    "poName": "Matthew A. Verleger",
+    "poEmail": "mverlege@nsf.gov",
+    "poPhone": "7032922961",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-03T10:29:03.197Z",
+    "category": "Engineering",
+    "fileCategory": "engineering_in"
+  },
+  {
+    "id": "2535707",
+    "agency": "NSF",
+    "title": "Workshop: Artificial Intelligence in Engineering Design & Systems Engineering (AI-EDSE): Opportunities & Challenges for Societal Impact; West Lafayette, Indiana; 16-17 October 2025",
+    "abstractText": "The objective of this workshop is to identify and articulate research issues and methodologies at the intersection of Artificial Intelligence (AI) and Engineering Design and Systems Engineering (EDSE), with the goal of enabling high societal impact. Recent advances in AI, including generative models, reinforcement learning, digital twins, and human-AI collaboration, are transforming the way engineers design systems, make decisions, and interact with digital tools and data. These advances are reshaping not only the kinds of products and systems that can be designed but also the processes by which they are created and the roles of designers and systems engineers. This workshop will provide a forum for fostering dialog among experts from the EDSE and AI communities, as well as application domains, to examine how AI can amplify EDSE research and practice, and what methodological and theoretical innovations are needed to enable that future.    The workshop will build on the outcomes of prior NSF-sponsored EDSE workshops, focusing on the research implications of emerging AI technologies for future engineering design and systems engineering work. Specific emphasis will be placed on identifying new integration mechanisms for AI within EDSE, uncovering high-impact research opportunities, and developing strategies for amplifying collective impact across academia and industry. Expected outcomes include the identification of foundational research questions, the development of methodological frameworks, and the articulation of high-quality research standards to guide the field. The outcomes of the workshop will be disseminated through a workshop report, a curated online video archive, and peer-reviewed journal publications. The workshop will also contribute to the professional development of faculty and researchers across U.S. universities, helping them incorporate cutting-edge insights into their research and educational practices and better prepare engineers for an AI-enabled future.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "WEST LAFAYETTE",
+    "awardeeName": "Purdue University",
+    "awardeeStateCode": "IN",
+    "awardeeZipCode": "479061332",
+    "date": "07/07/2025",
+    "startDate": "07/01/2025",
+    "expDate": "06/30/2026",
+    "fundsObligatedAmt": "50000",
+    "estimatedTotalAmt": "50000",
+    "piFirstName": "Jitesh",
+    "piLastName": "Panchal",
+    "piEmail": "panchal@purdue.edu",
+    "fundProgramName": "EDSE-Engineering Design and Sy",
+    "cfdaNumber": "47.041",
+    "transType": "Standard Grant",
+    "perfCity": "",
+    "perfStateCode": "IN",
+    "perfLocation": "Purdue University",
+    "coPDPI": "",
+    "poName": "Harrison Kim",
+    "poEmail": "harkim@nsf.gov",
+    "poPhone": "7032927328",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-03T10:30:59.175Z",
+    "category": "Engineering",
+    "fileCategory": "engineering_in"
+  }
+]

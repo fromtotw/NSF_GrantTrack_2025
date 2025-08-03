@@ -1,0 +1,39 @@
+[
+  {
+    "id": "2513760",
+    "agency": "NSF",
+    "title": "Elements: Cyber Infrastructure for Efficient, Large-Scale Simulation of Inverse Compton Sources",
+    "abstractText": "X-rays enable scientists to see the internal structure of materials on all length scales from the macroscopic down to the positions of individual atoms. In medicine, x-ray dose could be reduced by orders of magnitude with dramatic improvements in imaging modalities and detectability of soft tissue structure including tumors. New cancer treatment modalities would be possible.  In spite of the huge importance of x-rays, the technology for producing them lags far behind the methods for producing ordinary visible light. First, there are no coherent sources of hard x-rays. Second, the brightest incoherent sources of x-rays are available in only a few large (on a billion-dollar scale) facilities. And third, all other x-ray work is done with very poor sources based on technology that is over 100 years old. Inverse Compton sources present a promising way of producing hard x-rays in an economical and widely accessible manner.    Optimizing the performance of the existing and the design of the future inverse Compton sources crucially depends on high-fidelity computer simulations. Such simulations enable numerical tests of new experimental techniques, or even serve as diagnostic tools, replacing expensive hardware. Currently, such simulations are carried out by ad hoc, individually developed, disjointed pieces of software often written by scientists who are domain experts but not necessarily computing savvy. There is a definite need to develop fast and easily usable computer simulation codes that can be used by all research groups working on designing and developing better inverse Compton sources. The proposed comprehensive paradigm for calculation of radiation spectra in inverse Compton sources is a pivotal tool in ushering a new era in hard x-ray source technology. It will accurately quantify and optimize the performance of inverse Compton sources, resulting in substantial cost savings.    This award by the Office of Advanced Cyberinfrastructure is jointly supported by the Division of Physics in the Mathematics and Physical Sciences Directorate.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "NORFOLK",
+    "awardeeName": "Old Dominion University Research Foundation",
+    "awardeeStateCode": "VA",
+    "awardeeZipCode": "23508",
+    "date": "07/08/2025",
+    "startDate": "08/01/2025",
+    "expDate": "07/31/2028",
+    "fundsObligatedAmt": "600000",
+    "estimatedTotalAmt": "600000",
+    "piFirstName": "Balsa",
+    "piLastName": "Terzic",
+    "piEmail": "bterzic@odu.edu",
+    "fundProgramName": "PHYSICS AT THE INFO FRONTIER",
+    "cfdaNumber": "47.049, 47.070",
+    "transType": "Standard Grant",
+    "perfCity": "NORFOLK",
+    "perfStateCode": "VA",
+    "perfLocation": "Old Dominion University",
+    "coPDPI": [
+      "Mohammad Zubair",
+      "Desh Ranjan"
+    ],
+    "poName": "Marlon Pierce",
+    "poEmail": "mpierce@nsf.gov",
+    "poPhone": "7032927743",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-03T10:30:34.910Z",
+    "category": "Physical Sciences",
+    "fileCategory": "physical_sciences_va"
+  }
+]

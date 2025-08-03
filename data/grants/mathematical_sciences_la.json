@@ -1,0 +1,38 @@
+[
+  {
+    "id": "2443774",
+    "agency": "NSF",
+    "title": "CAREER: Dynamical Aspects of Random Fluid Motion",
+    "abstractText": "A fluid is any substance that can flow and that takes the shape of its container. Unpredictable changes can affect the way fluids mix and move and this work seeks to elucidate these effects by developing new mathematical tools to study how random fluctuations affect fluids.  The principal investigator will also explore how unpredictable changes can lead to chaotic and unstable behavior in fluids, which is important for understanding phenomena like turbulence. This effort will train future scientists to continue this work. Findings will be shared with other researchers and the public. By combining different areas of mathematics, a deeper understanding of how fluids behave will be achieved. This endeavor brings together scientists from different fields to share ideas and work together, potentially leading to new discoveries.    This project aims to develop a rigorous mathematical framework for analyzing the influence of random fluctuations on mixing properties in fluid models, including advection-diffusion and nonlinear partial differential equations (PDEs). The research focuses on the interplay between deterministic and stochastic processes in shaping fluid behavior, examining two interconnected themes: (1) Microlocal approach to mixing by random velocities - by employing the new techniques using pseudodifferential operators, this project aims to develop a rigorous mathematical framework for analyzing the influence of random fluctuations on mixing properties in various fluid models, including advection-diffusion and nonlinear PDEs; (2) Lyapunov exponents in Infinite-Dimensional Systems - this project aims to advance techniques for studying Lyapunov exponents in infinite dimensional stochastic systems, particularly developing methods for proving the existence of projective stationary measures and the finiteness of Lyapunov exponents. Expected outcomes include an enhanced understanding of mixing and transport in fluid systems and a characterization of chaos in infinite-dimensional systems. The project also seeks to achieve a proof of exponential lower bounds for advection-diffusion equations in compact domains with quantitative dependence on diffusivity. The results of this research will advance the theoretical understanding of fluid dynamics and potentially generate practical implications for fields such as climate modeling, oceanography, and engineering.     This project is jointly funded by the Applied Mathematics and the Analysis programs in the Division of Mathematical Sciences as well as the Established Program to Stimulate Competitive Research (EPSCoR).    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "NEW ORLEANS",
+    "awardeeName": "Tulane University",
+    "awardeeStateCode": "LA",
+    "awardeeZipCode": "701185665",
+    "date": "07/17/2025",
+    "startDate": "09/01/2025",
+    "expDate": "08/31/2030",
+    "fundsObligatedAmt": "316715",
+    "estimatedTotalAmt": "514257",
+    "piFirstName": "Samuel",
+    "piLastName": "Punshon-Smith",
+    "piEmail": "punshs@gmail.com",
+    "fundProgramName": "APPLIED MATHEMATICS",
+    "cfdaNumber": "47.049, 47.083",
+    "transType": "Continuing Grant",
+    "perfCity": "NEW ORLEANS",
+    "perfStateCode": "LA",
+    "perfLocation": "Tulane University",
+    "coPDPI": "",
+    "poName": "Dmitry Golovaty",
+    "poEmail": "dgolovat@nsf.gov",
+    "poPhone": "7032922117",
+    "primaryProgram": [
+      "01002930DB NSF RESEARCH & RELATED ACTIVIT",
+      "01002829DB NSF RESEARCH & RELATED ACTIVIT",
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-03T10:29:32.397Z",
+    "category": "Mathematical Sciences",
+    "fileCategory": "mathematical_sciences_la"
+  }
+]

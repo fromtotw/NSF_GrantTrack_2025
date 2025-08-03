@@ -1,0 +1,75 @@
+[
+  {
+    "id": "2515622",
+    "agency": "NSF",
+    "title": "Quantifying and Parameterizing Mixed-Phase Microphysical Properties Using Novel Measurement Technologies",
+    "abstractText": "Current systems used for weather observations have a difficult time discriminating between precipitation types in cold weather.  This uncertainty affects societally-relevant decisions about road maintenance, risk to electrical infrastructure, and even avalanche safety.  Scientifically, the lack of observations of the density of frozen precipitation impacts research on how winter precipitation is viewed by weather radars and how best to simulate winter precipitation in weather models.  This award will allow for the continued development and testing of a new instrument that can measure individual particles and assess their size and mass.    The Differential Emissivity Imaging Disdrometer (DEID) consists of a heated aluminum plate and an infrared camera.  The plate is maintained at a temperature just below the boiling point of water and the camera images precipitation particles that fall on the plate.  By measuring the temperature, area, melt time, and evaporation rate of each particle, the mass of the particle can be determined and density relationships calculated.  The new research under this award will add and improve techniques to distinguish precipitation phase and measure the mass of the particles.  Laboratory measurements will be conducted using well-characterized spherical and non-spherical ice particles to ensure a successful comparison between the DEID and known masses of frozen, partially melted, and liquid precipitation.  The DEID will also be deployed to an instrumented site near the University of Utah campus for field observations.  The DEID measurements will be compared to a particle tracking velocimetry laser-camera system that can measure the size and phase (but not mass) of falling precipitation and a Multi-Angle Snowflake Camera to validate the DEID’s ability to quantity partially melted snowflakes.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "SALT LAKE CITY",
+    "awardeeName": "University of Utah",
+    "awardeeStateCode": "UT",
+    "awardeeZipCode": "841129049",
+    "date": "07/30/2025",
+    "startDate": "09/01/2025",
+    "expDate": "08/31/2027",
+    "fundsObligatedAmt": "499746",
+    "estimatedTotalAmt": "499746",
+    "piFirstName": "Eric",
+    "piLastName": "Pardyjak",
+    "piEmail": "pardyjak@eng.utah.edu",
+    "fundProgramName": "Physical & Dynamic Meteorology",
+    "cfdaNumber": "47.050",
+    "transType": "Standard Grant",
+    "perfCity": "SALT LAKE CITY",
+    "perfStateCode": "UT",
+    "perfLocation": "University of Utah",
+    "coPDPI": [
+      "Timothy J Garrett",
+      "Dhiraj K Singh"
+    ],
+    "poName": "Nicholas Anderson",
+    "poEmail": "nanderso@nsf.gov",
+    "poPhone": "7032924715",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-03T10:29:35.318Z",
+    "category": "Physical Sciences",
+    "fileCategory": "physical_sciences_ut"
+  },
+  {
+    "id": "2517137",
+    "agency": "NSF",
+    "title": "Investigation of sources of global seismic scattering using advanced array processing and Bayesian inversion",
+    "abstractText": "When an earthquake happens, it not only vibrates the Earth’s surface but also the Earth’s interior. The strength and timing of the vibration recorded on the Earth’s surface provide crucial information about what’s inside the Earth as vibrations travel in different directions and probe different depths and areas. This study analyzes compressional (P) waves, similar to sound waves, that pass through the core-mantle boundary about 2900 km beneath the surface. The P-waves passing through certain regions of the Earth arrive at the surface before (pre-cursors) and after (post-cursors) P waves due to small structures within the earth on the order of several tens of kilometers wide. These pre- and post-cursor signals are generally weaker than the main P-waves. In addition to the strength and timing of these signals, the angle at which they reach the surface also carries crucial information about where these structures are. This project analyzes the strength, timing, and angles of these signals, considering their consistency across nearby stations so that the weaker signal is amplified. While past studies have analyzed these signals, they have struggled to pinpoint the unique locations and properties of the structures that give rise to these pre- and post-cursors. To address this challenge, this proposal will develop an advanced statistical approach to uniquely map the locations of the features giving rise to these scattered seismic waves. This technique will be applied to a new global dataset that covers approximately 99% of the core-mantle boundary’s surface area. Identifying where these structures are located and what their physical properties are will provide insights into the ongoing dynamic processes within the Earth and their connection to surface tectonic activity. The results of this work will enhance our understanding of scatterer locations and their properties, benefiting a broad community of researchers, including seismologists, mineral physicists, geochemists, and geodynamicists. The method developed for this study will be generalized for use in an introductory undergraduate course, which will be tested in the \"Introduction to Geophysics\" class at the University of Utah and publicly shared through recorded videos.     Seismic waves are scattered when they encounter velocity and density anomalies along their paths. Quantification of the depth, velocity, density, and size of these seismic anomalies and their uncertainties in the Earth’s mantle is crucial for understanding the Earth’s dynamic processes, chemical composition and variability, and its long-term thermal and chemical evolution. The scatterer’s location and physical properties have been previously studied using various seismic phases, including the P-wave precursor arrival that pass through the outer core (termed PKP precursors), but unique identification of the scatterer lateral location and depth is challenging. This proposal will further advance recently developed array processing techniques, which can uniquely identify anomaly location, and its uncertainty associated with PKP precursors. This proposal will further expand the new techniques to include scatterer depth and develop a Bayesian back-projection scheme to locate scatterer lateral position (i.e., latitude and longitude) and depth along with their associated uncertainties. In addition to PKP precursor arrivals, this proposal will also analyze prominent scatterers in the post-cursory wavefield that may be associated with scatterer locations higher up in the mantle. This study will apply these techniques to a new global data set that covers approximately 99% of the core-mantle boundary by surface area. This study proposes to systematically map and identify where the scatterers exist, and the seismic velocity structure associated with it through 2.5- and 3-D waveform modeling. With this approach, this study aims to identify, catalog, and map the lateral variability of the structure and its dynamic implications.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "SALT LAKE CITY",
+    "awardeeName": "University of Utah",
+    "awardeeStateCode": "UT",
+    "awardeeZipCode": "841129049",
+    "date": "07/18/2025",
+    "startDate": "08/01/2025",
+    "expDate": "07/31/2028",
+    "fundsObligatedAmt": "419913",
+    "estimatedTotalAmt": "419913",
+    "piFirstName": "Surya",
+    "piLastName": "Pachhai",
+    "piEmail": "surya.pachhai@utah.edu",
+    "fundProgramName": "SPSE-Study of Physics of Earth",
+    "cfdaNumber": "47.050",
+    "transType": "Standard Grant",
+    "perfCity": "SALT LAKE CITY",
+    "perfStateCode": "UT",
+    "perfLocation": "University of Utah",
+    "coPDPI": [
+      "Michael Thorne"
+    ],
+    "poName": "Wendy Panero",
+    "poEmail": "wpanero@nsf.gov",
+    "poPhone": "7032925058",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-03T10:30:26.305Z",
+    "category": "Physical Sciences",
+    "fileCategory": "physical_sciences_ut"
+  }
+]

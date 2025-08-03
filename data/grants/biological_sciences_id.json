@@ -1,0 +1,36 @@
+[
+  {
+    "id": "2512863",
+    "agency": "NSF",
+    "title": "Molecular basis of nematode-associated molecular pattern (NAMP)-triggered immunity in potato",
+    "abstractText": "Plant parasitic nematodes cause an estimated US$80 to 157 billion in annual crop losses worldwide. The most economically important plant parasitic nematodes include root-knot nematodes from the genus Meloidogyne and cyst nematodes of the genera Heterodera and Globodera. Both root-knot nematodes and cyst nematodes, as sedentary endoparasites, penetrate the host root to establish a feeding site (a giant cell or syncytium), where they settle down and feed through subsequent sedentary life stages. Plants in turn use a sophisticated innate immune system to perceive and defend themselves against the invading nematodes. This project aims to address a key question related to plant resistance to nematodes: how do plants detect nematode-derived small-molecule signals, specifically ascaroside 18 (Ascr18), to activate their immune system and fight infection. Besides elucidating the mechanisms underlying potato resistance to the notorious potato cyst nematode Globodera pallida, this project will also support the training of high school, undergraduate and graduate students. By connecting cutting-edge molecular biology with real life agriculture problems, this project will motivate and engage students in plant biology research and inspire them to become the next generation of leading plant scientists.    Plants have evolved pattern recognition receptors (PRRs), which detect pathogen-associated molecular patterns (PAMPs) as a basal layer of immune response to activate pattern-triggered immunity (PTI) against invading pathogens and pests. Extensive studies over the past two decades have identified numerous PAMP-PRR-mediated PTI signaling pathways against numerous types of pathogens. However, the molecular basis underlying the activation and signaling of PTI in plant-nematode interactions is largely unknown. It has been recently found that the potato (Solanum tuberosum) PRR, Nematode-Induced Leucine-Rich Repeat Receptor-Like Kinase 1 (StNILR1), recognizes the nematode-associated molecular pattern (NAMP) ascaroside 18 (Ascr18), thereby conferring resistance to cyst nematode Globodera pallida. In addition to canonical PTI signaling, StNILR1 and its coreceptor Brassinosteroid Insensitive 1-Associated Receptor Kinase 1 (BAK1) modulate RNA metabolism machinery to down-regulate genes essential for the development of nematode feeding site (syncytium), thereby interfering with nematode parasitism. This project will leverage these preliminary findings to elucidate the molecular basis underlying Ascr18-triggered immune signaling in potato. Specifically, the project will elucidate the mechanistic basis of Ascr18-StNILR1/StBAK1-mediated immunity, determine the role of the StCAF1 deadenlyase in potato PTI responses, and dissect the transcriptome reprogramming caused by Ascr18. The project has implications for U.S. agriculture through improving potato production and enables workforce development through training of high school, undergraduate and graduate students.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "MOSCOW",
+    "awardeeName": "Regents of the University of Idaho",
+    "awardeeStateCode": "ID",
+    "awardeeZipCode": "838449803",
+    "date": "07/23/2025",
+    "startDate": "08/15/2025",
+    "expDate": "07/31/2028",
+    "fundsObligatedAmt": "695380",
+    "estimatedTotalAmt": "695380",
+    "piFirstName": "Fangming",
+    "piLastName": "Xiao",
+    "piEmail": "fxiao@uidaho.edu",
+    "fundProgramName": "Plant-Biotic Interactions",
+    "cfdaNumber": "47.074",
+    "transType": "Standard Grant",
+    "perfCity": "MOSCOW",
+    "perfStateCode": "ID",
+    "perfLocation": "Regents of the University of Idaho",
+    "coPDPI": "",
+    "poName": "Aardra Kachroo",
+    "poEmail": "akachroo@nsf.gov",
+    "poPhone": "7032927826",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-03T10:29:58.907Z",
+    "category": "Biological Sciences",
+    "fileCategory": "biological_sciences_id"
+  }
+]

@@ -1,0 +1,72 @@
+[
+  {
+    "id": "2526512",
+    "agency": "NSF",
+    "title": "MCA: GREGARINES OF GRASSHOPPERS FROM THE AMERICAN WEST",
+    "abstractText": "Parasitism is a widespread lifestyle across the tree of life, and the parasitic organisms can greatly affect the host species on or in which they live. This research will elucidate an understudied group of single-celled parasites called gregarines. Gregarines are related to parasites which cause severe human and animal diseases such as malaria and coccidiosis. Unlike their relatives, gregarines do not infect vertebrate hosts. Instead, they parasitize various groups of invertebrates including earthworms, shrimp, and insects. Only about 1,600 species of gregarines are known; however, given their ability to parasitize so many kinds of hosts, it is likely that this is less than 1% of the total number of species that exist. This project will collect, for the first time, gregarines parasitizing grasshoppers in the Western United States. To date, there are no collections of gregarines parasitizing any insect group west of the Rocky Mountains, and this project is expected to discover numerous new species of gregarines. Thus, this is the first attempt to characterize gregarine diversity in a focused group of ecologically important insect hosts in the entire western part of the US. In addition to field collections and species discovery, the project will provide resources and training to enhance and advance the research program of a mid-career faculty member at Rockhurst University, help train undergraduates in scientific research, and hold community education events at a local nature center that will educate the public on parasite life cycles, host-parasite interactions, and the impact of parasites on the biodiversity of the natural environment.    This project explores the biodiversity of a group of understudied parasites that are almost entirely unsampled across the Western United States. It supports field-based collections and the establishment of a functional molecular laboratory for gregarine systematics at Rockhurst University. Six expeditions to sites in western states will collect grasshopper species along the gregarine parasites that live within them. The single celled gregarines will be preserved for morphological and molecular analyses to (1) discover and describe novel gregarine species parasitizing grasshoppers, and (2) investigate morphological (phenotypic) and molecular (genotypic) variation within the gregarines. This will be the first study which seeks to understand both phenotypic and genotypic variability of gregarines from insect host groups across the hosts’ geographic range. This mixed-method approach will test competing hypotheses of strict host-specificity or ecosystem-specificity in this host-parasite system. This project also will provide opportunities for outreach at a conservation center in Kansas City’s urban core to highlight conservation of natural systems. Undergraduate students will be mentored and trained in the fields of parasite taxonomy and systematics, gaining field and laboratory-based experiences.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "KANSAS CITY",
+    "awardeeName": "Rockhurst University",
+    "awardeeStateCode": "MO",
+    "awardeeZipCode": "641102508",
+    "date": "07/29/2025",
+    "startDate": "10/01/2025",
+    "expDate": "09/30/2028",
+    "fundsObligatedAmt": "206112",
+    "estimatedTotalAmt": "206112",
+    "piFirstName": "Joanna",
+    "piLastName": "Cielocha",
+    "piEmail": "joanna.cielocha@rockhurst.edu",
+    "fundProgramName": "Systematics & Biodiversity Sci",
+    "cfdaNumber": "47.074",
+    "transType": "Standard Grant",
+    "perfCity": "KANSAS CITY",
+    "perfStateCode": "MO",
+    "perfLocation": "Rockhurst University",
+    "coPDPI": "",
+    "poName": "Gordon Burleigh",
+    "poEmail": "jburleig@nsf.gov",
+    "poPhone": "7032928543",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-03T10:29:22.029Z",
+    "category": "Biological Sciences",
+    "fileCategory": "biological_sciences_mo"
+  },
+  {
+    "id": "2521541",
+    "agency": "NSF",
+    "title": "Doctoral Dissertation Research: Bone growth in relation to physical activity, food and immune function during childhood",
+    "abstractText": "Healthy bone growth is essential to attaining adult stature and maintaining good health, including appropriate levels of physical activity, through life. However, bone growth can be compromised by other essential life functions (e.g., immune function), especially among individuals with restricted access to resources (low-resource environments).  Accordingly, the purpose of this doctoral dissertation project is to examine how variation in living conditions impact bone growth and immune function in children. The study uses minimally invasive methods, and the data generated aid the identification of factors that affect bone growth during childhood. Participants are informed of their bone growth and immunological status, and research findings are shared with public health agencies. In addition to training the graduate student researcher, the study provides additional student and public training and educational opportunities.      This project studies energetic trade-offs in children with varying access to resources to better understand how factors related to living conditions and environmental circumstances relate to childhood bone growth. Quantitative ultrasonometry and accelerometry are used to measure bone growth and physical activity, respectively. Data on food is collected using surveys. Child growth is evaluated through height and skinfolds. Dried blood spots, from fingerpicks, are implemented to measure markers of immune function (e.g., immunoglobulin E and C-reactive protein). In measuring biomarkers of immune function, the project advances NSF investment in biotechnology.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "SAINT LOUIS",
+    "awardeeName": "Washington University",
+    "awardeeStateCode": "MO",
+    "awardeeZipCode": "631304862",
+    "date": "07/21/2025",
+    "startDate": "08/15/2025",
+    "expDate": "07/31/2027",
+    "fundsObligatedAmt": "27059",
+    "estimatedTotalAmt": "27059",
+    "piFirstName": "Theresa",
+    "piLastName": "Gildner",
+    "piEmail": "gildner@wustl.edu",
+    "fundProgramName": "Bio Anthro DDRI",
+    "cfdaNumber": "47.075",
+    "transType": "Standard Grant",
+    "perfCity": "SAINT LOUIS",
+    "perfStateCode": "MO",
+    "perfLocation": "Washington University",
+    "coPDPI": [
+      "Katherine Nemeth"
+    ],
+    "poName": "Marta Alfonso-Durruty",
+    "poEmail": "malfonso@nsf.gov",
+    "poPhone": "7032927811",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-03T10:30:03.355Z",
+    "category": "Biological Sciences",
+    "fileCategory": "biological_sciences_mo"
+  }
+]

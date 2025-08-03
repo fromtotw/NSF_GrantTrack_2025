@@ -1,0 +1,39 @@
+[
+  {
+    "id": "2524366",
+    "agency": "NSF",
+    "title": "CS for Oregon:  Supporting and Sustaining Evidence-Based Computer Science Education",
+    "abstractText": "Oregon State University-Cascades, in collaboration with the University of Oregon and Portland State University, will address the challenge of building, expanding and sustaining high-quality computer science (CS) programs in K-12 schools throughout Oregon. The project team will investigate how teacher preparation, retention, and school-level administrative support create lasting CS educational opportunities for all students and investigate how this comprehensive approach creates lasting pathways for expanding and sustaining CS education across Oregon. The project outcomes will benefit society through having a more computationally literate pipeline of students for college, careers, creative endeavors, and civic participation.     The CS for Oregon CSforAll High School Strand Research-Practice Partnership brings together expertise in Computer Science Research, Education Research, and High School teaching practice and works closely with key personnel from the Oregon Department of Education (ODE) such as the Oregon team participating in the NSF-sponsored Expanding Computing Education Pathways (ECEP) Alliance. The project staff will prepare existing teachers with any credential to teach Exploring Computer Science, an evidence-based course shown to engage all students. Alongside teacher preparation, the project researchers will support and study how experienced CS teachers deepen their practice through action research while building agency as educational leaders to expand and sustain CS. This bottom-up approach is complemented with top-down support for teacher leaders by preparing administrators to move from passive engagement to knowledgeable and active champions of rigorous and evidence-based CS. This project will contribute significant new knowledge about the educator workforce needed to establish and maintain evidence-based, rigorous, foundational CS education, with particular attention to how school systems can be developed and networked to support program sustainability, especially in rural and high-poverty communities.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "CORVALLIS",
+    "awardeeName": "Oregon State University",
+    "awardeeStateCode": "OR",
+    "awardeeZipCode": "973318655",
+    "date": "07/24/2025",
+    "startDate": "09/01/2025",
+    "expDate": "08/31/2028",
+    "fundsObligatedAmt": "1000000",
+    "estimatedTotalAmt": "1000000",
+    "piFirstName": "Jill",
+    "piLastName": "Hubbard",
+    "piEmail": "hubbarji@oregonstate.edu",
+    "fundProgramName": "CSforAll-Computer Sci for All",
+    "cfdaNumber": "47.070",
+    "transType": "Standard Grant",
+    "perfCity": "CORVALLIS",
+    "perfStateCode": "OR",
+    "perfLocation": "Oregon State University",
+    "coPDPI": [
+      "James Hook",
+      "Joanna Goode"
+    ],
+    "poName": "Stephanie Gage",
+    "poEmail": "sgage@nsf.gov",
+    "poPhone": "7032924748",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-03T10:29:38.284Z",
+    "category": "Computer & Information Science",
+    "fileCategory": "computer_science_or"
+  }
+]

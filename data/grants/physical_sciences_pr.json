@@ -1,0 +1,39 @@
+[
+  {
+    "id": "2523562",
+    "agency": "NSF",
+    "title": "Collaborative Research: CISE Crosscutting Medium: CPS: Data-Driven Travel-Demand Management Through Integrated Parking and Ridesharing Cyber-Physical Systems",
+    "abstractText": "Despite recent technological advancements and shifts in work patterns, traffic congestion continues to burden U.S. cities, resulting in the loss of millions of dollars due to wasted fuel and lost productivity. In congested urban areas, these issues are exacerbated by the time and stress associated with searching for parking. The standard strategy toward travel-demand management to tackle traffic congestion is road and parking pricing, but the real-world implementation of pricing approaches has proven to be difficult due to concerns about their fairness. This project proposes an alternative in the form of integrated parking-management and ridesharing systems that reduce traffic congestion through non-pricing mechanisms. In addition to alleviating congestion, the proposed systems aim to expand access to opportunities through collaborative ridesharing solutions that are deployable even in auto-dependent communities with limited transit options.    This project aims to develop a data-driven travel-demand management framework for the deployment of an integrated parking-management and ridesharing cyber-physical system (CPS). The CPS will enable the implementation of integrated parking-management and ridesharing schemes to mitigate congestion and enhance mobility by jointly coordinating parking access and collaborative peer-to-peer carpooling programs. The proposed framework advances research on peer-to-peer ridesharing and travel-demand management through optimization models that jointly consider hybrid travel-incentive structures, measures of personal affinity between travelers, and user-specific valuations of these measures in the ride- and parking-matching process. The framework envisions a CPS architecture that dynamically updates users’ affinity measures and accounts for trade-offs they make between travel costs and trust considerations. Beyond new policies, models, and heuristics, the innovation of this project lies in the proposed CPS, which combines traveler digital twins, machine-learning-based predictions of parking-facility states, and internet-of-things technologies to operationalize the proposed travel-demand management schemes. Lastly, the project will establish a living laboratory to evaluate the performance of the integrated parking and ridesharing CPS under real-world conditions.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "MAYAGUEZ",
+    "awardeeName": "University of Puerto Rico Mayaguez",
+    "awardeeStateCode": "PR",
+    "awardeeZipCode": "006806475",
+    "date": "07/31/2025",
+    "startDate": "10/01/2025",
+    "expDate": "09/30/2028",
+    "fundsObligatedAmt": "709472",
+    "estimatedTotalAmt": "709472",
+    "piFirstName": "Daniel",
+    "piLastName": "Rodriguez Roman",
+    "piEmail": "daniel.rodriguez6@upr.edu",
+    "fundProgramName": "CPS-Cyber-Physical Systems",
+    "cfdaNumber": "47.070",
+    "transType": "Standard Grant",
+    "perfCity": "MAYAGUEZ",
+    "perfStateCode": "PR",
+    "perfLocation": "University of Puerto Rico Mayaguez",
+    "coPDPI": [
+      "Nayda G Santiago",
+      "Hector J Carlo"
+    ],
+    "poName": "James Fowler",
+    "poEmail": "jafowler@nsf.gov",
+    "poPhone": "7032928910",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-03T10:29:09.647Z",
+    "category": "Physical Sciences",
+    "fileCategory": "physical_sciences_pr"
+  }
+]

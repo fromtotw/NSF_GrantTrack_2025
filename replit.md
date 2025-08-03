@@ -4,6 +4,17 @@ This is a full-stack NSF Grants Explorer application that provides a modern web 
 
 The system is built as a React frontend with an Express.js backend, featuring a comprehensive UI component library and real-time data management capabilities.
 
+# Recent Changes
+
+## August 3, 2025
+- ✅ **NSF Grants Dashboard Completed**: Built comprehensive React + Express.js dashboard
+- ✅ **Real Data Integration**: Successfully fetched 2,157 NSF grants from last month ($1.1B+ in funding)
+- ✅ **File-Based Storage**: Implemented categorized text file storage organized by discipline and state
+- ✅ **Advanced Filtering**: Added search, date range, funding amount, and category filters
+- ✅ **Responsive UI**: Created dashboard with grant cards, statistics, and pagination
+- ✅ **NSF API Integration**: Connected to live NSF Awards API with rate limiting and error handling
+- ✅ **Data Organization**: Grants automatically categorized by research area (Computer Science, Biology, Engineering, etc.) and state
+
 # User Preferences
 
 Preferred communication style: Simple, everyday language.
