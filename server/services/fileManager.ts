@@ -62,18 +62,8 @@ export class FileManager {
   }
 
   private async saveStats(newGrants: NSFGrant[]): Promise<void> {
-    // Load grants from both monthly files and category files
-    const monthlyGrants = await this.loadGrantsFromMonthlyFiles();
-    const categoryGrants = await this.loadAllGrants();
-    
-    // Combine and deduplicate grants by ID
-    const allGrantsMap = new Map<string, NSFGrant>();
-    
-    [...monthlyGrants, ...categoryGrants].forEach(grant => {
-      allGrantsMap.set(grant.id, grant);
-    });
-    
-    const allGrants = Array.from(allGrantsMap.values());
+    // Load grants from monthly files only
+    const allGrants = await this.loadGrantsFromMonthlyFiles();
     
     const stats: GrantStats = {
       totalGrants: allGrants.length,

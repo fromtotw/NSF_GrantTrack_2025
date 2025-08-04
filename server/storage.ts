@@ -54,11 +54,8 @@ export class MemStorage implements IStorage {
   }
 
   async getGrants(filters?: GrantFilters): Promise<{ grants: NSFGrant[]; total: number }> {
-    // Try to load from monthly files first, fallback to category files
+    // Load from monthly files only
     let grants = await this.fileManager.loadGrantsFromMonthlyFiles();
-    if (grants.length === 0) {
-      grants = await this.fileManager.loadAllGrants();
-    }
     
     if (!filters) {
       return { grants: grants.slice(0, 25), total: grants.length };
@@ -145,10 +142,9 @@ export class MemStorage implements IStorage {
   }
 
   async getCategories(): Promise<string[]> {
-    // Get both old category files and new monthly files
-    const categories = await this.fileManager.getGrantCategories();
+    // Get monthly files only
     const monthlyFiles = await this.fileManager.getMonthlyFiles();
-    return [...categories, ...monthlyFiles];
+    return monthlyFiles;
   }
 
   startAutoRefresh(): void {
