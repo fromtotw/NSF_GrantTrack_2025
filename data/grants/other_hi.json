@@ -244,5 +244,42 @@
     "fetchedAt": "2025-08-03T10:30:47.818Z",
     "category": "Other",
     "fileCategory": "other_hi"
+  },
+  {
+    "id": "2527518",
+    "agency": "NSF",
+    "title": "eMB: Algebraic methods for microbiome keystone analysis",
+    "abstractText": "Microbiomes are communities of bacteria, fungi, and other microorganisms that are vital to nearly every ecosystem on Earth, influencing everything from soil health to human well-being. These communities often contain thousands of interacting species, forming complex webs of relationships that are difficult to observe directly. A key challenge in microbiome research is identifying keystone species—organisms that play a disproportionately important role in maintaining community stability and function. Traditional methods to detect these keystone species rely on constructing detailed microbial interaction networks, a process that is both time- and computation-intensive. This project introduces a new interdisciplinary framework that uses tools from algebra and geometry to develop new tools for analyzing microbiome data. By applying this approach to microbial communities across stream, land, and sea environments, the researchers will identify keystone species and test their influence through laboratory experiments. This project will enhance interdisciplinary education, student research, and workforce preparation in mathematical biology.    This project develops algebraic approaches to analyze microbial co-occurrence and ecological structure using tools from computational algebraic geometry and algebraic statistics. The research focuses on three core aims: (1) developing a low-rank method for identifying keystone taxa using algebraic conditions on sample covariance matrices, circumventing the need for full network inference; (2) using pseudo-monomial and toric ideals to study species niche space geometry and distribution continuity based on presence/absence data; and (3) constructing statistical tools for comparing microbial networks via exponential random graph models, enabling rigorous assessment of network structure across environmental conditions. These methods will be applied to a large microbiome dataset collected across an environmental gradient in Hawai'i, and predictions of keystone species will be validated through co-culturing experiments that test community responses to species removal.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "HONOLULU",
+    "awardeeName": "University of Hawaii",
+    "awardeeStateCode": "HI",
+    "awardeeZipCode": "968222247",
+    "date": "07/30/2025",
+    "startDate": "08/01/2025",
+    "expDate": "07/31/2028",
+    "fundsObligatedAmt": "409940",
+    "estimatedTotalAmt": "409940",
+    "piFirstName": "Elizabeth",
+    "piLastName": "Gross",
+    "piEmail": "egross@hawaii.edu",
+    "fundProgramName": "OFFICE OF MULTIDISCIPLINARY AC",
+    "cfdaNumber": "47.049",
+    "transType": "Standard Grant",
+    "perfCity": "HONOLULU",
+    "perfStateCode": "HI",
+    "perfLocation": "University of Hawaii",
+    "coPDPI": [
+      "Nicole A Hynson",
+      "Mengting Yuan"
+    ],
+    "poName": "Vu Dinh",
+    "poEmail": "vdinh@nsf.gov",
+    "poPhone": "7032924306",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-04T02:56:49.468Z",
+    "category": "Other",
+    "fileCategory": "other_hi"
   }
 ]

@@ -34,5 +34,41 @@
     "fetchedAt": "2025-08-03T10:29:32.397Z",
     "category": "Mathematical Sciences",
     "fileCategory": "mathematical_sciences_la"
+  },
+  {
+    "id": "2514001",
+    "agency": "NSF",
+    "title": "Computation of Non-symmetric Tensor Decomposition: Theory, Algorithms and Applications",
+    "abstractText": "With the surge of artificial intelligence (AI) and data science, increasing data and parameters of machine learning models come with high-order structures, also known as tensors. Tensor decomposition (TD) is commonly used to compress the data and analyze the underlying information. This project aims to develop both theoretically justified and practically efficient TD algorithms, as well as algorithms for low-rank tensor approximations and tensor completions. Such tools have wide applications in data science, statistics, engineering, and industry, including multi-view learning, convolutional neural networks (CNNs), and large language models (LLMs). The project also includes training of undergraduate and graduate students studying in scientific computing and data science.    This project studies a range of challenging research tasks centered on the computation and analysis of tensor decompositions. A major goal is to overcome limitations of existing algebraic-based and optimization-based methods, which are either computationally expensive or theoretically insufficient.  The tensor decomposition algorithms utilized in this project are based on generating polynomials to reformulate and understand the non-symmetric TD. The developed TD algorithms will have the following advantages: computationally efficient in terms of speed and memory, easy to implement in linear algebra friendly software, have theoretical guarantees, can be used to detect certain tensor ranks, and support higher tensor ranks. For generic tensors satisfying certain rank bounds, the approach in this project is to construct the TD by solving linear equations. When the tensor rank is higher, the problem is reformulated as a nonlinear optimization with linear constraints and can be solved using modern optimization methods. The generating polynomial-based framework can also be utilized to reformulate and solve low-rank tensor approximation and tensor completion problems, which are widely used in data science applications.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "BATON ROUGE",
+    "awardeeName": "Louisiana State University",
+    "awardeeStateCode": "LA",
+    "awardeeZipCode": "708030001",
+    "date": "07/30/2025",
+    "startDate": "09/01/2025",
+    "expDate": "08/31/2028",
+    "fundsObligatedAmt": "239806",
+    "estimatedTotalAmt": "239806",
+    "piFirstName": "Zequn",
+    "piLastName": "Zheng",
+    "piEmail": "zzheng@lsu.edu",
+    "fundProgramName": "COMPUTATIONAL MATHEMATICS",
+    "cfdaNumber": "47.049",
+    "transType": "Standard Grant",
+    "perfCity": "BATON ROUGE",
+    "perfStateCode": "LA",
+    "perfLocation": "Louisiana State University",
+    "coPDPI": [
+      "Hongchao Zhang"
+    ],
+    "poName": "Ludmil T. Zikatanov",
+    "poEmail": "lzikatan@nsf.gov",
+    "poPhone": "7032922175",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-04T02:55:42.764Z",
+    "category": "Mathematical Sciences",
+    "fileCategory": "mathematical_sciences_la"
   }
 ]

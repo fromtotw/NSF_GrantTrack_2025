@@ -208,5 +208,41 @@
     "fetchedAt": "2025-08-03T10:30:39.178Z",
     "category": "Biological Sciences",
     "fileCategory": "biological_sciences_fl"
+  },
+  {
+    "id": "2521583",
+    "agency": "NSF",
+    "title": "Doctoral Dissertation Research: Population movement, stress, and mortality in urban and rural areas",
+    "abstractText": "Change can have significant impacts on population movement and stress. It is still unclear, however, how these changes may differentially affect individuals living in peripheral areas where the effects of social changes can be more variable. This doctoral dissertation project addresses questions about stress, quality of life, and movement of people using demographic and biological data for individuals from different urban and rural settings during periods of social change.  The study applies biotechnology methods in the analysis of stable isotopes. The study offers training and educational opportunities for students, as well as public outreach activities, and fosters research collaborations and data sharing.     To assess the impact of social changes on early life stress, this study collects data on demographic, stable isotope, and biological stress variables for a large sample of individuals (n=579) from central and peripheral locations during periods of social change. Established and validated macroscopic and biotechnology methods are used to collect and analyze the data. Students participating in this study receive STEM training and acquire skills in a laboratory setting.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "ORLANDO",
+    "awardeeName": "The University of Central Florida Board of Trustees",
+    "awardeeStateCode": "FL",
+    "awardeeZipCode": "328168005",
+    "date": "07/31/2025",
+    "startDate": "08/01/2025",
+    "expDate": "12/31/2026",
+    "fundsObligatedAmt": "33956",
+    "estimatedTotalAmt": "33956",
+    "piFirstName": "Jennifer Marla",
+    "piLastName": "Toyne",
+    "piEmail": "j.marla.toyne@ucf.edu",
+    "fundProgramName": "Bio Anthro DDRI",
+    "cfdaNumber": "47.075",
+    "transType": "Standard Grant",
+    "perfCity": "ORLANDO",
+    "perfStateCode": "FL",
+    "perfLocation": "The University of Central Florida Board of Trustees",
+    "coPDPI": [
+      "Kenneth G Tremblay"
+    ],
+    "poName": "Marta Alfonso-Durruty",
+    "poEmail": "malfonso@nsf.gov",
+    "poPhone": "7032927811",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-04T02:56:49.468Z",
+    "category": "Biological Sciences",
+    "fileCategory": "biological_sciences_fl"
   }
 ]

@@ -314,5 +314,39 @@
     "fetchedAt": "2025-08-03T10:30:36.332Z",
     "category": "Physical Sciences",
     "fileCategory": "physical_sciences_ca"
+  },
+  {
+    "id": "2508421",
+    "agency": "NSF",
+    "title": "Collaborative Research: Reconstructing Ocean Sedimentation Rate Variability to Improve Age Estimates for Paleoclimate Data",
+    "abstractText": "The seafloor sediment provides an important archive of information about Earth’s past. Sediment accumulates nearly continuously for thousands to millions of years. Interpreting the geologic and environmental changes recorded by these sediments relies on knowing the age of each sediment layer. Researchers often use software to create “age models” that estimate sediment age and the uncertainty of that age. This project aims to improve the accuracy of sediment ages.  It will compile radiometric ages in over 250 marine sediment cores. This new data will increase the constraints on the new modeling software, BIGMACS, by tenfold. This improvement will result in more accurate sedimentation rates, reduce age-model uncertainty, and broadly improve paleoclimate data compilations. This new software will be freely available to the scientific community. The project will advance the career of a postdoctoral researcher in applied math and geosciences, train graduate students in interdisciplinary paleoclimate studies, and expose an undergraduate student to research.    The accuracy of paleoclimate reconstructions used to validate the climate models rely on age models when identifying cause-and-effect relationships, creating snapshots of the climate at a specific point in time, or characterizing the magnitude of natural variability on different timescales. Such information is crucial for testing the effectiveness of climate models and improving their ability to simulate potential future climate states. Several software packages exist that use statistical methods and different assumptions about variability in sediment accumulation rates to produce age models that allow for ages to be estimated at depths between directly dated sediments, for every depth in a sediment core. However, very few studies have measured variability in ocean sedimentation accumulation rates or tested the statistical models used by these software packages and how they affect reconstructions of Earth’s past. This study will employ two different techniques to measure sedimentation accumulation rate variability over the past 50,000 years using data from approximately 250 ocean sediment cores. These measurements will then be used to estimate parameter values that improve the statistical models used by age modeling software. The principal investigators will also develop improved statistical methods for a previously published software package to generate more accurate results. The improved model will also be made available as open-source, such as Python, for greater accessibility. The study also investigates how estimates of past climate change are impacted by different age modeling software packages and updated estimates of sedimentation rate variability. This project benefits the broader scientific community by providing improved age modeling tools for reconstructing past climate change and provides interdisciplinary training for the next generation of scientists, including graduate and undergraduate students in Earth Science and an interdisciplinary early career researcher in Applied Mathematics and Paleoclimate.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "SANTA BARBARA",
+    "awardeeName": "University of California-Santa Barbara",
+    "awardeeStateCode": "CA",
+    "awardeeZipCode": "931060001",
+    "date": "07/30/2025",
+    "startDate": "09/01/2025",
+    "expDate": "08/31/2027",
+    "fundsObligatedAmt": "308843",
+    "estimatedTotalAmt": "308843",
+    "piFirstName": "Lorraine",
+    "piLastName": "Lisiecki",
+    "piEmail": "lisiecki@geol.ucsb.edu",
+    "fundProgramName": "Marine Geology and Geophysics",
+    "cfdaNumber": "47.050",
+    "transType": "Standard Grant",
+    "perfCity": "SANTA BARBARA",
+    "perfStateCode": "CA",
+    "perfLocation": "University of California-Santa Barbara",
+    "coPDPI": "",
+    "poName": "Scott M. White",
+    "poEmail": "scwhite@nsf.gov",
+    "poPhone": "7032928369",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-04T02:55:42.764Z",
+    "category": "Physical Sciences",
+    "fileCategory": "physical_sciences_ca"
   }
 ]

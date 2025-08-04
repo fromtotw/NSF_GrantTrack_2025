@@ -139,5 +139,41 @@
     "fetchedAt": "2025-08-03T10:30:13.338Z",
     "category": "Computer & Information Science",
     "fileCategory": "computer_science_az"
+  },
+  {
+    "id": "2435002",
+    "agency": "NSF",
+    "title": "AZ Cyber Pathways Research-Practice Partnership",
+    "abstractText": "The AZ Cyber Pathways Research-Practice Partnership (RPP), under the preK-12 Pathway Strand, aims to address the pressing need for expanding the cybersecurity workforce in Arizona. In partnership with the Center for the Future of Arizona, Sunnyside Unified School District, and SRI International, this initiative seeks to develop coherent educational pathways that facilitate access to computer science and cyber careers. By fostering collaboration between educators, administrators, and students, the RPP will identify the skills and competencies essential for success in regional computing and cyber careers and create course sequences that align with these needs. Ultimately, the AZ Cyber Pathways RPP aims to empower students to pursue viable career pathways in cybersecurity, ensuring that they have the skills and resources necessary to thrive in this critical and rapidly evolving field.     The RPP is focused on exploratory research and the development of a partnership to produce knowledge about how to expand the cyber workforce. The project’s key expected outcome is a collaborative that increases the capacity of K-14 practitioners to define, strategize, and implement evidence-based computer science and cyber pathways. The research comprises three areas: (1) supporting the development and maintenance of the partnership, (2) collecting and analyzing data to understand the regional context and labor market needs, and (3) synthesizing and reporting these data. Through cycles of research and continuous improvement, the RPP aims to develop evidence-based solutions that enhance curricular offerings and support systems for students.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "PHOENIX",
+    "awardeeName": "Center for the Future of Arizona",
+    "awardeeStateCode": "AZ",
+    "awardeeZipCode": "850042211",
+    "date": "07/10/2025",
+    "startDate": "10/01/2025",
+    "expDate": "03/31/2027",
+    "fundsObligatedAmt": "279310",
+    "estimatedTotalAmt": "279310",
+    "piFirstName": "Cynthia",
+    "piLastName": "Erwin-Hogberg",
+    "piEmail": "cindy.erwin@arizonafuture.org",
+    "fundProgramName": "CSforAll-Computer Sci for All",
+    "cfdaNumber": "47.070",
+    "transType": "Standard Grant",
+    "perfCity": "Phoenix",
+    "perfStateCode": "AZ",
+    "perfLocation": "Center for the Future of Arizon",
+    "coPDPI": [
+      "Carol E Tate"
+    ],
+    "poName": "Stephanie Gage",
+    "poEmail": "sgage@nsf.gov",
+    "poPhone": "7032924748",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-04T02:55:26.375Z",
+    "category": "Computer & Information Science",
+    "fileCategory": "computer_science_az"
   }
 ]

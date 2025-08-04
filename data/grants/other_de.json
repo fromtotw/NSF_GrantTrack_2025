@@ -377,5 +377,42 @@
     "fetchedAt": "2025-08-03T10:30:56.321Z",
     "category": "Other",
     "fileCategory": "other_de"
+  },
+  {
+    "id": "2509122",
+    "agency": "NSF",
+    "title": "Targeted Infusion Project: Workforce training and curriculum development initiatives for biology undergraduates to promote career preparedness at Delaware State University",
+    "abstractText": "The Historically Black Colleges and Universities Undergraduate Program (HBCU-UP) through Targeted Infusion Projects supports the development, implementation, and study of evidence-based innovative models and approaches for improving the preparation and success of undergraduate students enrolled at HBCUs so that they may pursue science, technology, engineering, or mathematics (STEM) graduate programs and/or careers. The goal of this project is to provide high-impact research experiences that implement curricular enhancement in biology by incorporating innovative partnerships and developing research experiences that enhance students’ understanding of the STEM workforce at Delaware State University.     The project aims to accomplish this goal by 1) engaging a cohort of early-sequence students in research internships within the department of biological sciences at DSU during the academic year, and 2) leveraging the partnership with the Wistar Institute to adapt two courses for the biology curriculum at DSU, Biomedical Research Methods and Life Science Innovations. The proposed activities will provide students with increased technical skills, enhanced written and oral scientific communication, expand their mentoring and networking communities, and develop lasting relationships within the scientific community. The expected outcomes of this project will offer best practices toward implementing innovative high-impact experiences that will improve students’ knowledge and enhance readiness and preparation for the STEM workforce. By equipping students with these advanced skills, the project has the potential to contribute to the expansion of the nation’s skilled STEM workforce in biology.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "DOVER",
+    "awardeeName": "Delaware State University",
+    "awardeeStateCode": "DE",
+    "awardeeZipCode": "199012202",
+    "date": "07/28/2025",
+    "startDate": "08/01/2025",
+    "expDate": "07/31/2028",
+    "fundsObligatedAmt": "393501",
+    "estimatedTotalAmt": "393501",
+    "piFirstName": "Erin",
+    "piLastName": "Perchiniak",
+    "piEmail": "eperchiniak@desu.edu",
+    "fundProgramName": "Hist Black Colleges and Univ",
+    "cfdaNumber": "47.076",
+    "transType": "Standard Grant",
+    "perfCity": "DOVER",
+    "perfStateCode": "DE",
+    "perfLocation": "Delaware State University",
+    "coPDPI": [
+      "Sabrina McGary",
+      "Kevin E Shuman"
+    ],
+    "poName": "Tyrslai Williams",
+    "poEmail": "tyrwilli@nsf.gov",
+    "poPhone": "7032928445",
+    "primaryProgram": [
+      "04002526DB NSF STEM Education"
+    ],
+    "fetchedAt": "2025-08-04T02:56:45.168Z",
+    "category": "Other",
+    "fileCategory": "other_de"
   }
 ]

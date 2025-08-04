@@ -110,5 +110,39 @@
     "fetchedAt": "2025-08-03T10:29:54.472Z",
     "category": "Biological Sciences",
     "fileCategory": "biological_sciences_me"
+  },
+  {
+    "id": "2452071",
+    "agency": "NSF",
+    "title": "Collaborative Research: Revealing RNA Virus and Host Population Dynamics Across Marine Oxygen Minimum Zones",
+    "abstractText": "Warmer ocean temperatures are leading to expanding oxygen loss within Earth’s oceans, negatively impacting global fisheries. Microbial processes exacerbate ocean deoxygenation and in low oxygen conditions facilitate the production of gases, including nitrous oxide and methane, that can have feedbacks on atmospheric and ocean chemistry. Despite the significant role of microbes, little is known about controls on microbial processes within oxygen-depleted marine waters, including the impact of viral infection. Such information is critical to accurately forecast the impact of ocean deoxygenation. This project uncovers previously undiscovered populations of RNA viruses present and active within marine oxygen-depleted systems and connects them to hosts through leveraging a one-of-a-kind collection of microbial and viral samples sourced from three of the largest marine oxygen-depleted systems on Earth. The project incorporates immersive educational programs into the research workflow through undergraduate internships leading to co-authorship on scientific manuscripts and presentations at scientific conferences. Student interns are gaining valuable experience carrying out research that involves learned skills in coding, data science, genomics and molecular biology, skills required for future careers in biotechnology and forecasting.      This project applies state-of-the-art computational workflows and develops new techniques to discover and characterize RNA viruses within a multidimensional sample collection originating from research expeditions to the Eastern Tropical North Pacific, Eastern Tropical South Pacific and the Bay of Bengal. Identical sampling protocols were followed to collect nucleic acids from the viral, microbial and particle/eukaryotic size fractions from 6 to 12 depths from the oxygen-depleted water columns at two stations per expedition. RNAseq data sets derived from these samples are used for RNA virus discovery and characterization. Metagenome assembled genomes, single amplified genomes and 18S and 16S rRNA libraries from the same locations are used to identify bacterial, archaeal and eukaryotic populations. RNA viruses are then connected to potential hosts using several different computational approaches. The project then maps RNA virus and host distributions across depths, between size fractions and across geographic locations. With this approach, the project 1) discovers RNA virus diversity in previously unexplored locations, 2) identifies universal trends in RNA virus diversity and dynamics in relation to potential host populations, 3) identifies novel virus-host interactions, and 4) compares trends across geographically distant low oxygen systems to identify relationships between RNA viruses, microbial hosts and shifting biogeochemical conditions.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "EAST BOOTHBAY",
+    "awardeeName": "Bigelow Laboratory for Ocean Sciences",
+    "awardeeStateCode": "ME",
+    "awardeeZipCode": "045445700",
+    "date": "07/30/2025",
+    "startDate": "09/01/2025",
+    "expDate": "08/31/2028",
+    "fundsObligatedAmt": "630848",
+    "estimatedTotalAmt": "630848",
+    "piFirstName": "Julia",
+    "piLastName": "Brown",
+    "piEmail": "julia@bigelow.org",
+    "fundProgramName": "BIOLOGICAL OCEANOGRAPHY",
+    "cfdaNumber": "47.050",
+    "transType": "Standard Grant",
+    "perfCity": "EAST BOOTHBAY",
+    "perfStateCode": "ME",
+    "perfLocation": "Bigelow Laboratory for Ocean Sciences",
+    "coPDPI": "",
+    "poName": "Jayne Gardiner",
+    "poEmail": "jgardine@nsf.gov",
+    "poPhone": "7032924828",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-04T02:55:42.764Z",
+    "category": "Biological Sciences",
+    "fileCategory": "biological_sciences_me"
   }
 ]

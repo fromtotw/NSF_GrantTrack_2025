@@ -138,5 +138,39 @@
     "fetchedAt": "2025-08-03T10:30:40.609Z",
     "category": "Biological Sciences",
     "fileCategory": "biological_sciences_mi"
+  },
+  {
+    "id": "2517721",
+    "agency": "NSF",
+    "title": "Collaborative Research: Studying Mechanics of Tissue Boundary Formation with Experiments and Theory",
+    "abstractText": "This research project seeks to explain how mechanical forces inside the body help shape developing tissues during early stages of life. By studying how cells move and interact with each other, and how mechanical forces guide their behaviors during tissue formation, this project seeks to help explain how our organs and body structures take shape. To do this, the research team will combine knowledge and tools from several fields, including biology and engineering, which may also lead to new technologies useful in other areas of science and medicine. Beyond research, this project includes educational and outreach efforts to benefit students of all backgrounds. The research team will engage students at different educational levels and with all backgrounds. Hands-on activities and demonstrations will introduce these students to the importance of science and engineering, inspiring them to consider careers in STEM (science, technology, engineering, and math). Undergraduate students from all backgrounds will have opportunities to participate in this research, while new training programs and courses will prepare graduate students to work across scientific disciplines and solve complex biological problems.    The formation of tissue boundaries during development is essential for generating the diverse body structures and functions observed across living organisms. Mechanical forces play a critical role in shaping these boundaries by coordinating the spatial organization, morphology, and differentiation of cells within developing tissues. Among developmental processes, somitogenesis serves as an ideal model for studying the biomechanics of tissue boundary formation. However, investigating the biomechanics of somitogenesis in mammalian embryos remains challenging. To overcome this limitation, this project will employ an integrative approach that combines a stem cell-based model of somite development with live imaging, biomechanical measurements, perturbation experiments, and theoretical and computational modeling. This multidisciplinary strategy looks to advance three key areas. First, it it seeks to establish a human-relevant in vitro model to enhance our understanding of somite formation during early development. Second, it looks to elucidate how mechanical forces and cellular behaviors drive the formation of somite boundaries, potentially shedding light on the origins of musculoskeletal deformities and vertebral malformations. Third, by integrating experimental biomechanics with theoretical and computational models, the project intends to uncover fundamental mechanical principles governing tissue morphogenesis. This approach seeks to enable more accurate predictions, reveal emergent behaviors, and offer a comprehensive view of the biomechanical processes shaping biological structures across scales.    This award reflects NSF's statutory mission and has been deemed worthy of support through evaluation using the Foundation's intellectual merit and broader impacts review criteria.",
+    "awardeeCity": "ANN ARBOR",
+    "awardeeName": "Regents of the University of Michigan - Ann Arbor",
+    "awardeeStateCode": "MI",
+    "awardeeZipCode": "481091015",
+    "date": "07/30/2025",
+    "startDate": "09/01/2025",
+    "expDate": "08/31/2028",
+    "fundsObligatedAmt": "400000",
+    "estimatedTotalAmt": "400000",
+    "piFirstName": "Jianping",
+    "piLastName": "Fu",
+    "piEmail": "jpfu@umich.edu",
+    "fundProgramName": "BMMB-Biomech & Mechanobiology",
+    "cfdaNumber": "47.041",
+    "transType": "Standard Grant",
+    "perfCity": "ANN ARBOR",
+    "perfStateCode": "MI",
+    "perfLocation": "Regents of the University of Michigan - Ann Arbor",
+    "coPDPI": "",
+    "poName": "Shivani Sharma",
+    "poEmail": "shisharm@nsf.gov",
+    "poPhone": "7032924204",
+    "primaryProgram": [
+      "01002526DB NSF RESEARCH & RELATED ACTIVIT"
+    ],
+    "fetchedAt": "2025-08-04T02:55:42.764Z",
+    "category": "Biological Sciences",
+    "fileCategory": "biological_sciences_mi"
   }
 ]
