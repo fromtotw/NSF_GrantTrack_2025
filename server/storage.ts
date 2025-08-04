@@ -7,6 +7,7 @@ export interface IStorage {
   fetchAllHistoricalData(): Promise<void>;
   getGrants(filters?: GrantFilters): Promise<{ grants: NSFGrant[]; total: number }>;
   getStats(): Promise<GrantStats | null>;
+  getCurrentMonthStats(): Promise<{ fundPrograms: { name: string; count: number }[], totalGrants: number, totalFunding: number } | null>;
   getCategories(): Promise<string[]>;
   startAutoRefresh(): void;
 }
@@ -139,6 +140,10 @@ export class MemStorage implements IStorage {
 
   async getStats(): Promise<GrantStats | null> {
     return await this.fileManager.loadStats();
+  }
+
+  async getCurrentMonthStats(): Promise<{ fundPrograms: { name: string; count: number }[], totalGrants: number, totalFunding: number } | null> {
+    return await this.fileManager.getCurrentMonthStats();
   }
 
   async getCategories(): Promise<string[]> {

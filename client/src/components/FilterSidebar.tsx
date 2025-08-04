@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -23,14 +24,14 @@ export default function FilterSidebar({
 }: FilterSidebarProps) {
   const [programsExpanded, setProgramsExpanded] = useState(true);
 
-  const fundPrograms = [
-    { name: 'Computer & Information Science', count: 47 },
-    { name: 'Biological Sciences', count: 32 },
-    { name: 'Engineering', count: 28 },
-    { name: 'Mathematical Sciences', count: 21 },
-    { name: 'Physical Sciences', count: 18 },
-    { name: 'Geosciences', count: 15 }
-  ];
+  // Fetch current month statistics for fund programs
+  const { data: currentMonthStats } = useQuery({
+    queryKey: ['/api/stats/current-month'],
+    staleTime: 5 * 60 * 1000, // Cache for 5 minutes
+  });
+
+  // Use real data from current month, with fallback to empty array
+  const fundPrograms = currentMonthStats?.fundPrograms?.slice(0, 6) || [];
 
   const amountRanges = [
     { label: 'Under $100K', value: 'under-100k' },
@@ -150,21 +151,27 @@ export default function FilterSidebar({
           
           {programsExpanded && (
             <div className="space-y-2">
-              {fundPrograms.map((program) => (
-                <div key={program.name} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={program.name}
-                    checked={filters.fundPrograms?.includes(program.name) || false}
-                    onCheckedChange={() => handleProgramToggle(program.name)}
-                  />
-                  <Label htmlFor={program.name} className="text-sm cursor-pointer">
-                    {program.name} ({program.count})
-                  </Label>
-                </div>
-              ))}
-              <Button variant="link" className="text-primary text-sm p-0 h-auto">
-                Show all (15 more)
-              </Button>
+              {fundPrograms.length > 0 ? (
+                fundPrograms.map((program) => (
+                  <div key={program.name} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={program.name}
+                      checked={filters.fundPrograms?.includes(program.name) || false}
+                      onCheckedChange={() => handleProgramToggle(program.name)}
+                    />
+                    <Label htmlFor={program.name} className="text-sm cursor-pointer">
+                      {program.name} ({program.count})
+                    </Label>
+                  </div>
+                ))
+              ) : (
+                <div className="text-sm text-gray-500">Loading current month data...</div>
+              )}
+              {currentMonthStats?.fundPrograms && currentMonthStats.fundPrograms.length > 6 && (
+                <Button variant="link" className="text-primary text-sm p-0 h-auto">
+                  Show all ({currentMonthStats.fundPrograms.length - 6} more)
+                </Button>
+              )}
             </div>
           )}
         </div>

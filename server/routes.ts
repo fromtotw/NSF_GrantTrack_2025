@@ -91,6 +91,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get current month statistics for fund programs
+  app.get("/api/stats/current-month", async (req, res) => {
+    try {
+      const stats = await storage.getCurrentMonthStats();
+      if (!stats) {
+        res.json({
+          fundPrograms: [],
+          totalGrants: 0,
+          totalFunding: 0
+        });
+      } else {
+        res.json(stats);
+      }
+    } catch (error) {
+      console.error('Error fetching current month stats:', error);
+      res.status(500).json({ 
+        message: "Failed to fetch current month statistics",
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      });
+    }
+  });
+
   // Get available categories
   app.get("/api/categories", async (req, res) => {
     try {

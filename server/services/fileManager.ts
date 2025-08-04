@@ -257,4 +257,50 @@ export class FileManager {
       return [];
     }
   }
+
+  async getCurrentMonthStats(): Promise<{ fundPrograms: { name: string; count: number }[], totalGrants: number, totalFunding: number } | null> {
+    await this.ensureDirectories();
+    
+    try {
+      // Get the most recent month file
+      const monthlyFiles = await this.getMonthlyFiles();
+      if (monthlyFiles.length === 0) {
+        return null;
+      }
+      
+      // Sort and get the latest month
+      const latestMonth = monthlyFiles.sort().reverse()[0];
+      const filepath = path.join(this.monthlyDir, `${latestMonth}.json`);
+      
+      const data = await fs.readFile(filepath, 'utf-8');
+      const grants: NSFGrant[] = JSON.parse(data);
+      
+      // Count grants by fund program category
+      const programCounts = grants.reduce((acc, grant) => {
+        const category = grant.category || 'Other';
+        acc[category] = (acc[category] || 0) + 1;
+        return acc;
+      }, {} as Record<string, number>);
+      
+      // Convert to array and sort by count (descending)
+      const fundPrograms = Object.entries(programCounts)
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count);
+      
+      // Calculate total funding
+      const totalFunding = grants.reduce((sum, grant) => {
+        const amount = parseInt(grant.fundsObligatedAmt.replace(/[^\d]/g, '')) || 0;
+        return sum + amount;
+      }, 0);
+      
+      return {
+        fundPrograms,
+        totalGrants: grants.length,
+        totalFunding
+      };
+    } catch (error) {
+      console.error('Error loading current month stats:', error);
+      return null;
+    }
+  }
 }
