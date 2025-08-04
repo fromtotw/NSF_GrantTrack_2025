@@ -26,7 +26,15 @@ export class MemStorage implements IStorage {
     try {
       console.log('Starting NSF grants data refresh...');
       const newGrants = await this.nsfApi.fetchLastMonthGrants();
-      await this.fileManager.saveGrantsByCategory(newGrants);
+      
+      // Save to monthly CSV files instead of category files
+      if (newGrants.length > 0) {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth() + 1; // 1-based month
+        await this.fileManager.saveGrantsForMonth(newGrants, year, month);
+      }
+      
       console.log('Data refresh completed successfully');
     } catch (error) {
       console.error('Error refreshing grants data:', error);
