@@ -57,7 +57,13 @@ export default function Dashboard() {
   };
 
   const handleAppliedFiltersChange = (newFilters: Partial<FilterState>) => {
-    setAppliedFilters(prev => ({ ...prev, ...newFilters }));
+    // For immediate changes like page, pageSize, and sortBy, update both states
+    if (newFilters.page !== undefined || newFilters.pageSize !== undefined || newFilters.sortBy !== undefined) {
+      setFilters(prev => ({ ...prev, ...newFilters }));
+      setAppliedFilters(prev => ({ ...prev, ...newFilters }));
+    } else {
+      setAppliedFilters(prev => ({ ...prev, ...newFilters }));
+    }
   };
 
   const handleApplyFilters = () => {
@@ -82,7 +88,7 @@ export default function Dashboard() {
     setAppliedFilters(clearedFilters);
   };
 
-  // Auto-apply filters for pagination and sorting
+  // Auto-apply filters for pagination and sorting (simplified since we handle immediately now)
   useEffect(() => {
     if (appliedFilters.sortBy !== filters.sortBy || appliedFilters.pageSize !== filters.pageSize) {
       setAppliedFilters(prev => ({
