@@ -99,31 +99,104 @@ export class NSFApiService {
 
   private categorizeGrant(grant: any): { category: string; fileCategory: string } {
     const fundProgram = grant.fundProgramName || '';
+    const primaryProgram = grant.primaryProgram || '';
+    const title = grant.title || '';
+    const abstractText = grant.abstractText || '';
     const state = grant.awardeeStateCode || 'UNKNOWN';
     
-    // Determine main category based on fund program
+    // Combine all text fields for better categorization
+    const allText = (fundProgram + ' ' + primaryProgram + ' ' + title + ' ' + abstractText).toLowerCase();
+    
+    // Determine main category based on fund program and other fields
     let category = 'Other';
     let fileCategory = 'other';
     
-    if (fundProgram.toLowerCase().includes('computer') || 
-        fundProgram.toLowerCase().includes('information')) {
+    // Computer & Information Science
+    if (allText.includes('computer') || allText.includes('information') || 
+        allText.includes('cyberspace') || allText.includes('cybersecurity') ||
+        allText.includes('networking') || allText.includes('software') ||
+        allText.includes('hardware') || allText.includes('algorithmic') ||
+        allText.includes('computational') || fundProgram.includes('CI') ||
+        fundProgram.includes('CISE')) {
       category = 'Computer & Information Science';
       fileCategory = 'computer_science';
-    } else if (fundProgram.toLowerCase().includes('biological') || 
-               fundProgram.toLowerCase().includes('bio')) {
+    }
+    // Biological Sciences
+    else if (allText.includes('biological') || allText.includes('bio') ||
+             allText.includes('ecology') || allText.includes('evolution') ||
+             allText.includes('genetics') || allText.includes('molecular') ||
+             allText.includes('cellular') || allText.includes('organism') ||
+             allText.includes('biodiversity') || allText.includes('neuroscience')) {
       category = 'Biological Sciences';
       fileCategory = 'biological_sciences';
-    } else if (fundProgram.toLowerCase().includes('engineering')) {
+    }
+    // Engineering
+    else if (allText.includes('engineering') || allText.includes('engineer') ||
+             fundProgram.includes('EPMD') || fundProgram.includes('CMMI') ||
+             allText.includes('manufacturing') || allText.includes('materials') ||
+             allText.includes('mechanical') || allText.includes('electrical') ||
+             allText.includes('civil') || allText.includes('chemical engineering')) {
       category = 'Engineering';
       fileCategory = 'engineering';
-    } else if (fundProgram.toLowerCase().includes('mathematical') || 
-               fundProgram.toLowerCase().includes('math')) {
+    }
+    // Mathematical Sciences
+    else if (allText.includes('mathematical') || allText.includes('mathematics') ||
+             allText.includes('algebra') || allText.includes('geometry') ||
+             allText.includes('analysis') || allText.includes('statistics') ||
+             allText.includes('probability') || fundProgram.includes('APPLIED MATHEMATICS') ||
+             fundProgram.includes('GEOMETRIC ANALYSIS') || fundProgram.includes('ANALYSIS PROGRAM')) {
       category = 'Mathematical Sciences';
       fileCategory = 'mathematical_sciences';
-    } else if (fundProgram.toLowerCase().includes('physics') || 
-               fundProgram.toLowerCase().includes('physical')) {
+    }
+    // Chemistry (check before Physical Sciences to avoid overlap)
+    else if (allText.includes('chemistry') || allText.includes('chemical') ||
+             allText.includes('catalysis') || allText.includes('synthesis') ||
+             allText.includes('reaction') || allText.includes('molecules') ||
+             fundProgram.includes('CHE') || fundProgram.includes('Chemical')) {
+      category = 'Chemistry';
+      fileCategory = 'chemistry';
+    }
+    // Physical Sciences
+    else if (allText.includes('physics') || allText.includes('physical') ||
+             allText.includes('astronomy') || allText.includes('quantum') ||
+             allText.includes('atomic') || allText.includes('materials research') ||
+             allText.includes('condensed matter') || allText.includes('optics')) {
       category = 'Physical Sciences';
       fileCategory = 'physical_sciences';
+    }
+    // Geosciences
+    else if (allText.includes('geoscience') || allText.includes('geology') ||
+             allText.includes('atmospheric') || allText.includes('oceanography') ||
+             allText.includes('earth') || allText.includes('climate') ||
+             allText.includes('hydrology') || fundProgram.includes('GEO')) {
+      category = 'Geosciences';
+      fileCategory = 'geosciences';
+    }
+    // Social Sciences
+    else if (allText.includes('social') || allText.includes('psychology') ||
+             allText.includes('anthropology') || allText.includes('sociology') ||
+             allText.includes('economics') || allText.includes('political') ||
+             allText.includes('linguistics') || allText.includes('behavioral') ||
+             allText.includes('cultural') || allText.includes('society')) {
+      category = 'Social Sciences';
+      fileCategory = 'social_sciences';
+    }
+    // Education
+    else if (allText.includes('education') || allText.includes('teaching') ||
+             allText.includes('learning') || allText.includes('student') ||
+             allText.includes('curriculum') || allText.includes('pedagogy') ||
+             fundProgram.includes('IUSE') || fundProgram.includes('Advanced Tech Education') ||
+             fundProgram.includes('TwoYear College') || fundProgram.includes('I-Corps')) {
+      category = 'Education';
+      fileCategory = 'education';
+    }
+    // Environmental Sciences
+    else if (allText.includes('environmental') || allText.includes('environment') ||
+             allText.includes('sustainability') || allText.includes('conservation') ||
+             allText.includes('pollution') || allText.includes('renewable') ||
+             allText.includes('green technology') || fundProgram.includes('EnvE')) {
+      category = 'Environmental Sciences';
+      fileCategory = 'environmental_sciences';
     }
 
     return { category, fileCategory: `${fileCategory}_${state.toLowerCase()}` };
