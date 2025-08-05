@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, Settings, ChevronDown, ChevronUp } from 'lucide-react';
+import { Search, Settings, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { FilterState } from '@/types/filters';
 
 interface FilterSidebarProps {
@@ -23,12 +23,17 @@ export default function FilterSidebar({
   onClearFilters 
 }: FilterSidebarProps) {
   const [programsExpanded, setProgramsExpanded] = useState(true);
+  const [programSearch, setProgramSearch] = useState('');
 
   // Get actual fund program names from API
-  const { data: fundPrograms = [], isLoading: fundProgramsLoading } = useQuery({
-    queryKey: ['/api/fund-programs'],
-    select: (data: string[]) => data.slice(0, 50) // Show top 50 most popular programs
+  const { data: allFundPrograms = [], isLoading: fundProgramsLoading } = useQuery({
+    queryKey: ['/api/fund-programs']
   });
+
+  // Filter programs based on search
+  const filteredFundPrograms = (allFundPrograms as string[]).filter((program: string) =>
+    program.toLowerCase().includes(programSearch.toLowerCase())
+  ).slice(0, 50); // Show top 50 results
 
   const amountRanges = [
     { label: 'Under $100K', value: 'under-100k' },
@@ -147,23 +152,76 @@ export default function FilterSidebar({
           </div>
           
           {programsExpanded && (
-            <div className="space-y-2">
-              {fundProgramsLoading ? (
-                <div className="text-sm text-gray-500">Loading fund programs...</div>
-              ) : (
-                fundPrograms.map((program) => (
-                  <div key={program} className="flex items-center space-x-2">
-                    <Checkbox
-                      id={program}
-                      checked={filters.fundPrograms?.includes(program) || false}
-                      onCheckedChange={() => handleProgramToggle(program)}
-                    />
-                    <Label htmlFor={program} className="text-sm cursor-pointer">
-                      {program}
-                    </Label>
+            <div className="space-y-3">
+              {/* Selected Programs Display */}
+              {filters.fundPrograms && filters.fundPrograms.length > 0 && (
+                <div className="space-y-2">
+                  <Label className="text-xs text-gray-600">Selected Programs:</Label>
+                  <div className="flex flex-wrap gap-1">
+                    {filters.fundPrograms.map((program) => (
+                      <div
+                        key={program}
+                        className="flex items-center bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full"
+                      >
+                        <span className="max-w-24 truncate" title={program}>
+                          {program}
+                        </span>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => handleProgramToggle(program)}
+                          className="ml-1 p-0 h-auto w-4 hover:bg-blue-200"
+                        >
+                          <X className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    ))}
                   </div>
-                ))
+                </div>
               )}
+
+              {/* Search Input */}
+              <div className="relative">
+                <Search className="absolute left-3 top-3 text-gray-400 w-4 h-4" />
+                <Input
+                  type="text"
+                  placeholder="Search fund programs..."
+                  className="pl-10 text-sm"
+                  value={programSearch}
+                  onChange={(e) => setProgramSearch(e.target.value)}
+                />
+              </div>
+
+              {/* Programs List */}
+              <div className="space-y-2 max-h-64 overflow-y-auto border rounded-md p-2">
+                {fundProgramsLoading ? (
+                  <div className="text-sm text-gray-500">Loading fund programs...</div>
+                ) : filteredFundPrograms.length === 0 ? (
+                  <div className="text-sm text-gray-500">
+                    {programSearch ? 'No programs found' : 'No programs available'}
+                  </div>
+                ) : (
+                  <>
+                    {programSearch === '' && (
+                      <div className="text-xs text-gray-500 mb-2">
+                        Showing top 50 most popular programs
+                      </div>
+                    )}
+                    {filteredFundPrograms.map((program: string) => (
+                      <div key={program} className="flex items-center space-x-2 hover:bg-gray-50 p-1 rounded">
+                        <Checkbox
+                          id={program}
+                          checked={filters.fundPrograms?.includes(program) || false}
+                          onCheckedChange={() => handleProgramToggle(program)}
+                        />
+                        <Label htmlFor={program} className="text-sm cursor-pointer flex-1">
+                          {program}
+                        </Label>
+                      </div>
+                    ))}
+                  </>
+                )}
+              </div>
             </div>
           )}
         </div>
