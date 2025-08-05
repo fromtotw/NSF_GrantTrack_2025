@@ -171,6 +171,71 @@ export default function MainContent({
           </div>
         </CardHeader>
 
+        {/* Top Pagination Controls */}
+        {totalPages > 1 && grants.length > 0 && (
+          <div className="p-6 border-b border-gray-200 bg-gray-50">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2 text-sm text-gray-600">
+                <span>Show</span>
+                <Select
+                  value={filters.pageSize.toString()}
+                  onValueChange={(value) => onFiltersChange({ 
+                    pageSize: Number(value),
+                    page: 1 
+                  })}
+                >
+                  <SelectTrigger className="w-20">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="25">25</SelectItem>
+                    <SelectItem value="50">50</SelectItem>
+                    <SelectItem value="100">100</SelectItem>
+                  </SelectContent>
+                </Select>
+                <span>per page</span>
+              </div>
+              
+              <div className="flex items-center space-x-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handlePageChange(filters.page - 1)}
+                  disabled={filters.page <= 1}
+                  data-testid="button-previous-top"
+                >
+                  Previous
+                </Button>
+                
+                <div className="flex items-center space-x-1">
+                  {getPageNumbers().map((pageNum) => (
+                    <Button
+                      key={pageNum}
+                      variant={pageNum === filters.page ? "default" : "outline"}
+                      size="sm"
+                      onClick={() => handlePageChange(pageNum)}
+                      className="w-10"
+                      data-testid={`button-page-${pageNum}-top`}
+                    >
+                      {pageNum}
+                    </Button>
+                  ))}
+                </div>
+                
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handlePageChange(filters.page + 1)}
+                  disabled={filters.page >= totalPages}
+                  data-testid="button-next-top"
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <CardContent className="p-0">
           {grants.length === 0 ? (
             <div className="p-12 text-center">
@@ -191,9 +256,9 @@ export default function MainContent({
             </div>
           )}
 
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="p-6 border-t border-gray-200">
+          {/* Bottom Pagination Controls */}
+          {totalPages > 1 && grants.length > 0 && (
+            <div className="p-6 border-t border-gray-200 bg-gray-50">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-2 text-sm text-gray-600">
                   <span>Show</span>
@@ -222,6 +287,7 @@ export default function MainContent({
                     size="sm"
                     onClick={() => handlePageChange(filters.page - 1)}
                     disabled={filters.page <= 1}
+                    data-testid="button-previous-bottom"
                   >
                     Previous
                   </Button>
@@ -234,6 +300,7 @@ export default function MainContent({
                         size="sm"
                         onClick={() => handlePageChange(pageNum)}
                         className="w-10"
+                        data-testid={`button-page-${pageNum}-bottom`}
                       >
                         {pageNum}
                       </Button>
@@ -245,6 +312,7 @@ export default function MainContent({
                     size="sm"
                     onClick={() => handlePageChange(filters.page + 1)}
                     disabled={filters.page >= totalPages}
+                    data-testid="button-next-bottom"
                   >
                     Next
                   </Button>
