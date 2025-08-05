@@ -20,7 +20,7 @@ export default function Dashboard() {
     amountRange: '',
     sortBy: 'date',
     page: 1,
-    pageSize: 25
+    pageSize: 50
   });
 
   const [appliedFilters, setAppliedFilters] = useState<FilterState>(filters);
@@ -82,7 +82,7 @@ export default function Dashboard() {
       amountRange: '',
       sortBy: 'date',
       page: 1,
-      pageSize: 25
+      pageSize: 50
     };
     setFilters(clearedFilters);
     setAppliedFilters(clearedFilters);
