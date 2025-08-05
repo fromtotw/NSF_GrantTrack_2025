@@ -154,18 +154,24 @@ export class MemStorage implements IStorage {
   }
 
   async getFundPrograms(): Promise<string[]> {
-    // Load all grants and get unique fund program names
+    // Load all grants and get unique fund program names with counts
     const grants = await this.fileManager.loadGrantsFromMonthlyFiles();
-    const fundPrograms = new Set<string>();
+    const fundProgramCounts = new Map<string, number>();
     
     grants.forEach(grant => {
       if (grant.fundProgramName && grant.fundProgramName.trim()) {
-        fundPrograms.add(grant.fundProgramName);
+        const program = grant.fundProgramName;
+        fundProgramCounts.set(program, (fundProgramCounts.get(program) || 0) + 1);
       }
     });
     
-    // Return sorted array of unique fund programs
-    return Array.from(fundPrograms).sort();
+    // Sort by count (most popular first), then alphabetically
+    return Array.from(fundProgramCounts.entries())
+      .sort((a, b) => {
+        if (b[1] !== a[1]) return b[1] - a[1]; // Sort by count descending
+        return a[0].localeCompare(b[0]); // Then alphabetically
+      })
+      .map(([program]) => program);
   }
 
   startAutoRefresh(): void {

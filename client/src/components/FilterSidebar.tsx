@@ -27,7 +27,7 @@ export default function FilterSidebar({
   // Get actual fund program names from API
   const { data: fundPrograms = [], isLoading: fundProgramsLoading } = useQuery({
     queryKey: ['/api/fund-programs'],
-    select: (data: string[]) => data.slice(0, 20) // Show top 20 most common programs
+    select: (data: string[]) => data.slice(0, 50) // Show top 50 most popular programs
   });
 
   const amountRanges = [
