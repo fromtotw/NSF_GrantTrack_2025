@@ -9,6 +9,7 @@ export interface IStorage {
   getStats(): Promise<GrantStats | null>;
   getCurrentMonthStats(): Promise<{ fundPrograms: { name: string; count: number }[], totalGrants: number, totalFunding: number } | null>;
   getCategories(): Promise<string[]>;
+  getFundPrograms(): Promise<string[]>;
   startAutoRefresh(): void;
 }
 
@@ -84,86 +85,11 @@ export class MemStorage implements IStorage {
     }
 
     if (filters.fundPrograms && filters.fundPrograms.length > 0) {
-      grants = grants.filter(grant => {
-        return filters.fundPrograms!.some(program => {
-          const grantCategory = grant.category.toLowerCase();
-          const grantFundProgram = grant.fundProgramName.toLowerCase();
-          const grantTitle = grant.title.toLowerCase();
-          const grantAbstract = (grant.abstractText || '').toLowerCase();
-          const filterProgram = program.toLowerCase();
-          
-          // Direct category match (exact or partial)
-          if (grantCategory.includes(filterProgram) || 
-              filterProgram.includes(grantCategory)) {
-            return true;
-          }
-          
-          // Check against fund program name and other fields for better matching
-          const allText = grantFundProgram + ' ' + grantTitle + ' ' + grantAbstract;
-          
-          // Map filter names to search terms
-          switch (filterProgram) {
-            case 'social sciences':
-              return allText.includes('social') || allText.includes('psychology') || 
-                     allText.includes('anthropology') || allText.includes('sociology') ||
-                     allText.includes('economics') || allText.includes('political') ||
-                     allText.includes('linguistics') || allText.includes('behavioral');
-                     
-            case 'education':
-              return allText.includes('education') || allText.includes('teaching') ||
-                     allText.includes('learning') || allText.includes('student') ||
-                     allText.includes('curriculum') || grantFundProgram.includes('iuse') ||
-                     grantFundProgram.includes('twoyear college') || grantFundProgram.includes('i-corps') ||
-                     grantFundProgram.includes('stem ed');
-                     
-            case 'environmental sciences':
-              return allText.includes('environmental') || allText.includes('environment') ||
-                     allText.includes('sustainability') || allText.includes('conservation') ||
-                     allText.includes('pollution') || allText.includes('renewable') ||
-                     grantFundProgram.includes('enve');
-                     
-            case 'chemistry':
-              return allText.includes('chemistry') || allText.includes('chemical') ||
-                     allText.includes('catalysis') || allText.includes('synthesis') ||
-                     allText.includes('reaction') || allText.includes('molecules') ||
-                     grantFundProgram.includes('che');
-                     
-            case 'computer & information science':
-              return allText.includes('computer') || allText.includes('information') ||
-                     allText.includes('cyberspace') || allText.includes('cybersecurity') ||
-                     allText.includes('networking') || allText.includes('software') ||
-                     allText.includes('algorithmic') || grantFundProgram.includes('ci');
-                     
-            case 'biological sciences':
-              return allText.includes('biological') || allText.includes('bio') ||
-                     allText.includes('ecology') || allText.includes('evolution') ||
-                     allText.includes('genetics') || allText.includes('molecular');
-                     
-            case 'engineering':
-              return allText.includes('engineering') || allText.includes('engineer') ||
-                     grantFundProgram.includes('epmd') || allText.includes('manufacturing');
-                     
-            case 'mathematical sciences':
-              return allText.includes('mathematical') || allText.includes('mathematics') ||
-                     allText.includes('algebra') || allText.includes('geometry') ||
-                     allText.includes('analysis') || allText.includes('statistics');
-                     
-            case 'physical sciences':
-              return allText.includes('physics') || allText.includes('physical') ||
-                     allText.includes('astronomy') || allText.includes('quantum') ||
-                     allText.includes('atomic') || allText.includes('materials research');
-                     
-            case 'geosciences':
-              return allText.includes('geoscience') || allText.includes('geology') ||
-                     allText.includes('atmospheric') || allText.includes('earth') ||
-                     allText.includes('climate') || grantFundProgram.includes('geo');
-                     
-            default:
-              // Fallback to partial match
-              return grantCategory.includes(filterProgram);
-          }
-        });
-      });
+      grants = grants.filter(grant => 
+        filters.fundPrograms!.some(program => 
+          (grant.fundProgramName || '') === program
+        )
+      );
     }
 
     if (filters.minAmount || filters.maxAmount) {
@@ -225,6 +151,21 @@ export class MemStorage implements IStorage {
     // Get monthly files only
     const monthlyFiles = await this.fileManager.getMonthlyFiles();
     return monthlyFiles;
+  }
+
+  async getFundPrograms(): Promise<string[]> {
+    // Load all grants and get unique fund program names
+    const grants = await this.fileManager.loadGrantsFromMonthlyFiles();
+    const fundPrograms = new Set<string>();
+    
+    grants.forEach(grant => {
+      if (grant.fundProgramName && grant.fundProgramName.trim()) {
+        fundPrograms.add(grant.fundProgramName);
+      }
+    });
+    
+    // Return sorted array of unique fund programs
+    return Array.from(fundPrograms).sort();
   }
 
   startAutoRefresh(): void {

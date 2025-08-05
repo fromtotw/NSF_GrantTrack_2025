@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -23,19 +24,11 @@ export default function FilterSidebar({
 }: FilterSidebarProps) {
   const [programsExpanded, setProgramsExpanded] = useState(true);
 
-  // Simple static list of fund programs for filtering
-  const fundPrograms = [
-    'Computer & Information Science',
-    'Biological Sciences', 
-    'Engineering',
-    'Mathematical Sciences',
-    'Physical Sciences',
-    'Geosciences',
-    'Social Sciences',
-    'Education',
-    'Environmental Sciences',
-    'Chemistry'
-  ];
+  // Get actual fund program names from API
+  const { data: fundPrograms = [], isLoading: fundProgramsLoading } = useQuery({
+    queryKey: ['/api/fund-programs'],
+    select: (data: string[]) => data.slice(0, 20) // Show top 20 most common programs
+  });
 
   const amountRanges = [
     { label: 'Under $100K', value: 'under-100k' },
@@ -155,18 +148,22 @@ export default function FilterSidebar({
           
           {programsExpanded && (
             <div className="space-y-2">
-              {fundPrograms.map((program) => (
-                <div key={program} className="flex items-center space-x-2">
-                  <Checkbox
-                    id={program}
-                    checked={filters.fundPrograms?.includes(program) || false}
-                    onCheckedChange={() => handleProgramToggle(program)}
-                  />
-                  <Label htmlFor={program} className="text-sm cursor-pointer">
-                    {program}
-                  </Label>
-                </div>
-              ))}
+              {fundProgramsLoading ? (
+                <div className="text-sm text-gray-500">Loading fund programs...</div>
+              ) : (
+                fundPrograms.map((program) => (
+                  <div key={program} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={program}
+                      checked={filters.fundPrograms?.includes(program) || false}
+                      onCheckedChange={() => handleProgramToggle(program)}
+                    />
+                    <Label htmlFor={program} className="text-sm cursor-pointer">
+                      {program}
+                    </Label>
+                  </div>
+                ))
+              )}
             </div>
           )}
         </div>

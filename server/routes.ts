@@ -127,6 +127,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get available fund programs
+  app.get("/api/fund-programs", async (req, res) => {
+    try {
+      const fundPrograms = await storage.getFundPrograms();
+      res.json(fundPrograms);
+    } catch (error) {
+      console.error('Error fetching fund programs:', error);
+      res.status(500).json({ 
+        message: "Failed to fetch fund programs",
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      });
+    }
+  });
+
   // Export grants data
   app.get("/api/grants/export", async (req, res) => {
     try {
