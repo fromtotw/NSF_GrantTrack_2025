@@ -325,6 +325,116 @@ export class NSFApiService {
     console.log('Finished fetching all historical grants!');
   }
 
+  async fetchRecentGrants(days: number = 7): Promise<NSFGrant[]> {
+    // Fetch grants from the last N days
+    const now = new Date();
+    const startDate = new Date(now);
+    startDate.setDate(startDate.getDate() - days);
+    
+    const formatDate = (date: Date) => {
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const year = date.getFullYear();
+      return `${month}/${day}/${year}`;
+    };
+
+    const start = formatDate(startDate);
+    const end = formatDate(now);
+    const grants: NSFGrant[] = [];
+    let offset = 1;
+    const rpp = 25; // Results per page
+    
+    try {
+      console.log(`Fetching NSF grants from last ${days} days: ${start} to ${end}`);
+      
+      while (true) {
+        const params = new URLSearchParams({
+          dateStart: start,
+          dateEnd: end,
+          rpp: rpp.toString(),
+          offset: offset.toString(),
+          printFields: 'id,agency,title,abstractText,awardeeCity,awardeeName,awardeeStateCode,awardeeZipCode,date,startDate,expDate,fundsObligatedAmt,estimatedTotalAmt,piFirstName,piLastName,piEmail,fundProgramName,cfdaNumber,transType,perfCity,perfStateCode,perfLocation,coPDPI,poName,poEmail,poPhone,primaryProgram'
+        });
+
+        const response = await axios.get<NSFApiResponse>(`${NSF_API_BASE}?${params}`, {
+          timeout: 30000,
+          headers: {
+            'User-Agent': 'NSF-Grant-Tracker/1.0'
+          }
+        });
+
+        if (response.data.response.serviceNotification) {
+          const error = response.data.response.serviceNotification[0];
+          throw new Error(`NSF API Error: ${error.notificationMessage}`);
+        }
+
+        const awards = response.data.response.award || [];
+        
+        if (awards.length === 0) {
+          break; // No more results
+        }
+
+        for (const award of awards) {
+          if (award.id && award.title && award.awardeeName) {
+            const { category, fileCategory } = this.categorizeGrant(award);
+            
+            const grant: NSFGrant = {
+              id: award.id,
+              agency: award.agency || 'NSF',
+              title: award.title,
+              abstractText: award.abstractText || '',
+              awardeeCity: award.awardeeCity || '',
+              awardeeName: award.awardeeName,
+              awardeeStateCode: award.awardeeStateCode || '',
+              awardeeZipCode: award.awardeeZipCode || '',
+              date: award.date || '',
+              startDate: award.startDate || '',
+              expDate: award.expDate || '',
+              fundsObligatedAmt: award.fundsObligatedAmt || '0',
+              estimatedTotalAmt: award.estimatedTotalAmt || '0',
+              piFirstName: award.piFirstName || '',
+              piLastName: award.piLastName || '',
+              piEmail: award.piEmail || '',
+              fundProgramName: award.fundProgramName || '',
+              cfdaNumber: award.cfdaNumber || '',
+              transType: award.transType || '',
+              perfCity: award.perfCity || '',
+              perfStateCode: award.perfStateCode || '',
+              perfLocation: award.perfLocation || '',
+              coPDPI: award.coPDPI || '',
+              poName: award.poName || '',
+              poEmail: award.poEmail || '',
+              poPhone: award.poPhone || '',
+              primaryProgram: award.primaryProgram || '',
+              fetchedAt: new Date().toISOString(),
+              category,
+              fileCategory
+            };
+            
+            grants.push(grant);
+          }
+        }
+
+        // Check if we got fewer results than requested (last page)
+        if (awards.length < rpp) {
+          break;
+        }
+
+        offset += rpp;
+        
+        // Rate limiting - be respectful to NSF API
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+
+      console.log(`Successfully fetched ${grants.length} recent grants from last ${days} days`);
+      return grants;
+      
+    } catch (error) {
+      console.error(`Error fetching recent NSF grants (${days} days):`, error);
+      throw new Error(`Failed to fetch recent NSF grants: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+  }
+
   async fetchLastMonthGrants(): Promise<NSFGrant[]> {
     const { start, end } = this.getLastMonthDateRange();
     const grants: NSFGrant[] = [];
@@ -413,12 +523,12 @@ export class NSFApiService {
         await new Promise(resolve => setTimeout(resolve, 1000));
       }
 
-      console.log(`Successfully fetched ${grants.length} grants`);
+      console.log(`Successfully fetched ${grants.length} grants from last month`);
       return grants;
       
     } catch (error) {
-      console.error('Error fetching NSF grants:', error);
-      throw new Error(`Failed to fetch NSF grants: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      console.error('Error fetching last month NSF grants:', error);
+      throw new Error(`Failed to fetch last month NSF grants: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
 }

@@ -27,7 +27,8 @@ export class MemStorage implements IStorage {
   async refreshGrantsData(): Promise<void> {
     try {
       console.log('Starting NSF grants data refresh...');
-      const newGrants = await this.nsfApi.fetchLastMonthGrants();
+      // For regular refresh, only fetch last 7 days instead of entire months
+      const newGrants = await this.nsfApi.fetchRecentGrants(7);
       
       // Save to monthly CSV files instead of category files
       if (newGrants.length > 0) {
