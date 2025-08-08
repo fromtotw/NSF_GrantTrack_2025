@@ -84,10 +84,10 @@ export class NSFApiService {
     const currentYear = now.getFullYear();
     const currentMonth = now.getMonth() + 1; // 1-based month
     
-    // Start from January 2023
+    // Start from January 2023, but exclude current month since it's incomplete
     for (let year = 2023; year <= currentYear; year++) {
       const startMonth = year === 2023 ? 1 : 1;
-      const endMonth = year === currentYear ? currentMonth : 12;
+      const endMonth = year === currentYear ? currentMonth - 1 : 12; // Exclude current month
       
       for (let month = startMonth; month <= endMonth; month++) {
         months.push({ year, month });

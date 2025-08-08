@@ -6,9 +6,17 @@ The system is built as a React frontend with an Express.js backend, featuring a 
 
 # Recent Changes
 
+## August 8, 2025
+- ✅ **Fund Program Search Interface**: Created searchable dropdown for all 511 fund programs
+- ✅ **Top 50 Programs Display**: Shows most popular programs by default with search functionality
+- ✅ **Selected Programs Tags**: Added removable blue tags showing selected fund programs
+- ✅ **Dual Pagination Controls**: Added pagination at both top and bottom of grants list
+- ✅ **Default Page Size Update**: Changed from 25 to 50 grants per page
+- ✅ **Date Logic Fix**: Corrected data fetching to exclude current incomplete month
+
 ## August 3, 2025
 - ✅ **NSF Grants Dashboard Completed**: Built comprehensive React + Express.js dashboard
-- ✅ **Real Data Integration**: Successfully fetched 2,157 NSF grants from last month ($1.1B+ in funding)
+- ✅ **Real Data Integration**: Successfully fetched 24,768 NSF grants from January 2023-July 2025 ($12.9B+ in funding)
 - ✅ **Monthly File Storage**: Changed from category-based to monthly CSV/JSON file organization
 - ✅ **Historical Data Fetch**: Added functionality to download ALL grants from January 2023 to present
 - ✅ **Automatic Refresh**: Implemented 3-day automatic refresh cycle (no manual refresh needed)
