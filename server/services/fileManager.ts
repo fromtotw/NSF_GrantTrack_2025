@@ -131,12 +131,32 @@ export class FileManager {
     const monthKey = `${year}-${String(month).padStart(2, '0')}`;
     const filename = `${monthKey}.csv`;
     const filepath = path.join(this.monthlyDir, filename);
+    const jsonFilepath = path.join(this.monthlyDir, `${monthKey}.json`);
     
     try {
-      // Convert grants to CSV format
+      // Read existing grants if file exists
+      let existingGrants: NSFGrant[] = [];
+      try {
+        const existingData = await fs.readFile(jsonFilepath, 'utf-8');
+        existingGrants = JSON.parse(existingData);
+      } catch (error) {
+        // File doesn't exist or is invalid, start fresh
+      }
+
+      // Merge with existing grants (avoid duplicates by ID)
+      const existingIds = new Set(existingGrants.map(g => g.id));
+      const newGrants = grants.filter(g => !existingIds.has(g.id));
+      const mergedGrants = [...existingGrants, ...newGrants];
+
+      if (newGrants.length === 0) {
+        console.log(`No new grants to add to ${filename} (all already exist)`);
+        return;
+      }
+
+      // Convert merged grants to CSV format
       const csvHeader = 'id,agency,title,abstractText,awardeeCity,awardeeName,awardeeStateCode,awardeeZipCode,date,startDate,expDate,fundsObligatedAmt,estimatedTotalAmt,piFirstName,piLastName,piEmail,fundProgramName,cfdaNumber,transType,perfCity,perfStateCode,perfLocation,coPDPI,poName,poEmail,poPhone,primaryProgram,fetchedAt,category\n';
       
-      const csvRows = grants.map(grant => {
+      const csvRows = mergedGrants.map(grant => {
         // Escape commas and quotes in text fields
         const escapeCSV = (value: string) => {
           if (value.includes(',') || value.includes('"') || value.includes('\n')) {
@@ -181,14 +201,13 @@ export class FileManager {
       const csvContent = csvHeader + csvRows.join('\n');
       await fs.writeFile(filepath, csvContent);
       
-      console.log(`Saved ${grants.length} grants to ${filename}`);
+      console.log(`Saved ${newGrants.length} new grants to ${filename} (total: ${mergedGrants.length})`);
       
-      // Also save as JSON for easier loading in the app
-      const jsonFilepath = path.join(this.monthlyDir, `${monthKey}.json`);
-      await fs.writeFile(jsonFilepath, JSON.stringify(grants, null, 2));
+      // Save merged grants as JSON for easier loading in the app
+      await fs.writeFile(jsonFilepath, JSON.stringify(mergedGrants, null, 2));
       
       // Update global stats after saving monthly data
-      await this.saveStats(grants);
+      await this.saveStats(newGrants);
       
     } catch (error) {
       console.error(`Error saving grants for ${monthKey}:`, error);

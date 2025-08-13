@@ -6,6 +6,13 @@ The system is built as a React frontend with an Express.js backend, featuring a 
 
 # Recent Changes
 
+## August 13, 2025
+- ✅ **Critical Data Persistence Bug Fix**: Fixed automatic refresh system that was overwriting existing data
+- ✅ **Merge Functionality**: Implemented proper data merging to avoid losing grants during refresh
+- ✅ **Data Validation**: Added duplicate detection by grant ID to prevent data corruption
+- ✅ **Refresh System Optimization**: Fixed 7-day incremental refresh to properly append new grants
+- ✅ **File System Integrity**: Ensured all refreshed grants are permanently saved to monthly CSV/JSON files
+
 ## August 8, 2025
 - ✅ **Fund Program Search Interface**: Created searchable dropdown for all 511 fund programs
 - ✅ **Top 50 Programs Display**: Shows most popular programs by default with search functionality
