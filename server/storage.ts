@@ -181,6 +181,9 @@ export class MemStorage implements IStorage {
     
     console.log('Starting automatic refresh every 3 days...');
     
+    // Check if we need an immediate refresh on startup
+    this.checkAndRefreshIfNeeded();
+    
     this.refreshInterval = setInterval(async () => {
       try {
         console.log('Running scheduled data refresh...');
@@ -190,6 +193,35 @@ export class MemStorage implements IStorage {
         console.error('Error in scheduled refresh:', error);
       }
     }, threeDaysInMs);
+  }
+
+  private async checkAndRefreshIfNeeded(): Promise<void> {
+    try {
+      const stats = await this.fileManager.loadStats();
+      if (stats && stats.lastUpdated) {
+        const lastUpdated = new Date(stats.lastUpdated);
+        const now = new Date();
+        const daysSinceLastUpdate = (now.getTime() - lastUpdated.getTime()) / (1000 * 60 * 60 * 24);
+        
+        if (daysSinceLastUpdate >= 3) {
+          console.log(`Data is ${daysSinceLastUpdate.toFixed(1)} days old. Running immediate refresh...`);
+          await this.refreshGrantsData();
+        } else {
+          console.log(`Data is ${daysSinceLastUpdate.toFixed(1)} days old. No immediate refresh needed.`);
+        }
+      } else {
+        console.log('No stats found. Running immediate refresh...');
+        await this.refreshGrantsData();
+      }
+    } catch (error) {
+      console.error('Error checking refresh status:', error);
+      // If we can't check, try to refresh anyway
+      try {
+        await this.refreshGrantsData();
+      } catch (refreshError) {
+        console.error('Error in fallback refresh:', refreshError);
+      }
+    }
   }
 
   stopAutoRefresh(): void {
