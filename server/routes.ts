@@ -236,6 +236,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test email endpoint
+  app.post("/api/test-email", async (req, res) => {
+    try {
+      const { email } = req.body;
+      
+      if (!email) {
+        return res.status(400).json({ error: 'Email address required' });
+      }
+
+      console.log(`Sending test email to ${email}`);
+      
+      // Import services dynamically
+      const { FileManager } = await import('./services/fileManager');
+      const { EmailService } = await import('./services/emailService');
+      const { multiEmailService } = await import('./services/alternativeEmailService');
+      
+      // Load recent grants
+      const fileManager = new FileManager();
+      const allGrants = await fileManager.loadGrantsFromMonthlyFiles();
+      const recentGrants = allGrants.slice(0, 10);
+      
+      console.log(`Found ${recentGrants.length} recent grants`);
+      
+      // Generate HTML content
+      const emailService = new EmailService();
+      
+      // Create simple test matches
+      const testMatches = recentGrants.map(grant => ({
+        grant,
+        analysis: {
+          isRelevant: true,
+          relevanceScore: 85,
+          reasoning: "Test email with recent grant data",
+          matchedKeywords: ["AI"]
+        }
+      }));
+      
+      const htmlContent = emailService.generateGrantMatchesEmail(
+        testMatches,
+        ["AI"],
+        "onboarding@resend.dev"
+      );
+      
+      // Send via Resend
+      const result = await multiEmailService.sendEmail(
+        { email } as any,
+        "Test: 10 Recent NSF Grants",
+        htmlContent
+      );
+      
+      if (result.success) {
+        res.json({ 
+          success: true, 
+          message: `Test email sent successfully to ${email} using ${result.provider}`,
+          grantsCount: recentGrants.length
+        });
+      } else {
+        res.status(500).json({ 
+          success: false, 
+          error: result.error || 'Failed to send email'
+        });
+      }
+      
+    } catch (error) {
+      console.error('Test email error:', error);
+      res.status(500).json({ error: 'Failed to send test email' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

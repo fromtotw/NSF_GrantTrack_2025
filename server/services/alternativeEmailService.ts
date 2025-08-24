@@ -101,21 +101,23 @@ export class ResendProvider implements EmailProvider {
 
   async send(config: AgentConfig, subject: string, htmlContent: string): Promise<boolean> {
     try {
-      const response = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          from: process.env.RESEND_FROM || 'noreply@yourdomain.com',
-          to: config.email,
-          subject,
-          html: htmlContent
-        })
+      const { Resend } = await import('resend');
+      const resend = new Resend(process.env.RESEND_API_KEY);
+
+      const { data, error } = await resend.emails.send({
+        from: 'onboarding@resend.dev',
+        to: config.email,
+        subject,
+        html: htmlContent
       });
 
-      return response.ok;
+      if (error) {
+        console.error('Resend error:', error);
+        return false;
+      }
+
+      console.log('Email sent successfully with Resend:', data?.id);
+      return true;
     } catch (error) {
       console.error('Resend send error:', error);
       return false;
