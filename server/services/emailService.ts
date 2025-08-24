@@ -2,12 +2,15 @@ import { MailService } from '@sendgrid/mail';
 import { NSFGrant } from '@shared/schema';
 import { GrantAnalysisResult } from './openai';
 
-if (!process.env.SENDGRID_API_KEY) {
-  throw new Error("SENDGRID_API_KEY environment variable must be set");
+// SendGrid is now optional - will only error if actually used without key
+if (process.env.SENDGRID_API_KEY && !process.env.SENDGRID_API_KEY.startsWith('SG.')) {
+  console.warn("SENDGRID_API_KEY doesn't start with 'SG.' - may not be valid");
 }
 
 const mailService = new MailService();
-mailService.setApiKey(process.env.SENDGRID_API_KEY);
+if (process.env.SENDGRID_API_KEY) {
+  mailService.setApiKey(process.env.SENDGRID_API_KEY);
+}
 
 export interface EmailParams {
   to: string;
@@ -23,6 +26,11 @@ export interface GrantMatch {
 
 export class EmailService {
   async sendEmail(params: EmailParams): Promise<boolean> {
+    if (!process.env.SENDGRID_API_KEY) {
+      console.error('SendGrid API key not configured');
+      return false;
+    }
+    
     try {
       await mailService.send({
         to: params.to,

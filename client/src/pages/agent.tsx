@@ -13,7 +13,8 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
 import { Badge } from "@/components/ui/badge";
-import { Trash2, Plus, Brain, Mail, Settings, Activity } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Trash2, Plus, Brain, Mail, Settings, Activity, Info } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function AgentPage() {
@@ -154,6 +155,7 @@ export default function AgentPage() {
         </h1>
         <p className="text-muted-foreground">
           Configure your AI agent to automatically analyze new NSF grants and email you relevant matches every 3 days.
+          The system supports multiple email providers including Gmail, Outlook, Resend, Mailgun, and custom SMTP.
         </p>
       </div>
 
@@ -415,6 +417,112 @@ export default function AgentPage() {
           </Card>
         </div>
       </div>
+
+      {/* Email Configuration Help */}
+      <Card className="mt-6">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Mail className="h-5 w-5 text-primary" />
+            Email Service Configuration
+          </CardTitle>
+          <CardDescription>
+            Multiple email providers supported. Contact your administrator to set up the preferred service.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            {/* Gmail SMTP */}
+            <div className="space-y-2">
+              <h4 className="font-medium text-sm">Gmail SMTP</h4>
+              <div className="text-xs text-muted-foreground space-y-1">
+                <p>Required environment variables:</p>
+                <code className="block bg-gray-100 p-2 rounded text-xs">
+                  GMAIL_USER=your@gmail.com<br/>
+                  GMAIL_APP_PASSWORD=your_app_password
+                </code>
+                <p>Note: Use App Password, not regular password</p>
+              </div>
+            </div>
+
+            {/* Resend */}
+            <div className="space-y-2">
+              <h4 className="font-medium text-sm">Resend (Recommended)</h4>
+              <div className="text-xs text-muted-foreground space-y-1">
+                <p>Modern email API with high delivery rates:</p>
+                <code className="block bg-gray-100 p-2 rounded text-xs">
+                  RESEND_API_KEY=re_your_api_key<br/>
+                  RESEND_FROM=noreply@yourdomain.com
+                </code>
+                <p>Sign up at resend.com for API key</p>
+              </div>
+            </div>
+
+            {/* Outlook */}
+            <div className="space-y-2">
+              <h4 className="font-medium text-sm">Outlook/Hotmail</h4>
+              <div className="text-xs text-muted-foreground space-y-1">
+                <p>Microsoft email service:</p>
+                <code className="block bg-gray-100 p-2 rounded text-xs">
+                  OUTLOOK_USER=your@outlook.com<br/>
+                  OUTLOOK_PASSWORD=your_password
+                </code>
+                <p>Uses standard Outlook SMTP</p>
+              </div>
+            </div>
+
+            {/* Mailgun */}
+            <div className="space-y-2">
+              <h4 className="font-medium text-sm">Mailgun</h4>
+              <div className="text-xs text-muted-foreground space-y-1">
+                <p>Enterprise email service:</p>
+                <code className="block bg-gray-100 p-2 rounded text-xs">
+                  MAILGUN_API_KEY=your_api_key<br/>
+                  MAILGUN_DOMAIN=mg.yourdomain.com
+                </code>
+                <p>Requires domain verification</p>
+              </div>
+            </div>
+
+            {/* Custom SMTP */}
+            <div className="space-y-2">
+              <h4 className="font-medium text-sm">Custom SMTP</h4>
+              <div className="text-xs text-muted-foreground space-y-1">
+                <p>Any SMTP provider:</p>
+                <code className="block bg-gray-100 p-2 rounded text-xs">
+                  SMTP_HOST=smtp.yourprovider.com<br/>
+                  SMTP_PORT=587<br/>
+                  SMTP_USER=your@email.com<br/>
+                  SMTP_PASSWORD=your_password<br/>
+                  SMTP_SECURE=true
+                </code>
+              </div>
+            </div>
+
+            {/* SendGrid Fallback */}
+            <div className="space-y-2">
+              <h4 className="font-medium text-sm">SendGrid (Fallback)</h4>
+              <div className="text-xs text-muted-foreground space-y-1">
+                <p>Used as backup when others fail:</p>
+                <code className="block bg-gray-100 p-2 rounded text-xs">
+                  SENDGRID_API_KEY=SG.your_api_key
+                </code>
+                <p>Always tried last as fallback option</p>
+              </div>
+            </div>
+
+          </div>
+
+          <Alert className="mt-4">
+            <Info className="h-4 w-4" />
+            <AlertTitle>Email Service Priority</AlertTitle>
+            <AlertDescription>
+              The system automatically tries email services in this order: Resend → Gmail → Outlook → Mailgun → Custom SMTP → SendGrid.
+              Only services with proper environment variables configured will be used.
+            </AlertDescription>
+          </Alert>
+        </CardContent>
+      </Card>
     </div>
   );
 }
