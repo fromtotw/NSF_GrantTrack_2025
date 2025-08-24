@@ -1,6 +1,7 @@
-import { NSFGrant, InsertGrant, GrantFilters, GrantStats } from "@shared/schema";
+import { NSFGrant, InsertGrant, GrantFilters, GrantStats, AgentConfig } from "@shared/schema";
 import { FileManager } from './services/fileManager';
 import { NSFApiService } from './services/nsfApi';
+import { AgentService } from './services/agentService';
 
 export interface IStorage {
   refreshGrantsData(): Promise<void>;
@@ -11,16 +12,23 @@ export interface IStorage {
   getCategories(): Promise<string[]>;
   getFundPrograms(): Promise<string[]>;
   startAutoRefresh(): void;
+  
+  // Agent methods
+  saveAgentConfig(config: AgentConfig): Promise<AgentConfig>;
+  getAgentConfig(): Promise<AgentConfig | null>;
+  testAgent(): Promise<{ matchCount: number; totalAnalyzed: number }>;
 }
 
 export class MemStorage implements IStorage {
   private fileManager: FileManager;
   private nsfApi: NSFApiService;
+  private agentService: AgentService;
   private refreshInterval: NodeJS.Timeout | null = null;
 
   constructor() {
     this.fileManager = new FileManager();
     this.nsfApi = new NSFApiService();
+    this.agentService = new AgentService();
     this.startAutoRefresh();
   }
 
@@ -36,6 +44,14 @@ export class MemStorage implements IStorage {
         const year = now.getFullYear();
         const month = now.getMonth() + 1; // 1-based month
         await this.fileManager.saveGrantsForMonth(newGrants, year, month);
+        
+        // Run agent analysis on new grants
+        try {
+          await this.agentService.analyzeNewGrants(newGrants);
+        } catch (agentError) {
+          console.error('Error in agent analysis:', agentError);
+          // Don't fail the entire refresh if agent fails
+        }
       }
       
       console.log('Data refresh completed successfully');
@@ -230,6 +246,19 @@ export class MemStorage implements IStorage {
       this.refreshInterval = null;
       console.log('Automatic refresh stopped');
     }
+  }
+
+  // Agent methods
+  async saveAgentConfig(config: AgentConfig): Promise<AgentConfig> {
+    return await this.agentService.saveConfig(config);
+  }
+
+  async getAgentConfig(): Promise<AgentConfig | null> {
+    return await this.agentService.getConfig();
+  }
+
+  async testAgent(): Promise<{ matchCount: number; totalAnalyzed: number }> {
+    return await this.agentService.testAgent();
   }
 }
 

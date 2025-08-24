@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Header from '@/components/Header';
+import Navigation from '@/components/Navigation';
 import FilterSidebar from '@/components/FilterSidebar';
 import MainContent from '@/components/MainContent';
 import StatsCards from '@/components/StatsCards';
@@ -121,6 +122,7 @@ export default function Dashboard() {
       <Header lastUpdated={statsData?.lastUpdated} />
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <Navigation />
         {/* Stats Cards */}
         <div className="mb-6">
           {statsLoading ? (

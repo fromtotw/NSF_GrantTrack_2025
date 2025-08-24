@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { grantFiltersSchema } from "@shared/schema";
+import { grantFiltersSchema, agentConfigSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Refresh grants data from NSF API
@@ -190,6 +190,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Error exporting grants:', error);
       res.status(500).json({ 
         message: "Failed to export grants",
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      });
+    }
+  });
+
+  // Agent configuration routes
+  app.get("/api/agent/config", async (req, res) => {
+    try {
+      const config = await storage.getAgentConfig();
+      res.json(config || {});
+    } catch (error) {
+      console.error('Error fetching agent config:', error);
+      res.status(500).json({ 
+        message: "Failed to fetch agent configuration",
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      });
+    }
+  });
+
+  app.post("/api/agent/config", async (req, res) => {
+    try {
+      const config = agentConfigSchema.parse(req.body);
+      const savedConfig = await storage.saveAgentConfig(config);
+      res.json(savedConfig);
+    } catch (error) {
+      console.error('Error saving agent config:', error);
+      res.status(500).json({ 
+        message: "Failed to save agent configuration",
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      });
+    }
+  });
+
+  app.post("/api/agent/test", async (req, res) => {
+    try {
+      const result = await storage.testAgent();
+      res.json(result);
+    } catch (error) {
+      console.error('Error testing agent:', error);
+      res.status(500).json({ 
+        message: "Failed to test agent",
         error: error instanceof Error ? error.message : 'Unknown error' 
       });
     }

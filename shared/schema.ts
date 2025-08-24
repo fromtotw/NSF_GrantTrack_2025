@@ -67,3 +67,18 @@ export const statsSchema = z.object({
 });
 
 export type GrantStats = z.infer<typeof statsSchema>;
+
+// Agent configuration schema
+export const agentConfigSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().min(1, "Agent name is required"),
+  keywords: z.array(z.string()).min(1, "At least one keyword is required"),
+  email: z.string().email("Valid email is required"),
+  isActive: z.boolean().default(true),
+  minRelevanceScore: z.number().min(0).max(100).default(70),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
+  lastRunAt: z.string().optional()
+});
+
+export type AgentConfig = z.infer<typeof agentConfigSchema>;
