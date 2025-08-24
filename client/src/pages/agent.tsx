@@ -434,7 +434,7 @@ export default function AgentPage() {
             <Info className="h-4 w-4" />
             <AlertTitle>Resend Configured</AlertTitle>
             <AlertDescription>
-              Your AI agent is configured to use Resend for email notifications. All grant reports will be delivered reliably to your specified email address.
+              Email service is ready for sending grant reports.
             </AlertDescription>
           </Alert>
         </CardContent>
