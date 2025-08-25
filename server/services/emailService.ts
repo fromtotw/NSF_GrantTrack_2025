@@ -116,6 +116,11 @@ export class EmailService {
                 <strong>Funding:</strong> <span class="funding">${match.grant.fundsObligatedAmt}</span>
             </div>
 
+            <div class="grant-meta">
+                <strong>Award ID:</strong> ${match.grant.id} | 
+                <strong>NSF URL:</strong> <a href="https://www.nsf.gov/awardsearch/showAward?AWD_ID=${match.grant.id}" target="_blank" style="color: #0079F2;">View on NSF</a>
+            </div>
+
             <div class="relevance-score">
                 <strong>Relevance Score:</strong> ${match.analysis.relevanceScore}/100
             </div>
