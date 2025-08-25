@@ -137,12 +137,21 @@ export class AgentService {
     // Get recent grants for testing (last 10 grants by award date)
     const allGrants = await this.fileManager.loadGrantsFromMonthlyFiles();
     
-    // Sort by award date (most recent first)
+    // Sort by award date (most recent first) 
+    // Handle MM/DD/YYYY date format properly
     const sortedGrants = allGrants.sort((a, b) => {
-      const dateA = new Date(a.date).getTime();
-      const dateB = new Date(b.date).getTime();
+      // Parse MM/DD/YYYY format correctly
+      const parseDate = (dateStr: string) => {
+        const [month, day, year] = dateStr.split('/');
+        return new Date(parseInt(year), parseInt(month) - 1, parseInt(day)).getTime();
+      };
+      
+      const dateA = parseDate(a.date);
+      const dateB = parseDate(b.date);
       return dateB - dateA; // Descending order (newest first)
     });
+    
+    console.log(`Sorted ${allGrants.length} grants by date - using ${sortedGrants.length > 0 ? sortedGrants[0].date : 'N/A'} as most recent`);
     
     const recentGrants = sortedGrants.slice(0, 10); // Test with 10 most recent grants by award date
 
