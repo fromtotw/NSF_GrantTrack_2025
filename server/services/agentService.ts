@@ -134,9 +134,17 @@ export class AgentService {
     console.log('Running agent test with current configuration');
     console.log('Available email providers:', multiEmailService.getAvailableProviders());
 
-    // Get recent grants for testing (last 10 grants for email)
+    // Get recent grants for testing (last 10 grants by award date)
     const allGrants = await this.fileManager.loadGrantsFromMonthlyFiles();
-    const recentGrants = allGrants.slice(0, 10); // Test with 10 most recent grants for email
+    
+    // Sort by award date (most recent first)
+    const sortedGrants = allGrants.sort((a, b) => {
+      const dateA = new Date(a.date).getTime();
+      const dateB = new Date(b.date).getTime();
+      return dateB - dateA; // Descending order (newest first)
+    });
+    
+    const recentGrants = sortedGrants.slice(0, 10); // Test with 10 most recent grants by award date
 
     if (recentGrants.length === 0) {
       throw new Error('No grants available for testing');
