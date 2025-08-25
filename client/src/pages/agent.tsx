@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -99,12 +99,12 @@ export default function AgentPage() {
     },
   });
 
-  // Populate form with existing config
-  useState(() => {
+  // Populate form with existing config when data loads
+  React.useEffect(() => {
     if (agentConfig) {
       form.reset(agentConfig);
     }
-  });
+  }, [agentConfig, form]);
 
   const onSubmit = (data: AgentConfig) => {
     saveConfigMutation.mutate(data);
