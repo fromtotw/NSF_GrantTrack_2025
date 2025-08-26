@@ -159,6 +159,48 @@ export default function AgentPage() {
         </p>
       </div>
 
+      {/* Current Active Configuration */}
+      {agentConfig && (
+        <Card className="mb-6 border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-green-800 dark:text-green-200">
+              <Activity className="h-5 w-5" />
+              Current Active Configuration
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 md:grid-cols-2">
+              <div>
+                <h4 className="font-medium text-green-900 dark:text-green-100">Agent Details</h4>
+                <div className="space-y-2 mt-2 text-sm">
+                  <div><strong>Name:</strong> {agentConfig.name}</div>
+                  <div><strong>Email:</strong> {agentConfig.email}</div>
+                  <div><strong>Status:</strong> 
+                    <Badge className={`ml-2 ${agentConfig.isActive ? 'bg-green-500' : 'bg-gray-500'}`}>
+                      {agentConfig.isActive ? 'Active' : 'Inactive'}
+                    </Badge>
+                  </div>
+                  <div><strong>Min Relevance:</strong> {agentConfig.minRelevanceScore}%</div>
+                </div>
+              </div>
+              <div>
+                <h4 className="font-medium text-green-900 dark:text-green-100">Keywords</h4>
+                <div className="flex flex-wrap gap-1 mt-2">
+                  {agentConfig.keywords?.map((keyword, index) => (
+                    <Badge key={index} variant="outline" className="text-xs">
+                      {keyword}
+                    </Badge>
+                  ))}
+                </div>
+                <div className="text-xs text-green-700 dark:text-green-300 mt-2">
+                  🤖 Agent monitors grants every 3 days and emails relevant matches
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       <div className="grid gap-6 md:grid-cols-3">
         {/* Configuration Form */}
         <div className="md:col-span-2">
