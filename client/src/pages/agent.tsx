@@ -154,8 +154,7 @@ export default function AgentPage() {
           AI Grant Agent
         </h1>
         <p className="text-muted-foreground">
-          Configure your AI agent to automatically analyze new NSF grants and email you relevant matches every 3 days.
-          The system supports multiple email providers including Gmail, Outlook, Resend, Mailgun, and custom SMTP.
+          Configure the AI agent to automatically analyze new NSF grants and email you relevant matches every 3 days.
         </p>
       </div>
 
