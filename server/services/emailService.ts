@@ -72,8 +72,22 @@ export class EmailService {
         body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
         .header { background: #0079F2; color: white; padding: 20px; text-align: center; }
         .summary { background: #f5f5f5; padding: 15px; margin: 20px 0; border-radius: 5px; }
-        .grant-card { border: 1px solid #ddd; margin: 15px 0; padding: 15px; border-radius: 5px; }
-        .grant-title { color: #0079F2; font-size: 18px; font-weight: bold; margin-bottom: 10px; }
+        .grant-card { 
+            border: 2px solid #0079F2; 
+            margin: 25px 0; 
+            padding: 20px; 
+            border-radius: 8px; 
+            background: #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .grant-title { 
+            color: #0079F2; 
+            font-size: 20px; 
+            font-weight: bold; 
+            margin-bottom: 15px;
+            border-bottom: 2px solid #e7f3ff;
+            padding-bottom: 10px;
+        }
         .grant-meta { color: #666; font-size: 14px; margin-bottom: 10px; }
         .funding { color: #28a745; font-weight: bold; }
         .relevance-score { background: #e7f3ff; padding: 5px 10px; border-radius: 3px; display: inline-block; }
