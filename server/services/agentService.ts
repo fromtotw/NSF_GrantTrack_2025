@@ -177,11 +177,7 @@ export class AgentService {
       grant: m.grant,
       analysis: {
         ...m.analysis,
-        keyMatches: m.analysis.matchedKeywords.map(keyword => ({
-          keyword,
-          count: 1,
-          locations: ['title', 'abstract']
-        }))
+        keyMatches: m.analysis.matchedKeywords // Use the keywords directly as strings
       }
     }));
     const emailContent = this.emailService.generateGrantMatchesEmail(matches, config.keywords, 'onboarding@resend.dev');

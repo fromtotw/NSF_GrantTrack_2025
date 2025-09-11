@@ -1,0 +1,43 @@
+port
+AI-powered grant matching for your research interests
+
+📊 Summary
+Keywords: AI
+
+Matching Grants Found: 196
+
+Total Funding: $140,909,087
+
+Generated: Thursday, September 11, 2025
+
+Guiding Readiness and Opportunities in the Workforce for STEM
+PI: Helen Hu | Institution: WESTMINSTER UNIVERSITY | Award Date: 09/10/2025
+Program: S-STEM-Schlr Sci Tech Eng&Math | Funding: 1999953
+Award ID: 2527971 | NSF URL: View on NSF
+Relevance Score: 100/100
+Key Matches: AI
+AI Analysis: Found keyword matches: AI
+Abstract: This project will contribute to the national need for well-educated scientists, mathematicians, engineers, and technicians by supporting the retention and graduation of high-achieving, low-income students with demonstrated financial need at Westminster College of Salt Lake City. A total of 29 schola...
+NSF-ANR CHE: Design And Development of Earth-Abundant Metal Catalysts for Nitrous Oxide and Carbon Dioxide Reactions with Hydrocarbons
+PI: Indrajeet Sharma | Institution: University of Oklahoma Norman Campus | Award Date: 09/10/2025
+Program: OFFICE OF MULTIDISCIPLINARY AC | Funding: 640853
+Award ID: 2535175 | NSF URL: View on NSF
+Relevance Score: 100/100
+Key Matches: AI
+AI Analysis: Found keyword matches: AI
+Abstract: In this project, funded by the Chemistry Division of the National Science Foundation (NSF), Professors Indrajeet Sharma and Kenneth Nicholas from the Department of Chemistry and Biochemistry at the University of Oklahoma (Norman) are designing and developing novel, earth-abundant metal catalysts cap...
+Explorations: Tennessee Experiential Learning for Teachers and Students to Empower Pathways into Microelectronics
+PI: Mehmet Aydeniz | Institution: University of Tennessee Knoxville | Award Date: 09/10/2025
+Program: ExLENT | Funding: 999353
+Award ID: 2526034 | NSF URL: View on NSF
+Relevance Score: 100/100
+Key Matches: AI
+AI Analysis: Found keyword matches: AI
+Abstract: The Tennessee CHIPS STARS project at the University of Tennessee, Knoxville, is creating pathways for high school teachers and students to engage with microelectronics and semiconductor technologies. Aligned with national investments in chip design and manufacturing, the program supports the growing...
+NSF-ANR CHE: Stereocontrolled Radical Polymerization of Linear and Cyclic Vinyl Monomers Through Cobalt-Based Metalloradical Catalysis
+PI: Jia Niu | Institution: Boston College | Award Date: 09/10/2025
+Program: PROJECTS | Funding: 600000
+Award ID: 2535098 | NSF URL: View on NSF
+Relevance Score: 100/100
+Key Matches: AI
+AI Analysis: Found keyword matches: AI
