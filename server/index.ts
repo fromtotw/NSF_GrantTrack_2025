@@ -1,10 +1,56 @@
 import express, { type Request, Response, NextFunction } from "express";
+import session from "express-session";
+import cookieParser from "cookie-parser";
+import ConnectPgSimple from "connect-pg-simple";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
+
+// Setup session store
+const PgSession = ConnectPgSimple(session);
+
+// Middleware
+app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+
+// Validate critical environment variables for production security
+const getSessionSecret = () => {
+  const secret = process.env.SESSION_SECRET;
+  
+  if (process.env.NODE_ENV === 'production') {
+    if (!secret) {
+      throw new Error('SESSION_SECRET environment variable must be set in production');
+    }
+    if (secret.length < 32) {
+      throw new Error('SESSION_SECRET must be at least 32 characters long in production');
+    }
+  }
+  
+  // Development fallback - generate a secure random secret
+  return secret || Array.from(crypto.getRandomValues(new Uint8Array(32)))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+};
+
+// Session configuration
+app.use(session({
+  store: new PgSession({
+    conString: process.env.DATABASE_URL,
+    tableName: 'user_sessions_store', // Different table for Express sessions
+    createTableIfMissing: true
+  }),
+  secret: getSessionSecret(),
+  resave: false,
+  saveUninitialized: false,
+  cookie: {
+    secure: process.env.NODE_ENV === 'production',
+    httpOnly: true,
+    maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+    sameSite: 'lax'
+  }
+}));
 
 app.use((req, res, next) => {
   const start = Date.now();

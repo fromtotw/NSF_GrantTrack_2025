@@ -2,8 +2,12 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { grantFiltersSchema, agentConfigSchema } from "@shared/schema";
+import authRoutes from "./routes/auth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Authentication routes
+  app.use("/api/auth", authRoutes);
+
   // Refresh grants data from NSF API
   app.post("/api/grants/refresh", async (req, res) => {
     try {
@@ -269,7 +273,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           isRelevant: true,
           relevanceScore: 85,
           reasoning: "Test email with recent grant data",
-          matchedKeywords: ["AI"]
+          keyMatches: ["AI"]
         }
       }));
       

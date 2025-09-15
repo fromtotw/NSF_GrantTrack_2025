@@ -1,0 +1,315 @@
+import { drizzle } from 'drizzle-orm/neon-http';
+import { neon } from '@neondatabase/serverless';
+import { eq, and } from 'drizzle-orm';
+import { users, userSessions, userAgents, userKeywords, insertUserSchema, insertUserSessionSchema } from '@shared/schema';
+import type { User, InsertUser, UserSession } from '@shared/schema';
+import { nanoid } from 'nanoid';
+
+const sql = neon(process.env.DATABASE_URL!);
+const db = drizzle(sql);
+
+export interface GoogleTokens {
+  access_token: string;
+  refresh_token?: string;
+  expires_in: number;
+  token_type: string;
+  id_token: string;
+}
+
+export interface GoogleUserInfo {
+  id: string;
+  email: string;
+  verified_email: boolean;
+  name: string;
+  given_name: string;
+  family_name: string;
+  picture: string;
+}
+
+export interface AppleUserInfo {
+  sub: string; // Apple's unique user identifier
+  email: string;
+  email_verified: boolean;
+  name?: {
+    firstName?: string;
+    lastName?: string;
+  };
+}
+
+export class AuthService {
+  // Session management
+  async createSession(userId: string): Promise<UserSession> {
+    const sessionId = nanoid(32);
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + 30); // 30 days
+
+    const [session] = await db.insert(userSessions).values({
+      id: sessionId,
+      userId,
+      expiresAt
+    }).returning();
+
+    return session;
+  }
+
+  async getSession(sessionId: string): Promise<UserSession | null> {
+    const [session] = await db
+      .select()
+      .from(userSessions)
+      .where(eq(userSessions.id, sessionId))
+      .limit(1);
+
+    if (!session || session.expiresAt < new Date()) {
+      if (session) {
+        await this.deleteSession(sessionId);
+      }
+      return null;
+    }
+
+    return session;
+  }
+
+  async deleteSession(sessionId: string): Promise<void> {
+    await db.delete(userSessions).where(eq(userSessions.id, sessionId));
+  }
+
+  async deleteAllUserSessions(userId: string): Promise<void> {
+    await db.delete(userSessions).where(eq(userSessions.userId, userId));
+  }
+
+  // User management
+  async findUserByGoogleId(googleId: string): Promise<User | null> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.googleId, googleId))
+      .limit(1);
+
+    return user || null;
+  }
+
+  async findUserByAppleId(appleId: string): Promise<User | null> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.appleId, appleId))
+      .limit(1);
+
+    return user || null;
+  }
+
+  async findUserByEmail(email: string): Promise<User | null> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
+
+    return user || null;
+  }
+
+  async findUserById(userId: string): Promise<User | null> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    return user || null;
+  }
+
+  // Google OAuth user creation/login
+  async createOrUpdateGoogleUser(googleUser: GoogleUserInfo): Promise<User> {
+    // Check if user exists by Google ID
+    let user = await this.findUserByGoogleId(googleUser.id);
+    
+    if (user) {
+      // Update existing user info
+      const [updatedUser] = await db
+        .update(users)
+        .set({
+          name: googleUser.name,
+          avatarUrl: googleUser.picture,
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, user.id))
+        .returning();
+      
+      return updatedUser;
+    }
+
+    // Check if user exists by email (link accounts)
+    user = await this.findUserByEmail(googleUser.email);
+    
+    if (user) {
+      // Link Google account to existing user
+      const [updatedUser] = await db
+        .update(users)
+        .set({
+          googleId: googleUser.id,
+          name: googleUser.name,
+          avatarUrl: googleUser.picture,
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, user.id))
+        .returning();
+      
+      return updatedUser;
+    }
+
+    // Create new user with 30-day trial
+    const trialEndsAt = new Date();
+    trialEndsAt.setDate(trialEndsAt.getDate() + 30);
+
+    const [newUser] = await db.insert(users).values({
+      email: googleUser.email,
+      name: googleUser.name,
+      avatarUrl: googleUser.picture,
+      googleId: googleUser.id,
+      subscriptionStatus: 'trial',
+      trialEndsAt,
+      isActive: true,
+      emailNotifications: true
+    }).returning();
+
+    // Create default agent configuration
+    await db.insert(userAgents).values({
+      userId: newUser.id,
+      name: `${newUser.name}'s Grant Agent`,
+      isActive: true
+    });
+
+    return newUser;
+  }
+
+  // Apple OAuth user creation/login
+  async createOrUpdateAppleUser(appleUser: AppleUserInfo): Promise<User> {
+    // Check if user exists by Apple ID
+    let user = await this.findUserByAppleId(appleUser.sub);
+    
+    if (user) {
+      // Update existing user info
+      const [updatedUser] = await db
+        .update(users)
+        .set({
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, user.id))
+        .returning();
+      
+      return updatedUser;
+    }
+
+    // Check if user exists by email (link accounts)
+    user = await this.findUserByEmail(appleUser.email);
+    
+    if (user) {
+      // Link Apple account to existing user
+      const [updatedUser] = await db
+        .update(users)
+        .set({
+          appleId: appleUser.sub,
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, user.id))
+        .returning();
+      
+      return updatedUser;
+    }
+
+    // Create new user with 30-day trial
+    const trialEndsAt = new Date();
+    trialEndsAt.setDate(trialEndsAt.getDate() + 30);
+
+    const userName = appleUser.name 
+      ? `${appleUser.name.firstName || ''} ${appleUser.name.lastName || ''}`.trim()
+      : appleUser.email.split('@')[0];
+
+    const [newUser] = await db.insert(users).values({
+      email: appleUser.email,
+      name: userName,
+      appleId: appleUser.sub,
+      subscriptionStatus: 'trial',
+      trialEndsAt,
+      isActive: true,
+      emailNotifications: true
+    }).returning();
+
+    // Create default agent configuration
+    await db.insert(userAgents).values({
+      userId: newUser.id,
+      name: `${newUser.name}'s Grant Agent`,
+      isActive: true
+    });
+
+    return newUser;
+  }
+
+  // Get user with keywords
+  async getUserWithKeywords(userId: string) {
+    const user = await this.findUserById(userId);
+    if (!user) return null;
+
+    const keywords = await db
+      .select()
+      .from(userKeywords)
+      .where(eq(userKeywords.userId, userId));
+
+    const [agent] = await db
+      .select()
+      .from(userAgents)
+      .where(eq(userAgents.userId, userId))
+      .limit(1);
+
+    return {
+      ...user,
+      keywords,
+      agent
+    };
+  }
+
+  // Update user keywords
+  async updateUserKeywords(userId: string, keywords: Array<{ keyword: string; minRelevanceScore: number }>) {
+    // Delete existing keywords
+    await db.delete(userKeywords).where(eq(userKeywords.userId, userId));
+
+    // Insert new keywords
+    if (keywords.length > 0) {
+      await db.insert(userKeywords).values(
+        keywords.map(k => ({
+          userId,
+          keyword: k.keyword,
+          minRelevanceScore: k.minRelevanceScore
+        }))
+      );
+    }
+  }
+
+  // Check subscription status
+  isSubscriptionActive(user: User): boolean {
+    const now = new Date();
+    
+    if (user.subscriptionStatus === 'trial') {
+      return user.trialEndsAt ? user.trialEndsAt > now : false;
+    }
+    
+    if (user.subscriptionStatus === 'active') {
+      return user.subscriptionEndsAt ? user.subscriptionEndsAt > now : true;
+    }
+    
+    return false;
+  }
+
+  // Get trial days remaining
+  getTrialDaysRemaining(user: User): number {
+    if (user.subscriptionStatus !== 'trial' || !user.trialEndsAt) {
+      return 0;
+    }
+    
+    const now = new Date();
+    const diffTime = user.trialEndsAt.getTime() - now.getTime();
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    return Math.max(0, diffDays);
+  }
+}
