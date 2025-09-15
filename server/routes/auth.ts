@@ -29,7 +29,8 @@ const authService = new AuthService();
 const requiredEnvVars = {
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
-  FRONTEND_URL: process.env.FRONTEND_URL || 'http://localhost:5173'
+  FRONTEND_URL: process.env.FRONTEND_URL || 'http://localhost:5173',
+  BASE_URL: process.env.BASE_URL || 'http://localhost:5000'
 };
 
 // Google OAuth URLs
@@ -106,9 +107,18 @@ router.get('/google', async (req, res) => {
       provider: 'google'
     };
 
+    // Save session explicitly before redirect
+    await new Promise<void>((resolve, reject) => {
+      req.session.save((err) => {
+        if (err) reject(err);
+        else resolve();
+      });
+    });
+
+    const redirectUri = `${requiredEnvVars.BASE_URL}/api/auth/google/callback`;
     const params = new URLSearchParams({
       client_id: requiredEnvVars.GOOGLE_CLIENT_ID,
-      redirect_uri: `${req.protocol}://${req.get('Host')}/api/auth/google/callback`,
+      redirect_uri: redirectUri,
       response_type: 'code',
       scope: 'openid email profile',
       state,
@@ -149,6 +159,7 @@ router.get('/google/callback', async (req, res) => {
     }
 
     // Exchange code for tokens
+    const redirectUri = `${requiredEnvVars.BASE_URL}/api/auth/google/callback`;
     const tokenResponse = await fetch(GOOGLE_TOKEN_URL, {
       method: 'POST',
       headers: {
@@ -159,14 +170,18 @@ router.get('/google/callback', async (req, res) => {
         client_secret: requiredEnvVars.GOOGLE_CLIENT_SECRET!,
         code: code as string,
         grant_type: 'authorization_code',
-        redirect_uri: `${req.protocol}://${req.get('Host')}/api/auth/google/callback`,
+        redirect_uri: redirectUri,
         code_verifier: sessionOAuth.codeVerifier
       })
     });
 
     if (!tokenResponse.ok) {
       const errorData = await tokenResponse.text();
-      console.error('Token exchange failed:', errorData);
+      console.error('Token exchange failed:', {
+        status: tokenResponse.status,
+        statusText: tokenResponse.statusText,
+        error: errorData
+      });
       return res.redirect(`${requiredEnvVars.FRONTEND_URL}/auth/error?error=token_exchange_failed`);
     }
 
