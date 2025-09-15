@@ -2,6 +2,13 @@ import { Router, Request } from 'express';
 import { AuthService } from '../services/authService';
 import { userRegistrationSchema, userLoginSchema } from '@shared/schema';
 import { z } from 'zod';
+import jwt from 'jsonwebtoken';
+import { jwtVerify, createRemoteJWKSet } from 'jose';
+import type { AppleUserInfo } from '../services/authService';
+
+// Apple JWKS endpoint for ID token verification
+const APPLE_JWKS_URL = 'https://appleid.apple.com/auth/keys';
+const APPLE_JWKS = createRemoteJWKSet(new URL(APPLE_JWKS_URL));
 
 // Extend Express session to include OAuth data
 declare module 'express-session' {
@@ -10,6 +17,7 @@ declare module 'express-session' {
       state: string;
       codeVerifier: string;
       provider: string;
+      nonce?: string; // Add nonce for Apple OAuth security
     };
   }
 }
@@ -34,6 +42,22 @@ const generateState = () => {
   return Array.from(crypto.getRandomValues(new Uint8Array(32)))
     .map(b => b.toString(16).padStart(2, '0'))
     .join('');
+};
+
+// Generate cryptographically secure nonce for Apple OAuth
+const generateNonce = () => {
+  return Array.from(crypto.getRandomValues(new Uint8Array(32)))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+};
+
+// Helper function to hash nonce for Apple OAuth according to OIDC spec
+// Apple requires nonce parameter to be base64url(SHA-256(rawNonce))
+const hashNonceForApple = async (rawNonce: string): Promise<string> => {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(rawNonce);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  return Buffer.from(hashBuffer).toString('base64url');
 };
 
 // Generate PKCE code verifier and challenge
@@ -328,6 +352,186 @@ router.put('/keywords', async (req, res) => {
       error: 'Failed to update keywords',
       message: 'Please try again'
     });
+  }
+});
+
+// Apple OAuth Routes
+router.get('/apple', async (req, res) => {
+  try {
+    // Check Apple OAuth configuration
+    if (!process.env.APPLE_CLIENT_ID || !process.env.APPLE_TEAM_ID || !process.env.APPLE_KEY_ID || !process.env.APPLE_PRIVATE_KEY) {
+      return res.status(500).json({ 
+        error: 'Apple OAuth not configured',
+        message: 'Please contact support'
+      });
+    }
+
+    const state = generateState();
+    const rawNonce = generateNonce(); // Generate raw nonce for OIDC security
+    const { codeVerifier, codeChallenge } = await generatePKCE();
+    
+    // Regenerate session to prevent session fixation attacks
+    await new Promise<void>((resolve, reject) => {
+      req.session.regenerate((err) => {
+        if (err) reject(err);
+        else resolve();
+      });
+    });
+
+    // Store OAuth data in session including raw nonce
+    req.session.oauth = {
+      state,
+      codeVerifier,
+      provider: 'apple',
+      nonce: rawNonce  // Store raw nonce in session
+    };
+
+    // Save session
+    await new Promise<void>((resolve, reject) => {
+      req.session.save((err) => {
+        if (err) reject(err);
+        else resolve();
+      });
+    });
+
+    // Build Apple OAuth URL with raw nonce
+    // Apple expects raw nonce and will hash it themselves to put in ID token
+    const params = new URLSearchParams({
+      client_id: process.env.APPLE_CLIENT_ID!,
+      redirect_uri: `${process.env.BASE_URL || 'http://localhost:5000'}/api/auth/apple/callback`,
+      response_type: 'code',
+      scope: 'name email',
+      response_mode: 'form_post', // Apple recommends form_post for web apps
+      state,
+      nonce: rawNonce, // Send raw nonce - Apple will hash it for the ID token
+      code_challenge: codeChallenge,
+      code_challenge_method: 'S256'
+    });
+
+    const authUrl = `https://appleid.apple.com/auth/authorize?${params.toString()}`;
+    res.redirect(authUrl);
+  } catch (error) {
+    console.error('Apple OAuth initiation error:', error);
+    res.status(500).json({ error: 'Failed to initiate Apple authentication' });
+  }
+});
+
+router.post('/apple/callback', async (req, res) => {
+  try {
+    const { code, state, error } = req.body;
+
+    // Check for OAuth errors
+    if (error) {
+      console.error('Apple OAuth error:', error);
+      return res.redirect('/login?error=apple_oauth_error');
+    }
+
+    // Validate state parameter and get nonce
+    if (!req.session.oauth || 
+        req.session.oauth.state !== state || 
+        req.session.oauth.provider !== 'apple') {
+      console.error('Invalid state parameter');
+      return res.redirect('/login?error=invalid_state');
+    }
+
+    const { codeVerifier, nonce: rawNonce } = req.session.oauth;
+    
+    if (!rawNonce) {
+      console.error('Missing nonce in session');
+      return res.redirect('/login?error=missing_nonce');
+    }
+
+    // Generate Apple client secret JWT
+    const clientSecret = authService.generateAppleClientSecret();
+
+    // Exchange code for tokens
+    const tokenResponse = await fetch('https://appleid.apple.com/auth/token', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams({
+        client_id: process.env.APPLE_CLIENT_ID!,
+        client_secret: clientSecret,
+        code,
+        code_verifier: codeVerifier,
+        grant_type: 'authorization_code',
+        redirect_uri: `${process.env.BASE_URL || 'http://localhost:5000'}/api/auth/apple/callback`
+      })
+    });
+
+    if (!tokenResponse.ok) {
+      const errorText = await tokenResponse.text();
+      console.error('Apple token exchange failed:', errorText);
+      return res.redirect('/login?error=token_exchange_failed');
+    }
+
+    const tokens = await tokenResponse.json();
+    
+    // Properly verify ID token using Apple JWKS
+    let verifiedIdToken: any;
+    try {
+      const { payload } = await jwtVerify(tokens.id_token, APPLE_JWKS, {
+        issuer: 'https://appleid.apple.com',
+        audience: process.env.APPLE_CLIENT_ID,
+        algorithms: ['ES256']
+      });
+      
+      verifiedIdToken = payload;
+    } catch (error) {
+      console.error('ID token verification failed:', error);
+      return res.redirect('/login?error=invalid_id_token');
+    }
+    
+    // Validate nonce claim in ID token by hashing raw nonce from session
+    // Apple OIDC spec requires nonce comparison with hashed value
+    const expectedHashedNonce = await hashNonceForApple(rawNonce);
+    if (verifiedIdToken.nonce !== expectedHashedNonce) {
+      console.error('Nonce mismatch in ID token');
+      return res.redirect('/login?error=nonce_mismatch');
+    }
+    
+    if (!verifiedIdToken.email) {
+      console.error('Missing email in ID token');
+      return res.redirect('/login?error=missing_email');
+    }
+
+    // Create Apple user info object from verified token
+    const appleUser: AppleUserInfo = {
+      sub: verifiedIdToken.sub as string,
+      email: verifiedIdToken.email as string,
+      email_verified: verifiedIdToken.email_verified === 'true' || verifiedIdToken.email_verified === true,
+      name: req.body.user ? JSON.parse(req.body.user).name : undefined
+    };
+
+    // Create or update user
+    const user = await authService.createOrUpdateAppleUser(appleUser);
+
+    // Create application session
+    const session = await authService.createSession(user.id);
+
+    // Clear OAuth session data
+    req.session.oauth = undefined;
+    await new Promise<void>((resolve, reject) => {
+      req.session.save((err) => {
+        if (err) reject(err);
+        else resolve();
+      });
+    });
+
+    // Set session cookie
+    res.cookie('session_id', session.id, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      maxAge: 30 * 24 * 60 * 60 * 1000 // 30 days
+    });
+
+    // Redirect to dashboard
+    res.redirect('/dashboard');
+  } catch (error) {
+    console.error('Apple OAuth callback error:', error);
+    res.redirect('/login?error=callback_failed');
   }
 });
 

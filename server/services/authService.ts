@@ -4,6 +4,7 @@ import { eq, and } from 'drizzle-orm';
 import { users, userSessions, userAgents, userKeywords, insertUserSchema, insertUserSessionSchema } from '@shared/schema';
 import type { User, InsertUser, UserSession } from '@shared/schema';
 import { nanoid } from 'nanoid';
+import jwt from 'jsonwebtoken';
 
 const sql = neon(process.env.DATABASE_URL!);
 const db = drizzle(sql);
@@ -37,6 +38,41 @@ export interface AppleUserInfo {
 }
 
 export class AuthService {
+  // Google OAuth configuration
+  private googleConfig = {
+    clientId: process.env.GOOGLE_CLIENT_ID!,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    redirectUri: `${process.env.BASE_URL || 'http://localhost:5000'}/api/auth/google/callback`,
+    scope: 'openid email profile'
+  };
+
+  // Apple OAuth configuration
+  private appleConfig = {
+    clientId: process.env.APPLE_CLIENT_ID!, // Service ID from Apple Developer
+    teamId: process.env.APPLE_TEAM_ID!,     // Team ID from Apple Developer  
+    keyId: process.env.APPLE_KEY_ID!,       // Key ID from Apple Developer
+    privateKey: process.env.APPLE_PRIVATE_KEY?.replace(/\\n/g, '\n') || '', // Normalize escaped newlines in .p8 private key
+    redirectUri: `${process.env.BASE_URL || 'http://localhost:5000'}/api/auth/apple/callback`,
+    scope: 'name email'
+  };
+
+  // Generate Apple client secret JWT
+  generateAppleClientSecret(): string {
+    const now = Math.floor(Date.now() / 1000);
+    
+    const payload = {
+      iss: this.appleConfig.teamId,
+      iat: now,
+      exp: now + 3600, // 1 hour expiration
+      aud: 'https://appleid.apple.com',
+      sub: this.appleConfig.clientId
+    };
+
+    return jwt.sign(payload, this.appleConfig.privateKey, {
+      algorithm: 'ES256',
+      keyid: this.appleConfig.keyId
+    });
+  }
   // Session management
   async createSession(userId: string): Promise<UserSession> {
     const sessionId = nanoid(32);
