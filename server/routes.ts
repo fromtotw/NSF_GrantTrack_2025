@@ -3,10 +3,14 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { grantFiltersSchema, agentConfigSchema } from "@shared/schema";
 import authRoutes from "./routes/auth";
+import paymentRoutes from "./routes/payments";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
   app.use("/api/auth", authRoutes);
+  
+  // Payment routes
+  app.use("/api/payments", paymentRoutes);
 
   // Refresh grants data from NSF API
   app.post("/api/grants/refresh", async (req, res) => {

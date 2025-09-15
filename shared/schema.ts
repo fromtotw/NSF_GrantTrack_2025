@@ -103,6 +103,7 @@ export const users = pgTable("users", {
   // Subscription info
   subscriptionStatus: varchar("subscription_status", { length: 50 }).default("trial"), // trial, active, canceled, expired
   subscriptionId: varchar("subscription_id", { length: 255 }), // Stripe subscription ID
+  stripeCustomerId: varchar("stripe_customer_id", { length: 255 }), // Stripe customer ID
   trialEndsAt: timestamp("trial_ends_at"),
   subscriptionEndsAt: timestamp("subscription_ends_at"),
   
@@ -166,6 +167,15 @@ export const notifications = pgTable("notifications", {
   sentAt: timestamp("sent_at").default(sql`now()`)
 });
 
+// Webhook events for idempotency (prevents duplicate webhook processing)
+export const webhookEvents = pgTable("webhook_events", {
+  id: varchar("id").primaryKey(), // Stripe event ID
+  eventType: varchar("event_type", { length: 100 }).notNull(),
+  processed: boolean("processed").default(true),
+  processedAt: timestamp("processed_at").default(sql`now()`),
+  createdAt: timestamp("created_at").default(sql`now()`)
+});
+
 // ====================
 // DRIZZLE ZOD SCHEMAS
 // ====================
@@ -199,6 +209,11 @@ export const insertNotificationSchema = createInsertSchema(notifications).omit({
   sentAt: true
 });
 
+export const insertWebhookEventSchema = createInsertSchema(webhookEvents).omit({
+  processedAt: true,
+  createdAt: true
+});
+
 // ====================
 // TYPESCRIPT TYPES
 // ====================
@@ -220,6 +235,9 @@ export type InsertUserSession = z.infer<typeof insertUserSessionSchema>;
 
 export type NotificationRecord = typeof notifications.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+
+export type WebhookEvent = typeof webhookEvents.$inferSelect;
+export type InsertWebhookEvent = z.infer<typeof insertWebhookEventSchema>;
 
 // ====================
 // API SCHEMAS

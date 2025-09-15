@@ -12,6 +12,10 @@ const PgSession = ConnectPgSimple(session);
 
 // Middleware
 app.use(cookieParser());
+
+// Special raw body handling for Stripe webhooks BEFORE json parsing
+app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
