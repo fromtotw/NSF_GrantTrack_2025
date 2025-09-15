@@ -5,12 +5,16 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Dashboard from "@/pages/dashboard";
 import AgentPage from "@/pages/agent";
+import AuthPage from "@/pages/auth";
+import PricingPage from "@/pages/pricing";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
+      <Route path="/auth" component={AuthPage} />
+      <Route path="/pricing" component={PricingPage} />
       <Route path="/agent" component={AgentPage} />
       <Route component={NotFound} />
     </Switch>

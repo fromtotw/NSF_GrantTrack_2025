@@ -4,6 +4,7 @@ import { RefreshCw, ChartBar, Calendar, Download } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { grantsApi } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
+import AuthHeader from '@/components/AuthHeader';
 
 interface HeaderProps {
   lastUpdated?: string;
@@ -120,6 +121,8 @@ export default function Header({ lastUpdated }: HeaderProps) {
               <Calendar className="w-4 h-4" />
               <span>Last updated: {formatLastUpdated(lastUpdated)}</span>
             </div>
+            
+            <AuthHeader />
           </div>
         </div>
       </div>
