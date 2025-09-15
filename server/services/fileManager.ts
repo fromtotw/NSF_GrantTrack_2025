@@ -65,6 +65,19 @@ export class FileManager {
     // Load grants from monthly files only
     const allGrants = await this.loadGrantsFromMonthlyFiles();
     
+    // Calculate last month's grants count
+    const now = new Date();
+    const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const lastMonthYear = lastMonth.getFullYear();
+    const lastMonthNumber = lastMonth.getMonth() + 1; // 1-based
+    
+    const lastMonthGrants = allGrants.filter(grant => {
+      if (!grant.date) return false;
+      const grantDate = new Date(grant.date);
+      return grantDate.getFullYear() === lastMonthYear && 
+             grantDate.getMonth() + 1 === lastMonthNumber;
+    });
+    
     const stats: GrantStats = {
       totalGrants: allGrants.length,
       totalFunding: allGrants.reduce((sum, grant) => {
@@ -72,7 +85,7 @@ export class FileManager {
         return sum + amount;
       }, 0),
       uniqueInstitutions: new Set(allGrants.map(g => g.awardeeName)).size,
-      newGrants: newGrants.length,
+      newGrants: lastMonthGrants.length, // Now shows actual last month count
       lastUpdated: new Date().toISOString()
     };
 
@@ -123,6 +136,12 @@ export class FileManager {
     } catch (error) {
       return null;
     }
+  }
+
+  async forceStatsUpdate(): Promise<void> {
+    // Force stats regeneration by calling saveStats with empty array
+    // This will trigger the new last month calculation logic
+    await this.saveStats([]);
   }
 
   async saveGrantsForMonth(grants: NSFGrant[], year: number, month: number): Promise<void> {

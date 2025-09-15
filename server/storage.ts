@@ -54,6 +54,9 @@ export class MemStorage implements IStorage {
         }
       }
       
+      // Always regenerate stats after refresh to pick up any calculation changes
+      await this.fileManager.forceStatsUpdate();
+      
       console.log('Data refresh completed successfully');
     } catch (error) {
       console.error('Error refreshing grants data:', error);
