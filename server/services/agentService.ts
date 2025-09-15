@@ -1,5 +1,5 @@
 import { AgentConfig, NSFGrant } from "@shared/schema";
-import { OpenAIService } from "./openai";
+import { GeminiService } from "./gemini";
 import { EmailService } from "./emailService";
 import { multiEmailService } from "./alternativeEmailService";
 import { FileManager } from "./fileManager";
@@ -7,13 +7,13 @@ import fs from 'fs/promises';
 import path from 'path';
 
 export class AgentService {
-  private openai: OpenAIService;
+  private gemini: GeminiService;
   private emailService: EmailService;
   private fileManager: FileManager;
   private configPath: string;
 
   constructor() {
-    this.openai = new OpenAIService();
+    this.gemini = new GeminiService();
     this.emailService = new EmailService();
     this.fileManager = new FileManager();
     this.configPath = path.join(process.cwd(), 'data', 'agent-config.json');
@@ -55,7 +55,7 @@ export class AgentService {
 
     try {
       // Analyze grants with AI
-      const analysisResults = await this.openai.batchAnalyzeGrants(newGrants, config.keywords);
+      const analysisResults = await this.gemini.batchAnalyzeGrants(newGrants, config.keywords);
       
       // Filter by relevance score
       const relevantGrants = analysisResults.filter(
@@ -89,9 +89,9 @@ export class AgentService {
     } catch (error: any) {
       console.error('Error in agent analysis:', error);
       
-      // Handle specific OpenAI quota errors gracefully
+      // Handle specific Gemini quota errors gracefully
       if (error.code === 'insufficient_quota' || error.status === 429) {
-        console.log('OpenAI API quota exceeded - agent will retry on next data refresh cycle');
+        console.log('Gemini API quota exceeded - agent will retry on next data refresh cycle');
         
         // Notify user about quota issue via email
         const quotaEmailContent = `
@@ -100,8 +100,8 @@ export class AgentService {
               <div style="background: #f8f9fa; padding: 20px; border-radius: 5px; margin: 20px 0;">
                 <h2 style="color: #dc3545;">NSF Grants Agent - API Quota Issue</h2>
                 <p>Your AI grants agent encountered an API quota limitation and couldn't analyze new grants.</p>
-                <p><strong>What happened:</strong> OpenAI API usage limit reached</p>
-                <p><strong>What to do:</strong> Check your OpenAI billing dashboard and increase your quota limit</p>
+                <p><strong>What happened:</strong> Gemini API usage limit reached</p>
+                <p><strong>What to do:</strong> Check your Google AI Studio billing dashboard and increase your quota limit</p>
                 <p><strong>Next steps:</strong> The agent will automatically retry when new grants are refreshed in 3 days</p>
               </div>
             </body>
@@ -159,13 +159,13 @@ export class AgentService {
       throw new Error('No grants available for testing');
     }
 
-    // Create mock analysis results since OpenAI quota is exceeded
+    // Create mock analysis results since Gemini quota is exceeded
     const mockMatches = recentGrants.map(grant => ({
       grant,
       analysis: {
         isRelevant: true,
         relevanceScore: 85,
-        reasoning: `This grant appears relevant to your "${config.keywords.join(', ')}" keyword search. Test analysis performed without OpenAI due to quota limits.`,
+        reasoning: `This grant appears relevant to your "${config.keywords.join(', ')}" keyword search. Test analysis performed without Gemini due to quota limits.`,
         matchedKeywords: config.keywords.slice(0, 2) // Use first 2 keywords
       }
     }));
