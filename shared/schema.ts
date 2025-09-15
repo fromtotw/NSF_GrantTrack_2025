@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { createInsertSchema } from "drizzle-zod";
+import { pgTable, varchar, text, timestamp, boolean, integer, serial, json } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 // NSF Grant schema based on the API response structure
 export const nsfGrantSchema = z.object({
@@ -82,3 +84,191 @@ export const agentConfigSchema = z.object({
 });
 
 export type AgentConfig = z.infer<typeof agentConfigSchema>;
+
+// ====================
+// DATABASE TABLES
+// ====================
+
+// Users table for authentication and profiles
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: varchar("email", { length: 255 }).notNull().unique(),
+  name: varchar("name", { length: 255 }),
+  avatarUrl: text("avatar_url"),
+  
+  // OAuth provider information
+  googleId: varchar("google_id", { length: 255 }).unique(),
+  appleId: varchar("apple_id", { length: 255 }).unique(),
+  
+  // Subscription info
+  subscriptionStatus: varchar("subscription_status", { length: 50 }).default("trial"), // trial, active, canceled, expired
+  subscriptionId: varchar("subscription_id", { length: 255 }), // Stripe subscription ID
+  trialEndsAt: timestamp("trial_ends_at"),
+  subscriptionEndsAt: timestamp("subscription_ends_at"),
+  
+  // Preferences
+  isActive: boolean("is_active").default(true),
+  emailNotifications: boolean("email_notifications").default(true),
+  
+  createdAt: timestamp("created_at").default(sql`now()`),
+  updatedAt: timestamp("updated_at").default(sql`now()`)
+});
+
+// User keywords table (many-to-many relationship)
+export const userKeywords = pgTable("user_keywords", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id, { onDelete: "cascade" }),
+  keyword: varchar("keyword", { length: 255 }).notNull(),
+  minRelevanceScore: integer("min_relevance_score").default(70),
+  createdAt: timestamp("created_at").default(sql`now()`)
+});
+
+// User agent configurations (one per user)
+export const userAgents = pgTable("user_agents", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id, { onDelete: "cascade" }).unique(),
+  name: varchar("name", { length: 255 }).notNull(),
+  isActive: boolean("is_active").default(true),
+  lastRunAt: timestamp("last_run_at"),
+  createdAt: timestamp("created_at").default(sql`now()`)
+});
+
+// Subscription plans and pricing
+export const subscriptionPlans = pgTable("subscription_plans", {
+  id: varchar("id").primaryKey(), // e.g., "monthly", "yearly"
+  name: varchar("name", { length: 100 }).notNull(),
+  description: text("description"),
+  priceMonthly: integer("price_monthly").notNull(), // in cents
+  stripePriceId: varchar("stripe_price_id", { length: 255 }).notNull(),
+  features: json("features").$type<string[]>().default([]),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").default(sql`now()`)
+});
+
+// User sessions for authentication
+export const userSessions = pgTable("user_sessions", {
+  id: varchar("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").default(sql`now()`)
+});
+
+// Notification logs
+export const notifications = pgTable("notifications", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id, { onDelete: "cascade" }),
+  type: varchar("type", { length: 50 }).notNull(), // email, push
+  title: varchar("title", { length: 255 }).notNull(),
+  message: text("message"),
+  grantCount: integer("grant_count").default(0),
+  emailId: varchar("email_id", { length: 255 }), // External email service ID
+  status: varchar("status", { length: 50 }).default("sent"), // sent, failed
+  sentAt: timestamp("sent_at").default(sql`now()`)
+});
+
+// ====================
+// DRIZZLE ZOD SCHEMAS
+// ====================
+
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
+export const insertUserKeywordSchema = createInsertSchema(userKeywords).omit({
+  id: true,
+  createdAt: true
+});
+
+export const insertUserAgentSchema = createInsertSchema(userAgents).omit({
+  id: true,
+  createdAt: true
+});
+
+export const insertSubscriptionPlanSchema = createInsertSchema(subscriptionPlans).omit({
+  createdAt: true
+});
+
+export const insertUserSessionSchema = createInsertSchema(userSessions).omit({
+  createdAt: true
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  sentAt: true
+});
+
+// ====================
+// TYPESCRIPT TYPES
+// ====================
+
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+
+export type UserKeyword = typeof userKeywords.$inferSelect;
+export type InsertUserKeyword = z.infer<typeof insertUserKeywordSchema>;
+
+export type UserAgent = typeof userAgents.$inferSelect;
+export type InsertUserAgent = z.infer<typeof insertUserAgentSchema>;
+
+export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
+export type InsertSubscriptionPlan = z.infer<typeof insertSubscriptionPlanSchema>;
+
+export type UserSession = typeof userSessions.$inferSelect;
+export type InsertUserSession = z.infer<typeof insertUserSessionSchema>;
+
+export type NotificationRecord = typeof notifications.$inferSelect;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+
+// ====================
+// API SCHEMAS
+// ====================
+
+// User registration/authentication schemas
+export const userRegistrationSchema = z.object({
+  email: z.string().email(),
+  name: z.string().min(1),
+  provider: z.enum(["google", "apple"]),
+  providerId: z.string(),
+  avatarUrl: z.string().url().optional()
+});
+
+export const userLoginSchema = z.object({
+  provider: z.enum(["google", "apple"]),
+  providerId: z.string(),
+  email: z.string().email(),
+  name: z.string().optional(),
+  avatarUrl: z.string().url().optional()
+});
+
+// User profile update schema
+export const userProfileUpdateSchema = z.object({
+  name: z.string().min(1).optional(),
+  emailNotifications: z.boolean().optional()
+});
+
+// User keywords management
+export const userKeywordsUpdateSchema = z.object({
+  keywords: z.array(z.object({
+    keyword: z.string().min(1),
+    minRelevanceScore: z.number().min(0).max(100).default(70)
+  })).min(1, "At least one keyword is required")
+});
+
+// Subscription schemas
+export const createSubscriptionSchema = z.object({
+  planId: z.string(),
+  paymentMethodId: z.string()
+});
+
+export const updateSubscriptionSchema = z.object({
+  planId: z.string()
+});
+
+export type UserRegistration = z.infer<typeof userRegistrationSchema>;
+export type UserLogin = z.infer<typeof userLoginSchema>;
+export type UserProfileUpdate = z.infer<typeof userProfileUpdateSchema>;
+export type UserKeywordsUpdate = z.infer<typeof userKeywordsUpdateSchema>;
+export type CreateSubscription = z.infer<typeof createSubscriptionSchema>;
+export type UpdateSubscription = z.infer<typeof updateSubscriptionSchema>;
