@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { User, LogOut, CreditCard, Crown } from "lucide-react";
+import { User, LogOut, CreditCard, Crown, Settings } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -74,6 +74,12 @@ export default function AuthHeader() {
             </div>
           </div>
           <DropdownMenuSeparator />
+          <DropdownMenuItem asChild>
+            <Link href="/profile" className="cursor-pointer" data-testid="link-profile">
+              <Settings className="mr-2 h-4 w-4" />
+              <span>Profile & Settings</span>
+            </Link>
+          </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link href="/pricing" className="cursor-pointer" data-testid="link-subscription">
               <CreditCard className="mr-2 h-4 w-4" />

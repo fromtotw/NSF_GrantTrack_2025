@@ -8,6 +8,11 @@ interface User {
   subscriptionStatus: string;
   trialEndsAt?: string;
   subscriptionEndsAt?: string;
+  emailNotifications: boolean;
+  createdAt: string;
+  stripeCustomerId?: string;
+  isSubscriptionActive: boolean;
+  trialDaysRemaining: number;
 }
 
 interface AuthResponse {

@@ -8,6 +8,7 @@ import AgentPage from "@/pages/agent";
 import AuthPage from "@/pages/auth";
 import AuthSuccess from "@/pages/auth-success";
 import AuthError from "@/pages/auth-error";
+import ProfilePage from "@/pages/profile";
 import PricingPage from "@/pages/pricing";
 import NotFound from "@/pages/not-found";
 
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/auth" component={AuthPage} />
       <Route path="/auth/success" component={AuthSuccess} />
       <Route path="/auth/error" component={AuthError} />
+      <Route path="/profile" component={ProfilePage} />
       <Route path="/pricing" component={PricingPage} />
       <Route path="/agent" component={AgentPage} />
       <Route component={NotFound} />
