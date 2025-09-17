@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -198,14 +198,14 @@ export default function ProfilePage() {
               {/* User Avatar and Basic Info */}
               <div className="flex items-center space-x-4">
                 <Avatar className="w-16 h-16">
-                  <AvatarImage src={user.avatarUrl} alt={user.name} />
+                  <AvatarImage src={user?.avatarUrl} alt={user?.name || user?.email || 'User'} />
                   <AvatarFallback className="bg-blue-100 text-blue-600 text-lg font-semibold">
-                    {user.name?.charAt(0)?.toUpperCase() || user.email.charAt(0).toUpperCase()}
+                    {user?.name?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || '?'}
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <h3 className="text-lg font-semibold" data-testid="text-user-name">{user.name}</h3>
-                  <p className="text-gray-600 dark:text-gray-400" data-testid="text-user-email">{user.email}</p>
+                  <h3 className="text-lg font-semibold" data-testid="text-user-name">{user?.name || '—'}</h3>
+                  <p className="text-gray-600 dark:text-gray-400" data-testid="text-user-email">{user?.email || '—'}</p>
                 </div>
               </div>
 
@@ -221,7 +221,7 @@ export default function ProfilePage() {
                 </div>
                 <Switch
                   id="email-notifications"
-                  checked={user.emailNotifications}
+                  checked={!!user?.emailNotifications}
                   onCheckedChange={(checked) => updateEmailNotificationsMutation.mutate(checked)}
                   disabled={updateEmailNotificationsMutation.isPending}
                   data-testid="switch-email-notifications"
@@ -234,7 +234,7 @@ export default function ProfilePage() {
               <div className="flex items-center justify-between text-sm">
                 <span className="text-gray-600 dark:text-gray-400">Member since</span>
                 <span className="font-medium" data-testid="text-member-since">
-                  {formatDate(user.createdAt)}
+                  {user?.createdAt ? formatDate(user.createdAt) : 'N/A'}
                 </span>
               </div>
             </CardContent>
@@ -261,23 +261,23 @@ export default function ProfilePage() {
               </div>
 
               {/* Trial Information */}
-              {user.subscriptionStatus === 'trial' && (
+              {user?.subscriptionStatus === 'trial' && (
                 <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
                   <div className="flex items-center mb-2">
                     <Clock className="w-4 h-4 mr-2 text-blue-600" />
                     <span className="font-medium text-blue-800 dark:text-blue-200">Free Trial Active</span>
                   </div>
                   <p className="text-sm text-blue-600 dark:text-blue-300">
-                    <span className="font-semibold" data-testid="text-trial-days">{trialDaysRemaining || 0}</span> days remaining
+                    <span className="font-semibold" data-testid="text-trial-days">{user?.trialDaysRemaining || 0}</span> days remaining
                   </p>
                   <p className="text-xs text-blue-500 mt-1">
-                    Trial ends on {user.trialEndsAt ? formatDate(user.trialEndsAt) : 'N/A'}
+                    Trial ends on {user?.trialEndsAt ? formatDate(user.trialEndsAt) : 'N/A'}
                   </p>
                 </div>
               )}
 
               {/* Active Subscription Information */}
-              {user.subscriptionStatus === 'active' && subscription && (
+              {user?.subscriptionStatus === 'active' && subscription && (
                 <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg">
                   <div className="flex items-center mb-2">
                     <CheckCircle className="w-4 h-4 mr-2 text-green-600" />
@@ -305,7 +305,7 @@ export default function ProfilePage() {
 
               {/* Subscription Actions */}
               <div className="space-y-4">
-                {user.subscriptionStatus === 'trial' && (
+                {user?.subscriptionStatus === 'trial' && (
                   <Button 
                     onClick={() => setLocation('/pricing')}
                     className="w-full"
@@ -316,7 +316,7 @@ export default function ProfilePage() {
                   </Button>
                 )}
 
-                {user.stripeCustomerId && (
+                {user?.stripeCustomerId && (
                   <Button 
                     variant="outline" 
                     onClick={handleBillingPortal}
