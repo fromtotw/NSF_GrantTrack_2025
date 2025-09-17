@@ -7,6 +7,9 @@ import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
 
+// Trust proxy for production deployment
+app.set('trust proxy', 1);
+
 // Setup session store
 const PgSession = ConnectPgSimple(session);
 
@@ -49,10 +52,12 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   cookie: {
-    secure: process.env.NODE_ENV === 'production',
+    secure: process.env.BASE_URL?.startsWith('https') || process.env.NODE_ENV === 'production',
     httpOnly: true,
     maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
-    sameSite: 'lax'
+    sameSite: 'lax',
+    domain: process.env.BASE_URL?.startsWith('https') ? 
+      new URL(process.env.BASE_URL).hostname : undefined
   }
 }));
 
