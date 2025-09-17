@@ -38,6 +38,13 @@ export default function ProfilePage() {
     enabled: !!user,
   });
 
+  // Redirect to auth if not authenticated
+  useEffect(() => {
+    if (!isLoading && !user) {
+      setLocation('/auth');
+    }
+  }, [isLoading, user, setLocation]);
+
   // Update email notifications mutation
   const updateEmailNotificationsMutation = useMutation({
     mutationFn: async (enabled: boolean) => {
@@ -139,13 +146,6 @@ export default function ProfilePage() {
       </div>
     );
   }
-
-  // Redirect to auth if not authenticated
-  useEffect(() => {
-    if (!isLoading && !user) {
-      setLocation('/auth');
-    }
-  }, [isLoading, user, setLocation]);
 
   if (!user && !isLoading) {
     return null;
