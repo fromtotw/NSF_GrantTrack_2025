@@ -146,6 +146,22 @@ export const subscriptionPlans = pgTable("subscription_plans", {
   createdAt: timestamp("created_at").default(sql`now()`)
 });
 
+// Manual subscription requests from users
+export const subscriptionRequests = pgTable("subscription_requests", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
+  title: varchar("title", { length: 200 }).notNull(),
+  description: text("description"),
+  requestedPrice: integer("requested_price"), // in cents, optional
+  duration: varchar("duration", { length: 50 }), // monthly, yearly, custom
+  features: json("features").$type<string[]>().default([]),
+  status: varchar("status", { length: 50 }).default("pending"), // pending, approved, rejected, in_review
+  adminNotes: text("admin_notes"), // Notes from admin/system
+  priority: varchar("priority", { length: 20 }).default("normal"), // low, normal, high, urgent
+  createdAt: timestamp("created_at").default(sql`now()`),
+  updatedAt: timestamp("updated_at").default(sql`now()`)
+});
+
 // User sessions for authentication
 export const userSessions = pgTable("user_sessions", {
   id: varchar("id").primaryKey(),
@@ -200,6 +216,12 @@ export const insertSubscriptionPlanSchema = createInsertSchema(subscriptionPlans
   createdAt: true
 });
 
+export const insertSubscriptionRequestSchema = createInsertSchema(subscriptionRequests).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+});
+
 export const insertUserSessionSchema = createInsertSchema(userSessions).omit({
   createdAt: true
 });
@@ -229,6 +251,9 @@ export type InsertUserAgent = z.infer<typeof insertUserAgentSchema>;
 
 export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
 export type InsertSubscriptionPlan = z.infer<typeof insertSubscriptionPlanSchema>;
+
+export type SubscriptionRequest = typeof subscriptionRequests.$inferSelect;
+export type InsertSubscriptionRequest = z.infer<typeof insertSubscriptionRequestSchema>;
 
 export type UserSession = typeof userSessions.$inferSelect;
 export type InsertUserSession = z.infer<typeof insertUserSessionSchema>;
@@ -284,9 +309,32 @@ export const updateSubscriptionSchema = z.object({
   planId: z.string()
 });
 
+// Subscription request schemas
+export const createSubscriptionRequestSchema = z.object({
+  title: z.string().min(1, "Title is required").max(200, "Title must be under 200 characters"),
+  description: z.string().optional(),
+  requestedPrice: z.number().min(0, "Price must be positive").optional(),
+  duration: z.enum(["monthly", "yearly", "custom"]).default("monthly"),
+  features: z.array(z.string()).default([]),
+  priority: z.enum(["low", "normal", "high", "urgent"]).default("normal")
+});
+
+export const updateSubscriptionRequestSchema = z.object({
+  title: z.string().min(1, "Title is required").max(200, "Title must be under 200 characters").optional(),
+  description: z.string().optional(),
+  requestedPrice: z.number().min(0, "Price must be positive").optional(),
+  duration: z.enum(["monthly", "yearly", "custom"]).optional(),
+  features: z.array(z.string()).optional(),
+  priority: z.enum(["low", "normal", "high", "urgent"]).optional(),
+  status: z.enum(["pending", "approved", "rejected", "in_review"]).optional(),
+  adminNotes: z.string().optional()
+});
+
 export type UserRegistration = z.infer<typeof userRegistrationSchema>;
 export type UserLogin = z.infer<typeof userLoginSchema>;
 export type UserProfileUpdate = z.infer<typeof userProfileUpdateSchema>;
 export type UserKeywordsUpdate = z.infer<typeof userKeywordsUpdateSchema>;
 export type CreateSubscription = z.infer<typeof createSubscriptionSchema>;
 export type UpdateSubscription = z.infer<typeof updateSubscriptionSchema>;
+export type CreateSubscriptionRequest = z.infer<typeof createSubscriptionRequestSchema>;
+export type UpdateSubscriptionRequest = z.infer<typeof updateSubscriptionRequestSchema>;
