@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import { grantFiltersSchema, agentConfigSchema } from "@shared/schema";
 import authRoutes from "./routes/auth";
 import paymentRoutes from "./routes/payments";
-import subscriptionRequestsRoutes from "./routes/subscription-requests";
+import notificationSubscriptionsRoutes from "./routes/notification-subscriptions";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication routes
@@ -13,8 +13,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Payment routes
   app.use("/api/payments", paymentRoutes);
   
-  // Subscription requests routes
-  app.use("/api/subscription-requests", subscriptionRequestsRoutes);
+  // Notification subscriptions routes
+  app.use("/api/notification-subscriptions", notificationSubscriptionsRoutes);
 
   // Refresh grants data from NSF API
   app.post("/api/grants/refresh", async (req, res) => {

@@ -146,18 +146,17 @@ export const subscriptionPlans = pgTable("subscription_plans", {
   createdAt: timestamp("created_at").default(sql`now()`)
 });
 
-// Manual subscription requests from users
-export const subscriptionRequests = pgTable("subscription_requests", {
+// Grant notification subscriptions for users
+export const notificationSubscriptions = pgTable("notification_subscriptions", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").references(() => users.id, { onDelete: "cascade" }).notNull(),
-  title: varchar("title", { length: 200 }).notNull(),
-  description: text("description"),
-  requestedPrice: integer("requested_price"), // in cents, optional
-  duration: varchar("duration", { length: 50 }), // monthly, yearly, custom
-  features: json("features").$type<string[]>().default([]),
-  status: varchar("status", { length: 50 }).default("pending"), // pending, approved, rejected, in_review
-  adminNotes: text("admin_notes"), // Notes from admin/system
-  priority: varchar("priority", { length: 20 }).default("normal"), // low, normal, high, urgent
+  name: varchar("name", { length: 200 }).notNull(),
+  keywords: json("keywords").$type<string[]>().notNull(),
+  email: varchar("email", { length: 255 }).notNull(),
+  minRelevanceScore: integer("min_relevance_score").default(70),
+  notificationFrequency: varchar("notification_frequency", { length: 20 }).default("monthly"), // 5days, 15days, monthly
+  isActive: boolean("is_active").default(true),
+  lastNotificationAt: timestamp("last_notification_at"),
   createdAt: timestamp("created_at").default(sql`now()`),
   updatedAt: timestamp("updated_at").default(sql`now()`)
 });
@@ -216,10 +215,11 @@ export const insertSubscriptionPlanSchema = createInsertSchema(subscriptionPlans
   createdAt: true
 });
 
-export const insertSubscriptionRequestSchema = createInsertSchema(subscriptionRequests).omit({
+export const insertNotificationSubscriptionSchema = createInsertSchema(notificationSubscriptions).omit({
   id: true,
   createdAt: true,
-  updatedAt: true
+  updatedAt: true,
+  lastNotificationAt: true
 });
 
 export const insertUserSessionSchema = createInsertSchema(userSessions).omit({
@@ -252,8 +252,8 @@ export type InsertUserAgent = z.infer<typeof insertUserAgentSchema>;
 export type SubscriptionPlan = typeof subscriptionPlans.$inferSelect;
 export type InsertSubscriptionPlan = z.infer<typeof insertSubscriptionPlanSchema>;
 
-export type SubscriptionRequest = typeof subscriptionRequests.$inferSelect;
-export type InsertSubscriptionRequest = z.infer<typeof insertSubscriptionRequestSchema>;
+export type NotificationSubscription = typeof notificationSubscriptions.$inferSelect;
+export type InsertNotificationSubscription = z.infer<typeof insertNotificationSubscriptionSchema>;
 
 export type UserSession = typeof userSessions.$inferSelect;
 export type InsertUserSession = z.infer<typeof insertUserSessionSchema>;
@@ -309,23 +309,23 @@ export const updateSubscriptionSchema = z.object({
   planId: z.string()
 });
 
-// Subscription request schemas
-export const createSubscriptionRequestSchema = z.object({
-  title: z.string().min(1, "Title is required").max(200, "Title must be under 200 characters"),
-  description: z.string().optional(),
-  requestedPrice: z.number().min(0, "Price must be positive").optional(),
-  duration: z.enum(["monthly", "yearly", "custom"]).default("monthly"),
-  features: z.array(z.string()).default([]),
-  priority: z.enum(["low", "normal", "high", "urgent"]).default("normal")
+// Notification subscription schemas
+export const createNotificationSubscriptionSchema = z.object({
+  name: z.string().min(1, "Name is required").max(200, "Name must be under 200 characters"),
+  keywords: z.array(z.string()).min(1, "At least one keyword is required"),
+  email: z.string().email("Valid email is required"),
+  minRelevanceScore: z.number().min(0).max(100).default(70),
+  notificationFrequency: z.enum(["5days", "15days", "monthly"]).default("monthly"),
+  isActive: z.boolean().default(true)
 });
 
-export const updateSubscriptionRequestSchema = z.object({
-  title: z.string().min(1, "Title is required").max(200, "Title must be under 200 characters").optional(),
-  description: z.string().optional(),
-  requestedPrice: z.number().min(0, "Price must be positive").optional(),
-  duration: z.enum(["monthly", "yearly", "custom"]).optional(),
-  features: z.array(z.string()).default([]).optional(),
-  priority: z.enum(["low", "normal", "high", "urgent"]).optional()
+export const updateNotificationSubscriptionSchema = z.object({
+  name: z.string().min(1, "Name is required").max(200, "Name must be under 200 characters").optional(),
+  keywords: z.array(z.string()).min(1, "At least one keyword is required").optional(),
+  email: z.string().email("Valid email is required").optional(),
+  minRelevanceScore: z.number().min(0).max(100).optional(),
+  notificationFrequency: z.enum(["5days", "15days", "monthly"]).optional(),
+  isActive: z.boolean().optional()
 });
 
 export type UserRegistration = z.infer<typeof userRegistrationSchema>;
@@ -334,5 +334,5 @@ export type UserProfileUpdate = z.infer<typeof userProfileUpdateSchema>;
 export type UserKeywordsUpdate = z.infer<typeof userKeywordsUpdateSchema>;
 export type CreateSubscription = z.infer<typeof createSubscriptionSchema>;
 export type UpdateSubscription = z.infer<typeof updateSubscriptionSchema>;
-export type CreateSubscriptionRequest = z.infer<typeof createSubscriptionRequestSchema>;
-export type UpdateSubscriptionRequest = z.infer<typeof updateSubscriptionRequestSchema>;
+export type CreateNotificationSubscription = z.infer<typeof createNotificationSubscriptionSchema>;
+export type UpdateNotificationSubscription = z.infer<typeof updateNotificationSubscriptionSchema>;
