@@ -57,7 +57,9 @@ router.post('/', requireAuth, async (req, res) => {
       ...result.data,
       userId: userId,
       // Convert price from dollars to cents if provided
-      requestedPrice: result.data.requestedPrice ? Math.round(result.data.requestedPrice * 100) : null
+      requestedPrice: result.data.requestedPrice !== undefined && result.data.requestedPrice !== null 
+        ? Math.round(result.data.requestedPrice * 100) 
+        : null
     };
 
     const [newRequest] = await db
@@ -113,7 +115,9 @@ router.put('/:id', requireAuth, async (req, res) => {
     const updateData = {
       ...result.data,
       // Convert price from dollars to cents if provided
-      requestedPrice: result.data.requestedPrice ? Math.round(result.data.requestedPrice * 100) : undefined,
+      requestedPrice: result.data.requestedPrice !== undefined && result.data.requestedPrice !== null 
+        ? Math.round(result.data.requestedPrice * 100) 
+        : undefined,
       updatedAt: new Date()
     };
 

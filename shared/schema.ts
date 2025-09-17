@@ -324,10 +324,8 @@ export const updateSubscriptionRequestSchema = z.object({
   description: z.string().optional(),
   requestedPrice: z.number().min(0, "Price must be positive").optional(),
   duration: z.enum(["monthly", "yearly", "custom"]).optional(),
-  features: z.array(z.string()).optional(),
-  priority: z.enum(["low", "normal", "high", "urgent"]).optional(),
-  status: z.enum(["pending", "approved", "rejected", "in_review"]).optional(),
-  adminNotes: z.string().optional()
+  features: z.array(z.string()).default([]).optional(),
+  priority: z.enum(["low", "normal", "high", "urgent"]).optional()
 });
 
 export type UserRegistration = z.infer<typeof userRegistrationSchema>;
