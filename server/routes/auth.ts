@@ -144,50 +144,18 @@ router.get('/google/callback', async (req, res) => {
   try {
     const { code, state, error } = req.query;
 
-    console.log('OAuth callback debug:', {
-      hasCode: !!code,
-      hasState: !!state,
-      error,
-      sessionId: req.sessionID,
-      sessionExists: !!req.session,
-      sessionOAuth: req.session?.oauth,
-      receivedState: state,
-      host: req.get('Host'),
-      userAgent: req.get('User-Agent')
-    });
-
     if (error) {
-      console.error('OAuth error from Google:', error);
       return res.redirect(`${requiredEnvVars.FRONTEND_URL}/auth/error?error=${encodeURIComponent(error as string)}`);
     }
 
     if (!code || !state) {
-      console.error('Missing code or state in callback');
       return res.redirect(`${requiredEnvVars.FRONTEND_URL}/auth/error?error=missing_parameters`);
     }
 
     // Verify state parameter (CSRF protection)
     const sessionOAuth = req.session?.oauth;
-    if (!sessionOAuth) {
-      console.error('No OAuth session data found');
-      return res.redirect(`${requiredEnvVars.FRONTEND_URL}/auth/error?error=session_lost`);
-    }
-    
-    if (sessionOAuth.state !== state) {
-      console.error('State mismatch:', { 
-        expected: sessionOAuth.state, 
-        received: state,
-        sessionProvider: sessionOAuth.provider 
-      });
-      return res.redirect(`${requiredEnvVars.FRONTEND_URL}/auth/error?error=state_mismatch`);
-    }
-    
-    if (sessionOAuth.provider !== 'google') {
-      console.error('Provider mismatch:', { 
-        expected: 'google', 
-        received: sessionOAuth.provider 
-      });
-      return res.redirect(`${requiredEnvVars.FRONTEND_URL}/auth/error?error=provider_mismatch`);
+    if (!sessionOAuth || sessionOAuth.state !== state || sessionOAuth.provider !== 'google') {
+      return res.redirect(`${requiredEnvVars.FRONTEND_URL}/auth/error?error=invalid_state`);
     }
 
     // Exchange code for tokens
