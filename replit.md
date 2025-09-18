@@ -6,6 +6,17 @@ The system is built as a React frontend with an Express.js backend, featuring a 
 
 # Recent Changes
 
+## September 18, 2025
+- ✅ **Grant Notification Subscription System**: Built complete automated notification system for users
+- ✅ **User-Based Subscriptions**: Users can create custom notification subscriptions with keywords, email preferences, and frequency settings
+- ✅ **Automated Scheduling**: Background service runs hourly to check for due notifications and analyze new grants
+- ✅ **Smart AI Analysis**: Integrates with existing Gemini AI service to analyze grants against user keywords and relevance thresholds
+- ✅ **Multi-Frequency Options**: Support for 5-day, 15-day, and monthly notification frequencies
+- ✅ **Email Integration**: Leverages existing multi-email service infrastructure for reliable notification delivery
+- ✅ **Complete CRUD Management**: Users can create, edit, delete, and toggle active status of their subscriptions via Profile page
+- ✅ **Database Integration**: Full PostgreSQL schema with user isolation and audit logging
+- ✅ **Authentication Security**: All subscription endpoints properly secured with user authentication requirements
+
 ## August 24, 2025
 - ✅ **AI Agent System**: Built complete AI-powered grant analysis agent with OpenAI GPT-5 integration
 - ✅ **Multi-Email Support**: Added support for Gmail, Outlook, Resend, Mailgun, and custom SMTP providers
