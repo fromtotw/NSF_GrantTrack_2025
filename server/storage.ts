@@ -2,6 +2,7 @@ import { NSFGrant, InsertGrant, GrantFilters, GrantStats, AgentConfig } from "@s
 import { FileManager } from './services/fileManager';
 import { NSFApiService } from './services/nsfApi';
 import { AgentService } from './services/agentService';
+import { NotificationSchedulerService } from './services/notificationScheduler';
 
 export interface IStorage {
   refreshGrantsData(): Promise<void>;
@@ -23,13 +24,24 @@ export class MemStorage implements IStorage {
   private fileManager: FileManager;
   private nsfApi: NSFApiService;
   private agentService: AgentService;
+  private notificationScheduler: NotificationSchedulerService;
   private refreshInterval: NodeJS.Timeout | null = null;
 
   constructor() {
     this.fileManager = new FileManager();
     this.nsfApi = new NSFApiService();
     this.agentService = new AgentService();
+    this.notificationScheduler = new NotificationSchedulerService();
     this.startAutoRefresh();
+    this.startNotificationScheduler();
+  }
+
+  private async startNotificationScheduler(): Promise<void> {
+    try {
+      await this.notificationScheduler.startScheduler();
+    } catch (error) {
+      console.error('Error starting notification scheduler:', error);
+    }
   }
 
   async refreshGrantsData(): Promise<void> {
