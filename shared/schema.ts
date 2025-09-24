@@ -110,6 +110,7 @@ export const users = pgTable("users", {
   // Preferences
   isActive: boolean("is_active").default(true),
   emailNotifications: boolean("email_notifications").default(true),
+  isAdmin: boolean("is_admin").default(false),
   
   createdAt: timestamp("created_at").default(sql`now()`),
   updatedAt: timestamp("updated_at").default(sql`now()`)
