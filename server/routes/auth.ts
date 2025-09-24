@@ -302,6 +302,7 @@ router.get('/me', async (req, res) => {
         avatarUrl: userWithKeywords.avatarUrl,
         subscriptionStatus: userWithKeywords.subscriptionStatus,
         isSubscriptionActive,
+        isAdmin: userWithKeywords.isAdmin || false,
         trialDaysRemaining,
         emailNotifications: userWithKeywords.emailNotifications,
         createdAt: userWithKeywords.createdAt
