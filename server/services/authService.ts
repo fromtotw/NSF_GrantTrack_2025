@@ -1,7 +1,7 @@
 import { drizzle } from 'drizzle-orm/neon-http';
 import { neon } from '@neondatabase/serverless';
 import { eq, and } from 'drizzle-orm';
-import { users, userSessions, userAgents, userKeywords, insertUserSchema, insertUserSessionSchema } from '@shared/schema';
+import { users, userSessions, userAgents, userKeywords, notificationSubscriptions, insertUserSchema, insertUserSessionSchema } from '@shared/schema';
 import type { User, InsertUser, UserSession } from '@shared/schema';
 import { nanoid } from 'nanoid';
 import jwt from 'jsonwebtoken';
@@ -347,5 +347,59 @@ export class AuthService {
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     
     return Math.max(0, diffDays);
+  }
+
+  // Admin helper methods
+  isAdmin(user: User): boolean {
+    return user.isAdmin === true;
+  }
+
+  async makeAdmin(userId: string): Promise<boolean> {
+    try {
+      const [updated] = await db
+        .update(users)
+        .set({ 
+          isAdmin: true,
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, userId))
+        .returning();
+      
+      return !!updated;
+    } catch (error) {
+      console.error('Error making user admin:', error);
+      return false;
+    }
+  }
+
+  async getAllUsersWithSubscriptions() {
+    try {
+      const usersWithData = await db
+        .select()
+        .from(users)
+        .orderBy(users.createdAt);
+
+      // For each user, get their subscription count
+      const usersWithSubscriptionCounts = await Promise.all(
+        usersWithData.map(async (user) => {
+          const subscriptionCount = await db
+            .select()
+            .from(notificationSubscriptions)
+            .where(eq(notificationSubscriptions.userId, user.id));
+
+          return {
+            ...user,
+            subscriptionCount: subscriptionCount.length,
+            trialDaysRemaining: this.getTrialDaysRemaining(user),
+            isSubscriptionActive: this.isSubscriptionActive(user)
+          };
+        })
+      );
+
+      return usersWithSubscriptionCounts;
+    } catch (error) {
+      console.error('Error fetching users with subscriptions:', error);
+      return [];
+    }
   }
 }
