@@ -10,6 +10,7 @@ import AuthSuccess from "@/pages/auth-success";
 import AuthError from "@/pages/auth-error";
 import ProfilePage from "@/pages/profile";
 import PricingPage from "@/pages/pricing";
+import AdminPage from "@/pages/admin";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/profile" component={ProfilePage} />
       <Route path="/pricing" component={PricingPage} />
       <Route path="/agent" component={AgentPage} />
+      <Route path="/admin" component={AdminPage} />
       <Route component={NotFound} />
     </Switch>
   );

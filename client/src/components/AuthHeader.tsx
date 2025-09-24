@@ -2,12 +2,12 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { User, LogOut, CreditCard, Crown, Settings } from "lucide-react";
+import { User, LogOut, CreditCard, Crown, Settings, Shield } from "lucide-react";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 
 export default function AuthHeader() {
-  const { user, isAuthenticated, isTrialActive, isSubscriptionActive, trialDaysRemaining, logout } = useAuth();
+  const { user, isAuthenticated, isTrialActive, isSubscriptionActive, isAdmin, trialDaysRemaining, logout } = useAuth();
 
   if (!isAuthenticated) {
     return (
@@ -86,6 +86,17 @@ export default function AuthHeader() {
               <span>Subscription</span>
             </Link>
           </DropdownMenuItem>
+          {isAdmin && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/admin" className="cursor-pointer" data-testid="link-admin">
+                  <Shield className="mr-2 h-4 w-4" />
+                  <span>Admin Dashboard</span>
+                </Link>
+              </DropdownMenuItem>
+            </>
+          )}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => logout()}
