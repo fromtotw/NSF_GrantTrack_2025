@@ -9,6 +9,7 @@ interface User {
   trialEndsAt?: string;
   subscriptionEndsAt?: string;
   emailNotifications: boolean;
+  isAdmin: boolean;
   createdAt: string;
   stripeCustomerId?: string;
   isSubscriptionActive: boolean;
@@ -53,6 +54,7 @@ export function useAuth() {
   const isAuthenticated = !!user;
   const isTrialActive = user?.subscriptionStatus === 'trial';
   const isSubscriptionActive = user?.subscriptionStatus === 'active';
+  const isAdmin = user?.isAdmin || false;
 
   // Use server-provided trial days remaining instead of calculating client-side
   const trialDaysRemaining = user?.trialDaysRemaining || 0;
@@ -63,6 +65,7 @@ export function useAuth() {
     isLoading,
     isTrialActive,
     isSubscriptionActive,
+    isAdmin,
     trialDaysRemaining,
     logout: logoutMutation.mutate,
     isLoggingOut: logoutMutation.isPending,
