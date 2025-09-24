@@ -114,7 +114,7 @@ export const optionalAuth = async (req: Request, res: Response, next: NextFuncti
   }
 };
 
-// Admin middleware - checks if user is admin (for future use)
+// Admin middleware - checks if user is admin
 export const requireAdmin = async (req: Request, res: Response, next: NextFunction) => {
   try {
     if (!req.user) {
@@ -124,14 +124,11 @@ export const requireAdmin = async (req: Request, res: Response, next: NextFuncti
       });
     }
 
-    // Add admin field to user schema in future if needed
-    // For now, just check email domain or specific emails
-    const adminEmails = ['admin@nsftracker.app']; // Configure as needed
-    
-    if (!adminEmails.includes(req.user.email)) {
+    const isAdmin = authService.isAdmin(req.user);
+    if (!isAdmin) {
       return res.status(403).json({ 
         error: 'Admin access required',
-        message: 'Insufficient permissions'
+        message: 'You do not have administrator privileges'
       });
     }
 
