@@ -54,10 +54,8 @@ export function useAuth() {
   const isTrialActive = user?.subscriptionStatus === 'trial';
   const isSubscriptionActive = user?.subscriptionStatus === 'active';
 
-  // Calculate trial days remaining
-  const trialDaysRemaining = user?.trialEndsAt 
-    ? Math.max(0, Math.ceil((new Date(user.trialEndsAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
-    : 0;
+  // Use server-provided trial days remaining instead of calculating client-side
+  const trialDaysRemaining = user?.trialDaysRemaining || 0;
 
   return {
     user,
