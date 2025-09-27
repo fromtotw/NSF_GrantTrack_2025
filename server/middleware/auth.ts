@@ -1,5 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import { AuthService } from '../services/authService';
+import { isAuthenticated } from '../replitAuth';
+import { storage } from '../storage';
+import { User } from '@shared/schema';
 
 const authService = new AuthService();
 
@@ -7,54 +10,51 @@ const authService = new AuthService();
 declare global {
   namespace Express {
     interface Request {
-      user?: any;
+      user?: User;
       sessionId?: string;
     }
   }
 }
 
-// Authentication middleware - checks for valid session
+// Authentication middleware - checks for valid Replit Auth session
 export const requireAuth = async (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const sessionId = req.cookies?.session_id || req.headers.authorization?.replace('Bearer ', '');
-    
-    if (!sessionId) {
+  // Use Replit Auth middleware
+  isAuthenticated(req, res, async (error) => {
+    if (error) {
       return res.status(401).json({ 
         error: 'Authentication required',
         message: 'Please sign in to access this resource'
       });
     }
 
-    const session = await authService.getSession(sessionId);
-    if (!session) {
-      // Clear invalid session cookie
-      res.clearCookie('session_id');
-      return res.status(401).json({ 
-        error: 'Invalid or expired session',
-        message: 'Please sign in again'
+    try {
+      // Get user from database using Replit Auth user ID
+      const userId = (req as any).user?.claims?.sub;
+      if (!userId) {
+        return res.status(401).json({ 
+          error: 'Invalid authentication',
+          message: 'Please sign in again'
+        });
+      }
+
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(401).json({ 
+          error: 'User not found',
+          message: 'Please sign in again'
+        });
+      }
+
+      req.user = user;
+      next();
+    } catch (error) {
+      console.error('Auth middleware error:', error);
+      res.status(500).json({ 
+        error: 'Authentication error',
+        message: 'Please try again'
       });
     }
-
-    const user = await authService.findUserById(session.userId!);
-    if (!user) {
-      await authService.deleteSession(sessionId);
-      res.clearCookie('session_id');
-      return res.status(401).json({ 
-        error: 'User not found',
-        message: 'Please sign in again'
-      });
-    }
-
-    req.user = user;
-    req.sessionId = sessionId;
-    next();
-  } catch (error) {
-    console.error('Auth middleware error:', error);
-    res.status(500).json({ 
-      error: 'Authentication error',
-      message: 'Please try again'
-    });
-  }
+  });
 };
 
 // Subscription middleware - checks if user has active subscription
@@ -67,9 +67,14 @@ export const requireSubscription = async (req: Request, res: Response, next: Nex
       });
     }
 
-    const isActive = authService.isSubscriptionActive(req.user);
+    // Check subscription status directly from user data
+    const isActive = req.user.subscriptionStatus === 'active';
     if (!isActive) {
-      const trialDays = authService.getTrialDaysRemaining(req.user);
+      // Calculate trial days remaining 
+      const trialDays = req.user.trialEndsAt 
+        ? Math.max(0, Math.ceil((new Date(req.user.trialEndsAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+        : 0;
+      
       return res.status(403).json({ 
         error: 'Subscription required',
         message: trialDays > 0 
@@ -124,7 +129,8 @@ export const requireAdmin = async (req: Request, res: Response, next: NextFuncti
       });
     }
 
-    const isAdmin = authService.isAdmin(req.user);
+    // Check admin status directly from user data
+    const isAdmin = req.user.isAdmin;
     if (!isAdmin) {
       return res.status(403).json({ 
         error: 'Admin access required',
