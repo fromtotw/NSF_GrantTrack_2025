@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { createInsertSchema } from "drizzle-zod";
-import { pgTable, varchar, text, timestamp, boolean, integer, serial, json } from "drizzle-orm/pg-core";
+import { pgTable, varchar, text, timestamp, boolean, integer, serial, json, jsonb, index } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
 // NSF Grant schema based on the API response structure
@@ -89,11 +89,31 @@ export type AgentConfig = z.infer<typeof agentConfigSchema>;
 // DATABASE TABLES
 // ====================
 
-// Users table for authentication and profiles
+// Session storage table for Replit Auth
+// (IMPORTANT) This table is mandatory for Replit Auth, don't drop it.
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// Users table for authentication and profiles  
+// (IMPORTANT) This table is mandatory for Replit Auth, don't drop it.
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  email: varchar("email", { length: 255 }).notNull().unique(),
+  email: varchar("email", { length: 255 }).unique(),
   name: varchar("name", { length: 255 }),
+  
+  // Replit Auth required fields
+  firstName: varchar("first_name", { length: 255 }),
+  lastName: varchar("last_name", { length: 255 }),
+  profileImageUrl: varchar("profile_image_url", { length: 500 }),
+  
+  // Legacy fields (for backwards compatibility)
   avatarUrl: text("avatar_url"),
   
   // OAuth provider information
@@ -243,6 +263,9 @@ export const insertWebhookEventSchema = createInsertSchema(webhookEvents).omit({
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
+
+// Replit Auth required types
+export type UpsertUser = typeof users.$inferInsert;
 
 export type UserKeyword = typeof userKeywords.$inferSelect;
 export type InsertUserKeyword = z.infer<typeof insertUserKeywordSchema>;
