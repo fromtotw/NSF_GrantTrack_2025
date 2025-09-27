@@ -6,10 +6,29 @@ import authRoutes from "./routes/auth";
 import paymentRoutes from "./routes/payments";
 import notificationSubscriptionsRoutes from "./routes/notification-subscriptions";
 import adminRoutes from "./routes/admin";
+import { setupAuth, isAuthenticated } from "./replitAuth";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Authentication routes
+  // Setup Replit Auth middleware
+  await setupAuth(app);
+
+  // Legacy authentication routes (keep for backwards compatibility during transition)
   app.use("/api/auth", authRoutes);
+  
+  // Replit Auth user endpoint
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
   
   // Payment routes
   app.use("/api/payments", paymentRoutes);
