@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Chrome, Shield } from "lucide-react";
+import { Chrome, Shield, Code2 } from "lucide-react";
 
 export default function AuthPage() {
   const handleGoogleLogin = () => {
@@ -9,6 +9,10 @@ export default function AuthPage() {
 
   const handleAppleLogin = () => {
     window.location.href = '/api/auth/apple';
+  };
+
+  const handleReplitLogin = () => {
+    window.location.href = '/api/login';
   };
 
   return (
@@ -21,6 +25,16 @@ export default function AuthPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
+          <Button
+            onClick={handleReplitLogin}
+            variant="default"
+            className="w-full"
+            data-testid="button-replit-login"
+          >
+            <Code2 className="mr-2 h-4 w-4" />
+            Continue with Replit
+          </Button>
+          
           <Button
             onClick={handleGoogleLogin}
             variant="outline"
