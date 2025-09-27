@@ -41,25 +41,7 @@ const getSessionSecret = () => {
     .join('');
 };
 
-// Session configuration
-app.use(session({
-  store: new PgSession({
-    conString: process.env.DATABASE_URL,
-    tableName: 'user_sessions_store', // Different table for Express sessions
-    createTableIfMissing: true
-  }),
-  secret: getSessionSecret(),
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    secure: process.env.BASE_URL?.startsWith('https') || process.env.NODE_ENV === 'production',
-    httpOnly: true,
-    maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
-    sameSite: 'lax',
-    domain: process.env.BASE_URL?.startsWith('https') ? 
-      new URL(process.env.BASE_URL).hostname : undefined
-  }
-}));
+// Session configuration is handled in setupAuth() from replitAuth.ts
 
 app.use((req, res, next) => {
   const start = Date.now();

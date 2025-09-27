@@ -35,11 +35,14 @@ export function getSession() {
   return session({
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
-    resave: false,
-    saveUninitialized: false,
+    resave: true,
+    saveUninitialized: true,
     cookie: {
       httpOnly: true,
-      secure: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      domain: undefined,
+      path: '/',
       maxAge: sessionTtl,
     },
   });
@@ -112,6 +115,7 @@ export async function setupAuth(app: Express) {
 
   app.get("/api/login", (req, res, next) => {
     console.log(`[AUTH] Login attempt for hostname: ${req.hostname}`);
+    console.log(`[AUTH] Session ID at login: ${req.sessionID}`);
     console.log(`[AUTH] Available strategies: ${Object.keys(passport._strategies)}`);
     passport.authenticate(`replitauth:${req.hostname}`, {
       prompt: "login consent",
@@ -123,10 +127,30 @@ export async function setupAuth(app: Express) {
     console.log(`[AUTH] Callback received for hostname: ${req.hostname}`);
     console.log(`[AUTH] Query params:`, req.query);
     console.log(`[AUTH] Session ID:`, req.sessionID);
+    console.log(`[AUTH] Session data:`, req.session);
+    console.log(`[AUTH] Using strategy: replitauth:${req.hostname}`);
     
-    passport.authenticate(`replitauth:${req.hostname}`, {
-      successReturnToOrRedirect: "/",
-      failureRedirect: "/api/login",
+    passport.authenticate(`replitauth:${req.hostname}`, (err: any, user: any, info: any) => {
+      console.log(`[AUTH] Authentication result - err:`, err, 'user:', user, 'info:', info);
+      
+      if (err) {
+        console.error(`[AUTH] Authentication error:`, err);
+        return res.redirect("/api/login");
+      }
+      
+      if (!user) {
+        console.log(`[AUTH] No user returned, redirecting to login`);
+        return res.redirect("/api/login");
+      }
+      
+      req.logIn(user, (err) => {
+        if (err) {
+          console.error(`[AUTH] Login error:`, err);
+          return res.redirect("/api/login");
+        }
+        console.log(`[AUTH] User logged in successfully, redirecting to /`);
+        return res.redirect("/");
+      });
     })(req, res, next);
   });
 
