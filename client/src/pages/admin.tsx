@@ -167,7 +167,7 @@ export default function AdminPage() {
       user.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.email.toLowerCase().includes(searchTerm.toLowerCase());
     
-    const matchesStatus = !statusFilter || user.subscriptionStatus === statusFilter;
+    const matchesStatus = !statusFilter || statusFilter === 'all' || user.subscriptionStatus === statusFilter;
     
     return matchesSearch && matchesStatus;
   }) || [];
@@ -275,7 +275,7 @@ export default function AdminPage() {
                   <SelectValue placeholder="Filter by status" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">All Statuses</SelectItem>
+                  <SelectItem value="all">All Statuses</SelectItem>
                   <SelectItem value="trial">Trial</SelectItem>
                   <SelectItem value="active">Active</SelectItem>
                   <SelectItem value="expired">Expired</SelectItem>
