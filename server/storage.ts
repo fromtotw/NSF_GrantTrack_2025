@@ -1,8 +1,11 @@
-import { NSFGrant, InsertGrant, GrantFilters, GrantStats, AgentConfig } from "@shared/schema";
+import { NSFGrant, InsertGrant, GrantFilters, GrantStats, AgentConfig, User, UpsertUser } from "@shared/schema";
 import { FileManager } from './services/fileManager';
 import { NSFApiService } from './services/nsfApi';
 import { AgentService } from './services/agentService';
 import { NotificationSchedulerService } from './services/notificationScheduler';
+import { db } from "./db";
+import { users } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
 export interface IStorage {
   refreshGrantsData(): Promise<void>;
@@ -18,6 +21,10 @@ export interface IStorage {
   saveAgentConfig(config: AgentConfig): Promise<AgentConfig>;
   getAgentConfig(): Promise<AgentConfig | null>;
   testAgent(): Promise<{ matchCount: number; totalAnalyzed: number }>;
+  
+  // User operations (IMPORTANT) these user operations are mandatory for Replit Auth.
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
 }
 
 export class MemStorage implements IStorage {
@@ -274,6 +281,27 @@ export class MemStorage implements IStorage {
 
   async testAgent(): Promise<{ matchCount: number; totalAnalyzed: number }> {
     return await this.agentService.testAgent();
+  }
+
+  // User operations (IMPORTANT) these user operations are mandatory for Replit Auth.
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return user;
   }
 }
 
