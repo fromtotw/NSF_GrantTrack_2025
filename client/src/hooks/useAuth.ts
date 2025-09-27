@@ -3,14 +3,16 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 interface User {
   id: string;
   email: string;
-  name: string;
-  avatarUrl?: string;
+  firstName: string;
+  lastName: string;
+  profileImageUrl?: string;
   subscriptionStatus: string;
   trialEndsAt?: string;
   subscriptionEndsAt?: string;
   emailNotifications: boolean;
   isAdmin: boolean;
   createdAt: string;
+  updatedAt: string;
   stripeCustomerId?: string;
   isSubscriptionActive: boolean;
   trialDaysRemaining: number;
@@ -25,10 +27,22 @@ export function useAuth() {
   const queryClient = useQueryClient();
 
   // Check current authentication status
-  const { data: authData, isLoading } = useQuery<AuthResponse>({
-    queryKey: ['/api/auth/me'],
+  const { data: authData, isLoading } = useQuery<User>({
+    queryKey: ['/api/auth/user'],
     retry: false,
     staleTime: 5 * 60 * 1000, // 5 minutes
+    queryFn: async () => {
+      const response = await fetch('/api/auth/user', {
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        if (response.status === 401) {
+          return null; // User not authenticated
+        }
+        throw new Error('Failed to fetch user');
+      }
+      return response.json();
+    }
   });
 
   // Logout mutation
@@ -46,11 +60,11 @@ export function useAuth() {
     onSuccess: () => {
       // Clear all query cache and redirect
       queryClient.clear();
-      window.location.href = '/auth';
+      window.location.href = '/';
     },
   });
 
-  const user = authData?.user || null;
+  const user = authData || null;
   const isAuthenticated = !!user;
   const isTrialActive = user?.subscriptionStatus === 'trial';
   const isSubscriptionActive = user?.subscriptionStatus === 'active';
