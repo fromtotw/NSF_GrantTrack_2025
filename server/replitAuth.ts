@@ -60,7 +60,7 @@ function updateUserSession(
 
 async function upsertUser(
   claims: any,
-) {
+): Promise<string> {
   // Check if user exists by email to preserve existing ID
   const existingUser = await storage.findUserByEmail(claims["email"]);
   
@@ -73,6 +73,7 @@ async function upsertUser(
       lastName: claims["last_name"],
       profileImageUrl: claims["profile_image_url"],
     });
+    return existingUser.id; // Return the preserved ID
   } else {
     // New user - use Replit sub as ID
     await storage.upsertUser({
@@ -82,6 +83,7 @@ async function upsertUser(
       lastName: claims["last_name"],
       profileImageUrl: claims["profile_image_url"],
     });
+    return claims["sub"]; // Return the new ID
   }
 }
 
@@ -102,8 +104,13 @@ export async function setupAuth(app: Express) {
       const user = {};
       updateUserSession(user, tokens);
       console.log(`[AUTH] User session updated:`, user);
-      await upsertUser(tokens.claims());
-      console.log(`[AUTH] User upserted successfully`);
+      const actualUserId = await upsertUser(tokens.claims());
+      console.log(`[AUTH] User upserted successfully with ID: ${actualUserId}`);
+      
+      // Update the claims with the actual database user ID
+      (user as any).claims.sub = actualUserId;
+      console.log(`[AUTH] Updated session with database user ID: ${actualUserId}`);
+      
       verified(null, user);
     } catch (error) {
       console.error(`[AUTH] Error in verify function:`, error);
