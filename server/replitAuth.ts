@@ -35,14 +35,11 @@ export function getSession() {
   return session({
     secret: process.env.SESSION_SECRET!,
     store: sessionStore,
-    resave: true,
-    saveUninitialized: true,
+    resave: false,
+    saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      domain: undefined,
-      path: '/',
+      secure: true,
       maxAge: sessionTtl,
     },
   });
@@ -173,8 +170,6 @@ export async function setupAuth(app: Express) {
   app.get("/api/callback", (req, res, next) => {
     console.log(`[AUTH] Callback received for hostname: ${req.hostname}`);
     console.log(`[AUTH] Query params:`, req.query);
-    console.log(`[AUTH] Session ID:`, req.sessionID);
-    console.log(`[AUTH] Session data:`, req.session);
     
     // Handle localhost in development by using the first available domain (same logic as login)
     let targetHostname = req.hostname;
@@ -184,29 +179,9 @@ export async function setupAuth(app: Express) {
       console.log(`[AUTH] Localhost detected in callback, using strategy for: ${targetHostname}`);
     }
     
-    console.log(`[AUTH] Using strategy: replitauth:${targetHostname}`);
-    
-    passport.authenticate(`replitauth:${targetHostname}`, (err: any, user: any, info: any) => {
-      console.log(`[AUTH] Authentication result - err:`, err, 'user:', user, 'info:', info);
-      
-      if (err) {
-        console.error(`[AUTH] Authentication error:`, err);
-        return res.redirect("/api/login");
-      }
-      
-      if (!user) {
-        console.log(`[AUTH] No user returned, redirecting to login`);
-        return res.redirect("/api/login");
-      }
-      
-      req.logIn(user, (err) => {
-        if (err) {
-          console.error(`[AUTH] Login error:`, err);
-          return res.redirect("/api/login");
-        }
-        console.log(`[AUTH] User logged in successfully, redirecting to /`);
-        return res.redirect("/");
-      });
+    passport.authenticate(`replitauth:${targetHostname}`, {
+      successReturnToOrRedirect: "/",
+      failureRedirect: "/api/login",
     })(req, res, next);
   });
 
