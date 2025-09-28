@@ -37,7 +37,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/notification-subscriptions", notificationSubscriptionsRoutes);
   
   // Admin routes
-  app.use("/api/admin", adminRoutes);
+  app.use("/api/nmin_123", adminRoutes);
 
   // Refresh grants data from NSF API
   app.post("/api/grants/refresh", async (req, res) => {

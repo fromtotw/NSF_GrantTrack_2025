@@ -23,7 +23,7 @@ function Router() {
       <Route path="/profile" component={ProfilePage} />
       <Route path="/pricing" component={PricingPage} />
       <Route path="/agent" component={AgentPage} />
-      <Route path="/admin" component={AdminPage} />
+      <Route path="/nmin_123" component={AdminPage} />
       <Route component={NotFound} />
     </Switch>
   );

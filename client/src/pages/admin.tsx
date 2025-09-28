@@ -87,7 +87,7 @@ export default function AdminPage() {
 
   // Fetch admin statistics
   const { data: stats, isLoading: statsLoading } = useQuery<AdminStats>({
-    queryKey: ['/api/admin/stats'],
+    queryKey: ['/api/nmin_123/stats'],
     retry: (failureCount, error: any) => {
       // Don't retry on 403 (insufficient permissions)
       if (error?.status === 403) return false;
@@ -97,7 +97,7 @@ export default function AdminPage() {
 
   // Fetch all users
   const { data: usersData, isLoading: usersLoading, error: usersError } = useQuery<{users: AdminUser[], total: number}>({
-    queryKey: ['/api/admin/users'],
+    queryKey: ['/api/nmin_123/users'],
     retry: (failureCount, error: any) => {
       if (error?.status === 403) return false;
       return failureCount < 2;
@@ -106,7 +106,7 @@ export default function AdminPage() {
 
   // Fetch detailed user information
   const { data: userDetails, isLoading: userDetailsLoading } = useQuery<UserDetailData>({
-    queryKey: ['/api/admin/users', selectedUser?.id],
+    queryKey: ['/api/nmin_123/users', selectedUser?.id],
     enabled: !!selectedUser?.id,
     retry: (failureCount, error: any) => {
       if (error?.status === 403) return false;
@@ -117,7 +117,7 @@ export default function AdminPage() {
   // Make user admin mutation
   const makeAdminMutation = useMutation({
     mutationFn: async (userId: string) => {
-      const response = await fetch(`/api/admin/users/${userId}/make-admin`, {
+      const response = await fetch(`/api/nmin_123/users/${userId}/make-admin`, {
         method: 'POST',
         credentials: 'include',
       });
@@ -134,8 +134,8 @@ export default function AdminPage() {
         title: "Success",
         description: "User has been granted admin privileges",
       });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/nmin_123/users'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/nmin_123/stats'] });
     },
     onError: (error: any) => {
       toast({

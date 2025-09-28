@@ -90,7 +90,7 @@ export default function AuthHeader() {
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
-                <Link href="/admin" className="cursor-pointer" data-testid="link-admin">
+                <Link href="/nmin_123" className="cursor-pointer" data-testid="link-admin">
                   <Shield className="mr-2 h-4 w-4" />
                   <span>Admin Dashboard</span>
                 </Link>
