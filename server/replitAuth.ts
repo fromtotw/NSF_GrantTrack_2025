@@ -175,9 +175,18 @@ export async function setupAuth(app: Express) {
     console.log(`[AUTH] Query params:`, req.query);
     console.log(`[AUTH] Session ID:`, req.sessionID);
     console.log(`[AUTH] Session data:`, req.session);
-    console.log(`[AUTH] Using strategy: replitauth:${req.hostname}`);
     
-    passport.authenticate(`replitauth:${req.hostname}`, (err: any, user: any, info: any) => {
+    // Handle localhost in development by using the first available domain (same logic as login)
+    let targetHostname = req.hostname;
+    if (req.hostname === 'localhost' || req.hostname.includes('localhost')) {
+      const availableDomains = process.env.REPLIT_DOMAINS!.split(",");
+      targetHostname = availableDomains[0]; // Use first domain for localhost
+      console.log(`[AUTH] Localhost detected in callback, using strategy for: ${targetHostname}`);
+    }
+    
+    console.log(`[AUTH] Using strategy: replitauth:${targetHostname}`);
+    
+    passport.authenticate(`replitauth:${targetHostname}`, (err: any, user: any, info: any) => {
       console.log(`[AUTH] Authentication result - err:`, err, 'user:', user, 'info:', info);
       
       if (err) {
