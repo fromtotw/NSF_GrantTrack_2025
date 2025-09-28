@@ -4,14 +4,17 @@ import { Chrome, Shield, Code2 } from "lucide-react";
 
 export default function AuthPage() {
   const handleGoogleLogin = () => {
-    window.location.href = '/api/auth/google';
+    // Redirect to Replit Auth where user can choose Google
+    window.location.href = '/api/login';
   };
 
   const handleAppleLogin = () => {
-    window.location.href = '/api/auth/apple';
+    // Redirect to Replit Auth where user can choose Apple  
+    window.location.href = '/api/login';
   };
 
   const handleReplitLogin = () => {
+    // Redirect to Replit Auth
     window.location.href = '/api/login';
   };
 
