@@ -170,6 +170,8 @@ export async function setupAuth(app: Express) {
   app.get("/api/callback", (req, res, next) => {
     console.log(`[AUTH] Callback received for hostname: ${req.hostname}`);
     console.log(`[AUTH] Query params:`, req.query);
+    console.log(`[AUTH] Session ID:`, req.sessionID);
+    console.log(`[AUTH] Session before auth:`, req.session);
     
     // Handle localhost in development by using the first available domain (same logic as login)
     let targetHostname = req.hostname;
@@ -179,9 +181,29 @@ export async function setupAuth(app: Express) {
       console.log(`[AUTH] Localhost detected in callback, using strategy for: ${targetHostname}`);
     }
     
-    passport.authenticate(`replitauth:${targetHostname}`, {
-      successReturnToOrRedirect: "/",
-      failureRedirect: "/api/login",
+    console.log(`[AUTH] Using strategy in callback: replitauth:${targetHostname}`);
+    
+    passport.authenticate(`replitauth:${targetHostname}`, (err: any, user: any, info: any) => {
+      console.log(`[AUTH] Callback authentication result - err:`, err, 'user:', !!user, 'info:', info);
+      
+      if (err) {
+        console.error(`[AUTH] Callback authentication error:`, err);
+        return res.redirect("/api/login");
+      }
+      
+      if (!user) {
+        console.log(`[AUTH] No user returned in callback, info:`, info);
+        return res.redirect("/api/login");
+      }
+      
+      req.logIn(user, (loginErr) => {
+        if (loginErr) {
+          console.error(`[AUTH] Login error in callback:`, loginErr);
+          return res.redirect("/api/login");
+        }
+        console.log(`[AUTH] User logged in successfully in callback, redirecting to /`);
+        return res.redirect("/");
+      });
     })(req, res, next);
   });
 
