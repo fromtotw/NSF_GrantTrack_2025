@@ -116,7 +116,7 @@ export async function setupAuth(app: Express) {
   app.get("/api/login", (req, res, next) => {
     console.log(`[AUTH] Login attempt for hostname: ${req.hostname}`);
     console.log(`[AUTH] Session ID at login: ${req.sessionID}`);
-    console.log(`[AUTH] Available strategies: ${Object.keys(passport._strategies)}`);
+    console.log(`[AUTH] Available strategies: ${Object.keys((passport as any)._strategies || {})}`);
     passport.authenticate(`replitauth:${req.hostname}`, {
       prompt: "login consent",
       scope: ["openid", "email", "profile", "offline_access"],

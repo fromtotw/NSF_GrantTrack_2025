@@ -63,6 +63,15 @@ interface UserDetailData {
   isAdmin: boolean;
   createdAt: string;
   keywords: Array<{ keyword: string; minRelevanceScore: number }>;
+  notificationSubscriptions?: Array<{ 
+    id: number;
+    name: string; 
+    keywords: string[]; 
+    email: string;
+    minRelevanceScore: number;
+    notificationFrequency: string;
+    isActive: boolean;
+  }>;
   agent?: { name: string; isActive: boolean };
   trialDaysRemaining: number;
   isSubscriptionActive: boolean;
@@ -440,15 +449,52 @@ export default function AdminPage() {
                 </div>
               )}
 
-              {/* Keywords */}
+              {/* AI Agent Keywords */}
               {userDetails.keywords && userDetails.keywords.length > 0 && (
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">Research Keywords</label>
+                  <label className="text-sm font-medium text-muted-foreground">AI Agent Keywords</label>
                   <div className="flex flex-wrap gap-2 mt-1" data-testid="detail-keywords">
                     {userDetails.keywords.map((keyword, index) => (
                       <Badge key={index} variant="secondary">
                         {keyword.keyword} ({keyword.minRelevanceScore}%)
                       </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Notification Subscriptions */}
+              {userDetails.notificationSubscriptions && userDetails.notificationSubscriptions.length > 0 && (
+                <div>
+                  <label className="text-sm font-medium text-muted-foreground">Grant Notification Subscriptions</label>
+                  <div className="space-y-3 mt-2" data-testid="detail-subscriptions">
+                    {userDetails.notificationSubscriptions.map((subscription) => (
+                      <div key={subscription.id} className="border rounded-lg p-3 bg-gray-50 dark:bg-gray-800">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-medium text-sm" data-testid={`sub-name-${subscription.id}`}>
+                            {subscription.name}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <Badge variant={subscription.isActive ? "default" : "secondary"} className="text-xs">
+                              {subscription.isActive ? "Active" : "Inactive"}
+                            </Badge>
+                            <Badge variant="outline" className="text-xs">
+                              {subscription.notificationFrequency}
+                            </Badge>
+                          </div>
+                        </div>
+                        <div className="flex flex-wrap gap-1 mb-2" data-testid={`sub-keywords-${subscription.id}`}>
+                          {subscription.keywords.map((keyword, kIndex) => (
+                            <Badge key={kIndex} variant="outline" className="text-xs">
+                              {keyword}
+                            </Badge>
+                          ))}
+                        </div>
+                        <div className="text-xs text-muted-foreground flex items-center justify-between">
+                          <span>📧 {subscription.email}</span>
+                          <span>Min relevance: {subscription.minRelevanceScore}%</span>
+                        </div>
+                      </div>
                     ))}
                   </div>
                 </div>

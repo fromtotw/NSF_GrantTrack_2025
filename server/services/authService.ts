@@ -291,7 +291,7 @@ export class AuthService {
       .from(userKeywords)
       .where(eq(userKeywords.userId, userId));
 
-    const notificationSubscriptions = await db
+    const userNotificationSubscriptions = await db
       .select()
       .from(notificationSubscriptions)
       .where(eq(notificationSubscriptions.userId, userId));
@@ -305,7 +305,7 @@ export class AuthService {
     return {
       ...user,
       keywords,
-      notificationSubscriptions,
+      notificationSubscriptions: userNotificationSubscriptions,
       agent
     };
   }
