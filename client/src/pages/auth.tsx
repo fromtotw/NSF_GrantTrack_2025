@@ -23,34 +23,18 @@ export default function AuthPage() {
         </CardHeader>
         <CardContent className="space-y-4">
           <Button
-            onClick={handleReplitLogin}
+            onClick={handleLogin}
             variant="default"
             className="w-full"
-            data-testid="button-replit-login"
+            data-testid="button-login"
           >
             <Code2 className="mr-2 h-4 w-4" />
-            Continue with Replit
+            Sign In
           </Button>
           
-          <Button
-            onClick={handleGoogleLogin}
-            variant="outline"
-            className="w-full"
-            data-testid="button-google-login"
-          >
-            <Chrome className="mr-2 h-4 w-4" />
-            Continue with Google
-          </Button>
-          
-          <Button
-            onClick={handleAppleLogin}
-            variant="outline"
-            className="w-full"
-            data-testid="button-apple-login"
-          >
-            <Shield className="mr-2 h-4 w-4" />
-            Continue with Apple
-          </Button>
+          <div className="text-center text-xs text-muted-foreground">
+            <p>Sign in with Google, Apple, GitHub, or email</p>
+          </div>
           
           <div className="text-center text-sm text-muted-foreground mt-6">
             <p>🎉 <strong>30-day free trial</strong> included</p>

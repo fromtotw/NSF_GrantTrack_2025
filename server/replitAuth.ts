@@ -162,7 +162,7 @@ export async function setupAuth(app: Express) {
     }
     
     passport.authenticate(strategyName, {
-      prompt: "login consent",
+      prompt: "select_account login consent",
       scope: ["openid", "email", "profile", "offline_access"],
     })(req, res, next);
   });
