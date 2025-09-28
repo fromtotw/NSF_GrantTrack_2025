@@ -137,9 +137,25 @@ export async function setupAuth(app: Express) {
 
   app.get("/api/login", (req, res, next) => {
     console.log(`[AUTH] Login attempt for hostname: ${req.hostname}`);
+    console.log(`[AUTH] Host header: ${req.get('host')}`);
+    console.log(`[AUTH] X-Forwarded-Host: ${req.get('x-forwarded-host')}`);
     console.log(`[AUTH] Session ID at login: ${req.sessionID}`);
     console.log(`[AUTH] Available strategies: ${Object.keys((passport as any)._strategies || {})}`);
-    passport.authenticate(`replitauth:${req.hostname}`, {
+    
+    // Check if strategy exists for this hostname
+    const strategyName = `replitauth:${req.hostname}`;
+    const strategies = Object.keys((passport as any)._strategies || {});
+    
+    if (!strategies.includes(strategyName)) {
+      console.log(`[AUTH] ERROR: Strategy '${strategyName}' not found. Available: ${strategies.join(', ')}`);
+      return res.status(500).json({ 
+        error: 'Authentication not configured for this domain',
+        hostname: req.hostname,
+        availableStrategies: strategies
+      });
+    }
+    
+    passport.authenticate(strategyName, {
       prompt: "login consent",
       scope: ["openid", "email", "profile", "offline_access"],
     })(req, res, next);
