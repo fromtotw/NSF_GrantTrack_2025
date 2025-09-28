@@ -48,19 +48,9 @@ export function useAuth() {
   // Logout mutation
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      const response = await fetch('/api/auth/logout', {
-        method: 'POST',
-        credentials: 'include'
-      });
-      if (!response.ok) {
-        throw new Error('Logout failed');
-      }
-      return response.json();
-    },
-    onSuccess: () => {
-      // Clear all query cache and redirect
-      queryClient.clear();
-      window.location.href = '/';
+      // Use Replit Auth logout which properly destroys OAuth session
+      window.location.href = '/api/logout';
+      return Promise.resolve();
     },
   });
 
