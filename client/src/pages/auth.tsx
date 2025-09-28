@@ -3,39 +3,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Chrome, Shield, Code2 } from "lucide-react";
 
 export default function AuthPage() {
-  const handleOAuthLogin = () => {
-    // Open OAuth flow in a popup window
-    const popup = window.open(
-      '/api/login',
-      'oauth-popup',
-      'width=500,height=600,scrollbars=yes,resizable=yes'
-    );
-
-    // Check for popup completion
-    const checkPopup = setInterval(() => {
-      try {
-        if (popup?.closed) {
-          clearInterval(checkPopup);
-          // Refresh the page to check authentication status
-          window.location.reload();
-        }
-      } catch (error) {
-        // Cross-origin error means popup is still working
-      }
-    }, 1000);
-
-    // Cleanup after 10 minutes
-    setTimeout(() => {
-      clearInterval(checkPopup);
-      if (popup && !popup.closed) {
-        popup.close();
-      }
-    }, 600000);
+  const handleLogin = () => {
+    // Use direct redirect for now - more reliable than popup
+    window.location.href = '/api/login';
   };
 
-  const handleGoogleLogin = handleOAuthLogin;
-  const handleAppleLogin = handleOAuthLogin;  
-  const handleReplitLogin = handleOAuthLogin;
+  const handleGoogleLogin = handleLogin;
+  const handleAppleLogin = handleLogin;  
+  const handleReplitLogin = handleLogin;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">

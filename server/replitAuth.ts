@@ -142,8 +142,16 @@ export async function setupAuth(app: Express) {
     console.log(`[AUTH] Session ID at login: ${req.sessionID}`);
     console.log(`[AUTH] Available strategies: ${Object.keys((passport as any)._strategies || {})}`);
     
+    // Handle localhost in development by using the first available domain
+    let targetHostname = req.hostname;
+    if (req.hostname === 'localhost' || req.hostname.includes('localhost')) {
+      const availableDomains = process.env.REPLIT_DOMAINS!.split(",");
+      targetHostname = availableDomains[0]; // Use first domain for localhost
+      console.log(`[AUTH] Localhost detected, using strategy for: ${targetHostname}`);
+    }
+    
     // Check if strategy exists for this hostname
-    const strategyName = `replitauth:${req.hostname}`;
+    const strategyName = `replitauth:${targetHostname}`;
     const strategies = Object.keys((passport as any)._strategies || {});
     
     if (!strategies.includes(strategyName)) {
@@ -151,6 +159,7 @@ export async function setupAuth(app: Express) {
       return res.status(500).json({ 
         error: 'Authentication not configured for this domain',
         hostname: req.hostname,
+        targetHostname,
         availableStrategies: strategies
       });
     }
