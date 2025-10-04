@@ -3,6 +3,7 @@ import { FileManager } from './services/fileManager';
 import { NSFApiService } from './services/nsfApi';
 import { AgentService } from './services/agentService';
 import { NotificationSchedulerService } from './services/notificationScheduler';
+import { AuthService } from './services/authService';
 import { db } from "./db";
 import { users } from "@shared/schema";
 import { eq } from "drizzle-orm";
@@ -23,7 +24,7 @@ export interface IStorage {
   testAgent(): Promise<{ matchCount: number; totalAnalyzed: number }>;
   
   // User operations (IMPORTANT) these user operations are mandatory for Replit Auth.
-  getUser(id: string): Promise<User | undefined>;
+  getUser(id: string): Promise<any>;
   upsertUser(user: UpsertUser): Promise<User>;
 }
 
@@ -31,6 +32,7 @@ export class MemStorage implements IStorage {
   private fileManager: FileManager;
   private nsfApi: NSFApiService;
   private agentService: AgentService;
+  private authService: AuthService;
   private notificationScheduler: NotificationSchedulerService;
   private refreshInterval: NodeJS.Timeout | null = null;
 
@@ -38,6 +40,7 @@ export class MemStorage implements IStorage {
     this.fileManager = new FileManager();
     this.nsfApi = new NSFApiService();
     this.agentService = new AgentService();
+    this.authService = new AuthService();
     this.notificationScheduler = new NotificationSchedulerService();
     this.startAutoRefresh();
     this.startNotificationScheduler();
@@ -284,9 +287,16 @@ export class MemStorage implements IStorage {
   }
 
   // User operations (IMPORTANT) these user operations are mandatory for Replit Auth.
-  async getUser(id: string): Promise<User | undefined> {
+  async getUser(id: string): Promise<any> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
-    return user;
+    if (!user) return undefined;
+    
+    // Add calculated fields
+    return {
+      ...user,
+      isSubscriptionActive: this.authService.isSubscriptionActive(user),
+      trialDaysRemaining: this.authService.getTrialDaysRemaining(user)
+    };
   }
 
   async findUserByEmail(email: string): Promise<User | undefined> {
