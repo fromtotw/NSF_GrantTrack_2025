@@ -46,8 +46,9 @@ router.post('/create-checkout-session', requireAuth, async (req, res) => {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    // Check if user already has active subscription
-    if (authService.isSubscriptionActive(user)) {
+    // Check if user already has active PAID subscription (not trial)
+    // Users on trial should be allowed to upgrade
+    if (user.subscriptionStatus === 'active' && authService.isSubscriptionActive(user)) {
       return res.status(400).json({ 
         error: 'User already has an active subscription',
         message: 'Please manage your existing subscription'
