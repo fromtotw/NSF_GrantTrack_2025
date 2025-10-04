@@ -29,7 +29,7 @@ export class StripeService {
 
     // Create new Stripe customer
     const customer = await this.stripe.customers.create({
-      email: user.email,
+      email: user.email || undefined,
       name: user.name || undefined,
       metadata: {
         userId: user.id
