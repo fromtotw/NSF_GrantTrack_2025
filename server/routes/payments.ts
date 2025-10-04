@@ -39,9 +39,9 @@ router.post('/create-checkout-session', requireAuth, async (req, res) => {
     }
 
     const { planId } = result.data;
-    const userId = (req as any).userId;
     
-    const user = await authService.findUserById(userId);
+    // User is already attached to req by requireAuth middleware
+    const user = (req as any).user;
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
@@ -82,9 +82,8 @@ router.post('/create-checkout-session', requireAuth, async (req, res) => {
 // Create billing portal session
 router.post('/create-portal-session', requireAuth, async (req, res) => {
   try {
-    const userId = (req as any).userId;
-    
-    const user = await authService.findUserById(userId);
+    // User is already attached to req by requireAuth middleware
+    const user = (req as any).user;
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
@@ -119,9 +118,8 @@ router.post('/create-portal-session', requireAuth, async (req, res) => {
 // Get current subscription status
 router.get('/subscription', requireAuth, async (req, res) => {
   try {
-    const userId = (req as any).userId;
-    
-    const user = await authService.findUserById(userId);
+    // User is already attached to req by requireAuth middleware
+    const user = (req as any).user;
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
