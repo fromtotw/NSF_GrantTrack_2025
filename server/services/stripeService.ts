@@ -10,6 +10,7 @@ const db = drizzle(neonSql);
 
 export class StripeService {
   private stripe: Stripe;
+  private isTestMode: boolean;
 
   constructor() {
     if (!process.env.STRIPE_SECRET_KEY) {
@@ -17,6 +18,7 @@ export class StripeService {
     }
     
     this.stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+    this.isTestMode = process.env.STRIPE_SECRET_KEY.startsWith('sk_test_');
   }
 
   // Create or get Stripe customer for user
@@ -58,13 +60,20 @@ export class StripeService {
       throw new Error('Invalid subscription plan');
     }
 
+    // Use test price ID in test mode, live price ID in live mode
+    const priceId = this.isTestMode ? plan.stripeTestPriceId : plan.stripePriceId;
+    
+    if (!priceId) {
+      throw new Error(`No ${this.isTestMode ? 'test' : 'live'} mode price ID configured for plan ${planId}`);
+    }
+
     // Create checkout session
     const session = await this.stripe.checkout.sessions.create({
       customer: customerId,
       payment_method_types: ['card'],
       line_items: [
         {
-          price: plan.stripePriceId,
+          price: priceId,
           quantity: 1,
         },
       ],

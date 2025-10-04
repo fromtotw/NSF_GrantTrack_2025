@@ -161,7 +161,8 @@ export const subscriptionPlans = pgTable("subscription_plans", {
   name: varchar("name", { length: 100 }).notNull(),
   description: text("description"),
   priceMonthly: integer("price_monthly").notNull(), // in cents
-  stripePriceId: varchar("stripe_price_id", { length: 255 }).notNull(),
+  stripePriceId: varchar("stripe_price_id", { length: 255 }).notNull(), // Live mode price ID
+  stripeTestPriceId: varchar("stripe_test_price_id", { length: 255 }), // Test mode price ID
   features: json("features").$type<string[]>().default([]),
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").default(sql`now()`)
