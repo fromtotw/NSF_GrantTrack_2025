@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { RefreshCw, ChartBar, Calendar, Download } from 'lucide-react';
+import { RefreshCw, ChartBar, Calendar } from 'lucide-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { grantsApi } from '@/lib/api';
 import { useToast } from '@/hooks/use-toast';
@@ -33,31 +32,8 @@ export default function Header({ lastUpdated }: HeaderProps) {
     }
   });
 
-  const historicalMutation = useMutation({
-    mutationFn: grantsApi.fetchHistoricalData,
-    onSuccess: (data) => {
-      toast({
-        title: "Historical data fetch started",
-        description: data.message,
-      });
-      queryClient.invalidateQueries({ queryKey: ['/api/grants'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/stats'] });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Failed to start historical data fetch",
-        description: error.message || "An error occurred while starting historical data fetch",
-        variant: "destructive",
-      });
-    }
-  });
-
   const handleRefresh = () => {
     refreshMutation.mutate();
-  };
-
-  const handleFetchHistorical = () => {
-    historicalMutation.mutate();
   };
 
   const formatLastUpdated = (dateString?: string) => {
@@ -94,18 +70,6 @@ export default function Header({ lastUpdated }: HeaderProps) {
           </div>
           
           <div className="flex items-center space-x-4">
-            <Button 
-              onClick={handleFetchHistorical}
-              disabled={historicalMutation.isPending}
-              variant="outline"
-              className="flex items-center space-x-2"
-            >
-              <Download className="text-sm" />
-              <span className="hidden sm:inline">
-                {historicalMutation.isPending ? 'Fetching...' : 'Fetch All Data (2023-Today)'}
-              </span>
-            </Button>
-            
             <Button 
               onClick={handleRefresh}
               disabled={refreshMutation.isPending}
