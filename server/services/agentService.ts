@@ -1,8 +1,10 @@
-import { AgentConfig, NSFGrant } from "@shared/schema";
+import { AgentConfig, NSFGrant, notificationSubscriptions } from "@shared/schema";
 import { GeminiService } from "./gemini";
 import { EmailService } from "./emailService";
 import { multiEmailService } from "./alternativeEmailService";
 import { FileManager } from "./fileManager";
+import { db } from "../db";
+import { eq, and } from "drizzle-orm";
 import fs from 'fs/promises';
 import path from 'path';
 
@@ -49,6 +51,29 @@ export class AgentService {
     if (!config || !config.isActive || newGrants.length === 0) {
       console.log('Agent is inactive or no new grants to analyze');
       return;
+    }
+
+    // Check if user has active notification subscriptions - skip legacy agent to prevent duplicate emails
+    if (config.email) {
+      try {
+        const existingSubscriptions = await db
+          .select()
+          .from(notificationSubscriptions)
+          .where(
+            and(
+              eq(notificationSubscriptions.email, config.email),
+              eq(notificationSubscriptions.isActive, true)
+            )
+          );
+        
+        if (existingSubscriptions.length > 0) {
+          console.log(`Skipping legacy agent for ${config.email} - user has ${existingSubscriptions.length} active notification subscription(s). Emails will be sent via the subscription scheduler instead.`);
+          return;
+        }
+      } catch (error) {
+        console.error('Error checking notification subscriptions:', error);
+        // Continue with legacy agent if check fails
+      }
     }
 
     console.log(`Running AI agent analysis for ${newGrants.length} new grants with keywords: ${config.keywords.join(', ')}`);
