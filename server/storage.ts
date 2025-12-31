@@ -118,10 +118,23 @@ export class MemStorage implements IStorage {
     }
 
     if (filters.dateFrom || filters.dateTo) {
+      // Helper to parse MM/DD/YYYY format correctly
+      const parseGrantDate = (dateStr: string) => {
+        if (!dateStr) return new Date(0);
+        // Grant dates are in MM/DD/YYYY format
+        const [month, day, year] = dateStr.split('/');
+        if (month && day && year) {
+          return new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+        }
+        return new Date(dateStr);
+      };
+      
       grants = grants.filter(grant => {
-        const grantDate = new Date(grant.date);
+        const grantDate = parseGrantDate(grant.date);
         const fromDate = filters.dateFrom ? new Date(filters.dateFrom) : new Date('1900-01-01');
         const toDate = filters.dateTo ? new Date(filters.dateTo) : new Date('2100-01-01');
+        // Set toDate to end of day for inclusive filtering
+        toDate.setHours(23, 59, 59, 999);
         return grantDate >= fromDate && grantDate <= toDate;
       });
     }
@@ -149,12 +162,22 @@ export class MemStorage implements IStorage {
       );
     }
 
+    // Helper to parse MM/DD/YYYY format for sorting
+    const parseDate = (dateStr: string) => {
+      if (!dateStr) return new Date(0);
+      const [month, day, year] = dateStr.split('/');
+      if (month && day && year) {
+        return new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+      }
+      return new Date(dateStr);
+    };
+
     // Apply sorting
     if (filters.sortBy) {
       grants.sort((a, b) => {
         switch (filters.sortBy) {
           case 'date':
-            return new Date(b.date).getTime() - new Date(a.date).getTime();
+            return parseDate(b.date).getTime() - parseDate(a.date).getTime();
           case 'amount':
             const amountA = parseInt(a.fundsObligatedAmt.replace(/[^\d]/g, '')) || 0;
             const amountB = parseInt(b.fundsObligatedAmt.replace(/[^\d]/g, '')) || 0;
@@ -169,7 +192,7 @@ export class MemStorage implements IStorage {
       });
     } else {
       // Default sort by date (newest first)
-      grants.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+      grants.sort((a, b) => parseDate(b.date).getTime() - parseDate(a.date).getTime());
     }
 
     const total = grants.length;
