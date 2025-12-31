@@ -205,8 +205,8 @@ export class NSFApiService {
   async fetchGrantsForMonth(year: number, month: number): Promise<NSFGrant[]> {
     const { start, end } = this.getMonthDateRange(year, month);
     const grants: NSFGrant[] = [];
-    let offset = 1;
-    const rpp = 25; // Results per page
+    let offset = 0; // NSF API offset starts at 0 per official documentation
+    const rpp = 25; // Results per page (max allowed by NSF API)
     
     try {
       console.log(`Fetching NSF grants for ${year}-${String(month).padStart(2, '0')} from ${start} to ${end}`);
@@ -341,8 +341,8 @@ export class NSFApiService {
     const start = formatDate(startDate);
     const end = formatDate(now);
     const grants: NSFGrant[] = [];
-    let offset = 1;
-    const rpp = 25; // Results per page
+    let offset = 0; // NSF API offset starts at 0 per official documentation
+    const rpp = 25; // Results per page (max allowed by NSF API)
     
     try {
       console.log(`Fetching NSF grants from last ${days} days: ${start} to ${end}`);
@@ -438,8 +438,8 @@ export class NSFApiService {
   async fetchLastMonthGrants(): Promise<NSFGrant[]> {
     const { start, end } = this.getLastMonthDateRange();
     const grants: NSFGrant[] = [];
-    let offset = 1;
-    const rpp = 25; // Results per page
+    let offset = 0; // NSF API offset starts at 0 per official documentation
+    const rpp = 25; // Results per page (max allowed by NSF API)
     
     try {
       console.log(`Fetching NSF grants from ${start} to ${end}`);
