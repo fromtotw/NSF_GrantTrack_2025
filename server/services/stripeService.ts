@@ -67,10 +67,11 @@ export class StripeService {
       throw new Error(`No ${this.isTestMode ? 'test' : 'live'} mode price ID configured for plan ${planId}`);
     }
 
-    // Create checkout session
+    console.log(`Creating Stripe checkout: mode=${this.isTestMode ? 'test' : 'live'}, priceId=${priceId}, customer=${customerId}`);
+    console.log(`Success URL: ${successUrl}, Cancel URL: ${cancelUrl}`);
+
     const session = await this.stripe.checkout.sessions.create({
       customer: customerId,
-      payment_method_types: ['card'],
       line_items: [
         {
           price: priceId,
