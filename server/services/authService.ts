@@ -378,6 +378,41 @@ export class AuthService {
     }
   }
 
+  async extendSubscription(userId: string, months: number): Promise<{ success: boolean; newEndDate?: Date; user?: User }> {
+    try {
+      const user = await this.findUserById(userId);
+      if (!user) return { success: false };
+
+      const now = new Date();
+      let newEndDate: Date;
+
+      if (user.subscriptionEndsAt && user.subscriptionEndsAt > now) {
+        newEndDate = new Date(user.subscriptionEndsAt);
+      } else if (user.subscriptionStatus === 'trial' && user.trialEndsAt && user.trialEndsAt > now) {
+        newEndDate = new Date(user.trialEndsAt);
+      } else {
+        newEndDate = new Date(now);
+      }
+
+      newEndDate.setMonth(newEndDate.getMonth() + months);
+
+      const [updated] = await db
+        .update(users)
+        .set({
+          subscriptionStatus: 'active',
+          subscriptionEndsAt: newEndDate,
+          updatedAt: new Date()
+        })
+        .where(eq(users.id, userId))
+        .returning();
+
+      return { success: !!updated, newEndDate, user: updated };
+    } catch (error) {
+      console.error('Error extending subscription:', error);
+      return { success: false };
+    }
+  }
+
   async getAllUsersWithSubscriptions() {
     try {
       const usersWithData = await db

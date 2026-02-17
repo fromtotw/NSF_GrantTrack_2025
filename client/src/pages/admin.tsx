@@ -20,7 +20,8 @@ import {
   AlertCircle,
   Shield,
   Calendar,
-  DollarSign
+  DollarSign,
+  CalendarPlus
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -82,6 +83,9 @@ export default function AdminPage() {
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [showUserDetails, setShowUserDetails] = useState(false);
+  const [showExtendDialog, setShowExtendDialog] = useState(false);
+  const [extendUser, setExtendUser] = useState<AdminUser | null>(null);
+  const [extendMonths, setExtendMonths] = useState<string>("1");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -145,6 +149,48 @@ export default function AdminPage() {
       });
     },
   });
+
+  const extendSubscriptionMutation = useMutation({
+    mutationFn: async ({ userId, months }: { userId: string; months: number }) => {
+      const response = await fetch(`/api/nmin_123/users/${userId}/extend-subscription`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ months }),
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to extend subscription');
+      }
+      
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Subscription Extended",
+        description: data.message,
+      });
+      queryClient.invalidateQueries({ queryKey: ['/api/nmin_123/users'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/nmin_123/stats'] });
+      setShowExtendDialog(false);
+      setExtendUser(null);
+      setExtendMonths("1");
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to extend subscription",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleExtendSubscription = () => {
+    if (extendUser) {
+      extendSubscriptionMutation.mutate({ userId: extendUser.id, months: parseInt(extendMonths) });
+    }
+  };
 
   const handleMakeAdmin = (user: AdminUser) => {
     if (window.confirm(`Are you sure you want to make ${user.name || user.email} an administrator?`)) {
@@ -371,6 +417,19 @@ export default function AdminPage() {
                           >
                             View Details
                           </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setExtendUser(user);
+                              setExtendMonths("1");
+                              setShowExtendDialog(true);
+                            }}
+                            data-testid={`button-extend-sub-${user.id}`}
+                          >
+                            <CalendarPlus className="w-4 h-4 mr-1" />
+                            Extend
+                          </Button>
                           {!user.isAdmin && (
                             <Button
                               variant="outline"
@@ -518,6 +577,59 @@ export default function AdminPage() {
 
           <DialogFooter>
             <Button onClick={() => setShowUserDetails(false)}>Close</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Extend Subscription Dialog */}
+      <Dialog open={showExtendDialog} onOpenChange={setShowExtendDialog}>
+        <DialogContent data-testid="dialog-extend-subscription">
+          <DialogHeader>
+            <DialogTitle>Extend Subscription</DialogTitle>
+            <DialogDescription>
+              Extend the subscription for {extendUser?.name || extendUser?.email}. An email notification will be sent to the user.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-4">
+            <div>
+              <label className="text-sm font-medium text-muted-foreground">User</label>
+              <p className="font-medium">{extendUser?.name || 'No name'}</p>
+              <p className="text-sm text-muted-foreground">{extendUser?.email}</p>
+            </div>
+
+            <div>
+              <label className="text-sm font-medium text-muted-foreground">Current Status</label>
+              <div className="mt-1">
+                {extendUser && getStatusBadge(extendUser)}
+              </div>
+            </div>
+
+            <div>
+              <label className="text-sm font-medium mb-2 block">Extension Duration</label>
+              <Select value={extendMonths} onValueChange={setExtendMonths}>
+                <SelectTrigger data-testid="select-extend-months">
+                  <SelectValue placeholder="Select duration" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="1">1 Month</SelectItem>
+                  <SelectItem value="3">3 Months</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowExtendDialog(false)}>
+              Cancel
+            </Button>
+            <Button
+              onClick={handleExtendSubscription}
+              disabled={extendSubscriptionMutation.isPending}
+              data-testid="button-confirm-extend"
+            >
+              {extendSubscriptionMutation.isPending ? 'Extending...' : `Extend by ${extendMonths} Month${extendMonths !== '1' ? 's' : ''}`}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
