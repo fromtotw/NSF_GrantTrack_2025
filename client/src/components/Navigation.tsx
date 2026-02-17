@@ -14,16 +14,16 @@ export default function Navigation() {
       description: "Browse and filter NSF grants"
     },
     {
-      path: "/grant-alerts",
-      label: "Grant Alerts",
-      icon: Bell,
-      description: "Notification subscriptions"
-    },
-    {
       path: "/agent",
-      label: "AI Agent",
+      label: "Demo AI Agent",
       icon: Brain,
       description: "Automated grant analysis"
+    },
+    {
+      path: "/grant-alerts",
+      label: "My AI Tracker Agent",
+      icon: Bell,
+      description: "Notification subscriptions"
     }
   ];
 
