@@ -13,12 +13,18 @@ export class StripeService {
   private isTestMode: boolean;
 
   constructor() {
-    if (!process.env.STRIPE_SECRET_KEY) {
+    const isDev = process.env.NODE_ENV === 'development';
+    const stripeKey = isDev && process.env.TESTING_STRIPE_SECRET_KEY
+      ? process.env.TESTING_STRIPE_SECRET_KEY
+      : process.env.STRIPE_SECRET_KEY;
+
+    if (!stripeKey) {
       throw new Error('STRIPE_SECRET_KEY environment variable is required');
     }
     
-    this.stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
-    this.isTestMode = process.env.STRIPE_SECRET_KEY.startsWith('sk_test_');
+    this.stripe = new Stripe(stripeKey);
+    this.isTestMode = stripeKey.startsWith('sk_test_');
+    console.log(`Stripe initialized in ${this.isTestMode ? 'TEST' : 'LIVE'} mode (env: ${isDev ? 'development' : 'production'})`);
   }
 
   // Create or get Stripe customer for user
