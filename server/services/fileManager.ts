@@ -77,9 +77,11 @@ export class FileManager {
     
     const lastMonthGrants = allGrants.filter(grant => {
       if (!grant.date) return false;
-      const grantDate = new Date(grant.date);
-      return grantDate.getFullYear() === lastMonthYear && 
-             grantDate.getMonth() + 1 === lastMonthNumber;
+      const parts = grant.date.split('/');
+      if (parts.length !== 3) return false;
+      const grantMonth = parseInt(parts[0]);
+      const grantYear = parseInt(parts[2]);
+      return grantYear === lastMonthYear && grantMonth === lastMonthNumber;
     });
     
     const stats: GrantStats = {
@@ -261,15 +263,17 @@ export class FileManager {
       for (const file of jsonFiles) {
         try {
           const filepath = path.join(this.monthlyDir, file);
-          const data = await fs.readFile(filepath, 'utf-8');
-          const grants: NSFGrant[] = JSON.parse(data);
+          const rawData = await fs.readFile(filepath, 'utf-8');
+          const grants: NSFGrant[] = JSON.parse(rawData);
           
-          grants.forEach(grant => {
+          for (let i = 0; i < grants.length; i++) {
+            const grant = grants[i];
             if (!seenIds.has(grant.id)) {
               seenIds.add(grant.id);
+              grant.abstractText = grant.abstractText ? grant.abstractText.substring(0, 200) : '';
               allGrants.push(grant);
             }
-          });
+          }
         } catch (error) {
           console.error(`Error reading monthly file ${file}:`, error);
         }
