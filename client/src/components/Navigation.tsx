@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Brain, Database, Settings } from "lucide-react";
+import { Brain, Database, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function Navigation() {
@@ -12,6 +12,12 @@ export default function Navigation() {
       label: "Dashboard",
       icon: Database,
       description: "Browse and filter NSF grants"
+    },
+    {
+      path: "/grant-alerts",
+      label: "Grant Alerts",
+      icon: Bell,
+      description: "Notification subscriptions"
     },
     {
       path: "/agent",
