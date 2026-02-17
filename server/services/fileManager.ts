@@ -6,6 +6,8 @@ export class FileManager {
   private dataDir = path.join(process.cwd(), 'data');
   private grantsDir = path.join(this.dataDir, 'grants');
   private monthlyDir = path.join(this.dataDir, 'monthly_grants');
+  private cachedGrants: NSFGrant[] | null = null;
+  private cacheTimestamp: number = 0;
 
   async ensureDirectories(): Promise<void> {
     try {
@@ -57,6 +59,8 @@ export class FileManager {
       }
     }
 
+    this.invalidateCache();
+    
     // Save summary stats
     await this.saveStats(grants);
   }
@@ -223,7 +227,9 @@ export class FileManager {
       console.log(`Saved ${newGrants.length} new grants to ${filename} (total: ${mergedGrants.length})`);
       
       // Save merged grants as JSON for easier loading in the app
-      await fs.writeFile(jsonFilepath, JSON.stringify(mergedGrants, null, 2));
+      await fs.writeFile(jsonFilepath, JSON.stringify(mergedGrants));
+      
+      this.invalidateCache();
       
       // Update global stats after saving monthly data
       await this.saveStats(newGrants);
@@ -233,7 +239,16 @@ export class FileManager {
     }
   }
 
+  invalidateCache(): void {
+    this.cachedGrants = null;
+    this.cacheTimestamp = 0;
+  }
+
   async loadGrantsFromMonthlyFiles(): Promise<NSFGrant[]> {
+    if (this.cachedGrants !== null) {
+      return this.cachedGrants;
+    }
+
     await this.ensureDirectories();
     
     try {
@@ -249,7 +264,6 @@ export class FileManager {
           const data = await fs.readFile(filepath, 'utf-8');
           const grants: NSFGrant[] = JSON.parse(data);
           
-          // Add only unique grants based on ID
           grants.forEach(grant => {
             if (!seenIds.has(grant.id)) {
               seenIds.add(grant.id);
@@ -261,7 +275,9 @@ export class FileManager {
         }
       }
       
-      console.log(`Loaded ${allGrants.length} grants from ${jsonFiles.length} monthly files`);
+      this.cachedGrants = allGrants;
+      this.cacheTimestamp = Date.now();
+      console.log(`Loaded and cached ${allGrants.length} grants from ${jsonFiles.length} monthly files`);
       return allGrants;
     } catch (error) {
       console.error('Error loading grants from monthly files:', error);
