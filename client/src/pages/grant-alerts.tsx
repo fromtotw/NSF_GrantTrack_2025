@@ -24,6 +24,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createNotificationSubscriptionSchema, type CreateNotificationSubscription, type NotificationSubscription } from "@shared/schema";
 import Navigation from "@/components/Navigation";
+import Header from "@/components/Header";
 
 export default function GrantAlertsPage() {
   const [, setLocation] = useLocation();
@@ -210,7 +211,9 @@ export default function GrantAlertsPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 max-w-4xl">
+    <div className="min-h-screen bg-gray-50">
+      <Header />
+      <div className="container mx-auto p-6 max-w-4xl">
       <Navigation />
 
       <div className="mb-8">
@@ -551,6 +554,7 @@ export default function GrantAlertsPage() {
           )}
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }

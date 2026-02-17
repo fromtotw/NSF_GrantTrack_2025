@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { agentConfigSchema, type AgentConfig } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
 import Navigation from "@/components/Navigation";
+import Header from "@/components/Header";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -146,7 +147,9 @@ export default function AgentPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 max-w-4xl">
+    <div className="min-h-screen bg-gray-50">
+      <Header />
+      <div className="container mx-auto p-6 max-w-4xl">
       <Navigation />
       <div className="mb-8">
         <h1 className="text-3xl font-bold flex items-center gap-2 mb-2">
@@ -488,6 +491,7 @@ export default function AgentPage() {
           </Alert>
         </CardContent>
       </Card>
+      </div>
     </div>
   );
 }
