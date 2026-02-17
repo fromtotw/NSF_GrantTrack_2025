@@ -158,6 +158,14 @@ export default function AgentPage() {
         </p>
       </div>
 
+      <Alert className="mb-6 border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950">
+        <Info className="h-4 w-4 text-amber-600" />
+        <AlertTitle className="text-amber-800 dark:text-amber-200">Demo Only</AlertTitle>
+        <AlertDescription className="text-amber-700 dark:text-amber-300">
+          {"This is a demo preview of the AI Agent. Please "}<a href="/auth" className="font-semibold underline hover:text-amber-900">sign in</a>{" to use the full agent tracking features."}
+        </AlertDescription>
+      </Alert>
+
       {/* Current Active Configuration */}
       {agentConfig && (
         <Card className="mb-6 border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950">

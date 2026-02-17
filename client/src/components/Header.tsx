@@ -61,7 +61,7 @@ export default function Header({ lastUpdated }: HeaderProps) {
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-3">
               <ChartBar className="text-primary text-xl" />
-              <h1 className="text-xl font-semibold text-gray-900">NSF Grant Tracker</h1>
+              <h1 className="text-xl font-semibold text-gray-900">NSF Grants Tracker</h1>
             </div>
             <div className="hidden md:flex items-center space-x-2 bg-gray-100 px-3 py-1 rounded-full text-sm">
               <div className="w-2 h-2 bg-green-500 rounded-full"></div>
