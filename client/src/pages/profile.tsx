@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,10 +14,8 @@ import {
   Crown, 
   Calendar, 
   Mail, 
-  CreditCard, 
   Settings, 
   LogOut, 
-  ExternalLink,
   ArrowLeft,
   CheckCircle,
   Clock
@@ -29,7 +27,6 @@ export default function ProfilePage() {
   const { user, isLoading, logout, isLoggingOut } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [billingLoading, setBillingLoading] = useState(false);
 
   // Get subscription details
   const { data: subscriptionData, isLoading: subscriptionLoading } = useQuery({
@@ -75,40 +72,6 @@ export default function ProfilePage() {
     }
   });
 
-  const handleBillingPortal = async () => {
-    setBillingLoading(true);
-    try {
-      const response = await fetch('/api/payments/create-portal-session', {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (response.ok) {
-        const { url } = await response.json();
-        window.location.href = url;
-      } else {
-        const error = await response.json();
-        toast({
-          title: "Billing Portal Error",
-          description: error.message || "Failed to access billing portal. Please try again.",
-          variant: "destructive"
-        });
-      }
-    } catch (error) {
-      console.error('Billing portal error:', error);
-      toast({
-        title: "Connection Error",
-        description: "Unable to connect to billing portal. Please try again.",
-        variant: "destructive"
-      });
-    } finally {
-      setBillingLoading(false);
-    }
-  };
-
   const getSubscriptionStatusBadge = () => {
     if (!user) return null;
     
@@ -149,7 +112,7 @@ export default function ProfilePage() {
     return null;
   }
 
-  const subscription = (subscriptionData as any)?.subscription;
+  const subscription = (subscriptionData as any)?.squareSubscription;
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -275,7 +238,7 @@ export default function ProfilePage() {
               )}
 
               {/* Active Subscription Information */}
-              {user?.subscriptionStatus === 'active' && subscription && (
+              {user?.subscriptionStatus === 'active' && (
                 <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg">
                   <div className="flex items-center mb-2">
                     <CheckCircle className="w-4 h-4 mr-2 text-green-600" />
@@ -283,16 +246,11 @@ export default function ProfilePage() {
                   </div>
                   <div className="text-sm space-y-1">
                     <p className="text-green-600 dark:text-green-300">
-                      Status: <span className="capitalize">{subscription.status}</span>
+                      Status: <span className="capitalize">Active</span>
                     </p>
-                    {subscription.current_period_end && (
+                    {user?.subscriptionEndsAt && (
                       <p className="text-green-600 dark:text-green-300">
-                        Next billing: {formatDate(new Date(subscription.current_period_end * 1000).toISOString())}
-                      </p>
-                    )}
-                    {subscription.cancel_at_period_end && (
-                      <p className="text-yellow-600">
-                        Will cancel at period end
+                        Renews: {formatDate(user.subscriptionEndsAt)}
                       </p>
                     )}
                   </div>
@@ -311,24 +269,6 @@ export default function ProfilePage() {
                   >
                     <Crown className="w-4 h-4 mr-2" />
                     Upgrade to Premium
-                  </Button>
-                )}
-
-                {user?.stripeCustomerId && (
-                  <Button 
-                    variant="outline" 
-                    onClick={handleBillingPortal}
-                    disabled={billingLoading}
-                    className="w-full"
-                    data-testid="button-manage-billing"
-                  >
-                    {billingLoading ? (
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2" />
-                    ) : (
-                      <CreditCard className="w-4 h-4 mr-2" />
-                    )}
-                    {billingLoading ? 'Opening...' : 'Manage Billing'}
-                    <ExternalLink className="w-3 h-3 ml-2" />
                   </Button>
                 )}
 

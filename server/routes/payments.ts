@@ -1,18 +1,16 @@
 import { Router } from 'express';
-import { StripeService } from '../services/stripeService';
+import { SquareService } from '../services/squareService';
 import { AuthService } from '../services/authService';
 import { requireAuth } from '../middleware/auth';
-import { createSubscriptionSchema } from '@shared/schema';
 import { z } from 'zod';
 
 const router = Router();
-const stripeService = new StripeService();
+const squareService = new SquareService();
 const authService = new AuthService();
 
-// Get subscription plans
 router.get('/plans', async (req, res) => {
   try {
-    const plans = await stripeService.getSubscriptionPlans();
+    const plans = await squareService.getSubscriptionPlans();
     res.json({ plans });
   } catch (error) {
     console.error('Get plans error:', error);
@@ -23,7 +21,6 @@ router.get('/plans', async (req, res) => {
   }
 });
 
-// Create checkout session
 router.post('/create-checkout-session', requireAuth, async (req, res) => {
   try {
     const planSchema = z.object({
@@ -40,14 +37,11 @@ router.post('/create-checkout-session', requireAuth, async (req, res) => {
 
     const { planId } = result.data;
     
-    // User is already attached to req by requireAuth middleware
     const user = (req as any).user;
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    // Check if user already has active PAID subscription (not trial)
-    // Users on trial should be allowed to upgrade
     if (user.subscriptionStatus === 'active' && authService.isSubscriptionActive(user)) {
       return res.status(400).json({ 
         error: 'User already has an active subscription',
@@ -55,12 +49,11 @@ router.post('/create-checkout-session', requireAuth, async (req, res) => {
       });
     }
 
-    // Build URLs server-side to prevent open redirect attacks
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
     const successUrl = `${frontendUrl}/dashboard?payment=success`;
     const cancelUrl = `${frontendUrl}/pricing?payment=canceled`;
 
-    const session = await stripeService.createCheckoutSession(
+    const session = await squareService.createCheckoutSession(
       user,
       planId,
       successUrl,
@@ -80,46 +73,8 @@ router.post('/create-checkout-session', requireAuth, async (req, res) => {
   }
 });
 
-// Create billing portal session
-router.post('/create-portal-session', requireAuth, async (req, res) => {
-  try {
-    // User is already attached to req by requireAuth middleware
-    const user = (req as any).user;
-    if (!user) {
-      return res.status(404).json({ error: 'User not found' });
-    }
-
-    if (!user.stripeCustomerId) {
-      return res.status(400).json({ 
-        error: 'No billing information found',
-        message: 'Please create a subscription first'
-      });
-    }
-
-    // Build return URL server-side to prevent open redirect attacks
-    const returnUrl = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/dashboard`;
-
-    const session = await stripeService.createBillingPortalSession(
-      user,
-      returnUrl
-    );
-
-    res.json({ 
-      url: session.url
-    });
-  } catch (error) {
-    console.error('Create portal session error:', error);
-    res.status(500).json({ 
-      error: 'Failed to create billing portal session',
-      message: 'Please try again'
-    });
-  }
-});
-
-// Get current subscription status
 router.get('/subscription', requireAuth, async (req, res) => {
   try {
-    // User is already attached to req by requireAuth middleware
     const user = (req as any).user;
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
@@ -127,15 +82,6 @@ router.get('/subscription', requireAuth, async (req, res) => {
 
     const isActive = authService.isSubscriptionActive(user);
     const trialDaysRemaining = authService.getTrialDaysRemaining(user);
-
-    let stripeSubscription = null;
-    if (user.subscriptionId) {
-      try {
-        stripeSubscription = await stripeService.getSubscription(user.subscriptionId);
-      } catch (error) {
-        console.warn('Failed to fetch Stripe subscription:', error);
-      }
-    }
 
     res.json({
       user: {
@@ -147,12 +93,7 @@ router.get('/subscription', requireAuth, async (req, res) => {
       },
       isActive,
       trialDaysRemaining,
-      stripeSubscription: stripeSubscription ? {
-        id: stripeSubscription.id,
-        status: stripeSubscription.status,
-        current_period_end: (stripeSubscription as any).current_period_end,
-        cancel_at_period_end: stripeSubscription.cancel_at_period_end
-      } : null
+      squareSubscription: null
     });
   } catch (error) {
     console.error('Get subscription error:', error);
@@ -163,18 +104,13 @@ router.get('/subscription', requireAuth, async (req, res) => {
   }
 });
 
-// Stripe webhook endpoint
 router.post('/webhook', async (req, res) => {
   try {
-    const signature = req.headers['stripe-signature'];
+    const signature = req.headers['x-square-hmacsha256-signature'] as string || '';
+    const rawBody = typeof req.body === 'string' ? req.body : JSON.stringify(req.body);
+    const notificationUrl = `${req.protocol}://${req.get('host')}${req.originalUrl}`;
     
-    if (!signature) {
-      return res.status(400).json({ error: 'Missing stripe-signature header' });
-    }
-
-    const payload = req.body;
-    
-    await stripeService.handleWebhook(payload, signature as string);
+    await squareService.handleWebhook(rawBody, signature, notificationUrl);
     
     res.json({ received: true });
   } catch (error) {
