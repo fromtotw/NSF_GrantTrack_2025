@@ -54,25 +54,53 @@ export class MemStorage implements IStorage {
     }
   }
 
-  async refreshGrantsData(): Promise<void> {
+  async refreshGrantsData(daysBack: number = 7): Promise<void> {
     try {
       console.log('Starting NSF grants data refresh...');
-      // For regular refresh, only fetch last 7 days instead of entire months
-      const newGrants = await this.nsfApi.fetchRecentGrants(7);
+      const newGrants = await this.nsfApi.fetchRecentGrants(daysBack);
       
-      // Save to monthly CSV files instead of category files
       if (newGrants.length > 0) {
-        const now = new Date();
-        const year = now.getFullYear();
-        const month = now.getMonth() + 1; // 1-based month
-        await this.fileManager.saveGrantsForMonth(newGrants, year, month);
+        // Group grants by their actual year/month so they go into the correct monthly files
+        const grantsByMonth = new Map<string, { year: number; month: number; grants: NSFGrant[] }>();
+        
+        for (const grant of newGrants) {
+          let year: number;
+          let month: number;
+          
+          if (grant.date) {
+            // Grant dates are in MM/DD/YYYY format
+            const parts = grant.date.split('/');
+            if (parts.length === 3) {
+              month = parseInt(parts[0], 10);
+              year = parseInt(parts[2], 10);
+            } else {
+              const d = new Date(grant.date);
+              year = d.getFullYear();
+              month = d.getMonth() + 1;
+            }
+          } else {
+            const now = new Date();
+            year = now.getFullYear();
+            month = now.getMonth() + 1;
+          }
+          
+          const key = `${year}-${String(month).padStart(2, '0')}`;
+          if (!grantsByMonth.has(key)) {
+            grantsByMonth.set(key, { year, month, grants: [] });
+          }
+          grantsByMonth.get(key)!.grants.push(grant);
+        }
+        
+        // Save each month's grants to the correct monthly file
+        for (const { year, month, grants } of grantsByMonth.values()) {
+          await this.fileManager.saveGrantsForMonth(grants, year, month);
+        }
         
         // Run agent analysis on new grants
         try {
           await this.agentService.analyzeNewGrants(newGrants);
         } catch (agentError) {
           console.error('Error in agent analysis:', agentError);
-          // Don't fail the entire refresh if agent fails
         }
       }
       
@@ -268,8 +296,10 @@ export class MemStorage implements IStorage {
         const daysSinceLastUpdate = (now.getTime() - lastUpdated.getTime()) / (1000 * 60 * 60 * 24);
         
         if (daysSinceLastUpdate >= 3) {
-          console.log(`Data is ${daysSinceLastUpdate.toFixed(1)} days old. Running immediate refresh...`);
-          await this.refreshGrantsData();
+          // Fetch all missing days plus a 1-day buffer to avoid gaps
+          const daysToFetch = Math.ceil(daysSinceLastUpdate) + 1;
+          console.log(`Data is ${daysSinceLastUpdate.toFixed(1)} days old. Running catch-up refresh for ${daysToFetch} days...`);
+          await this.refreshGrantsData(daysToFetch);
         } else {
           console.log(`Data is ${daysSinceLastUpdate.toFixed(1)} days old. No immediate refresh needed.`);
         }
