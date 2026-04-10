@@ -207,9 +207,6 @@ export class AgentService {
     }));
     const emailContent = this.emailService.generateGrantMatchesEmail(matches, config.keywords, 'onboarding@resend.dev');
     
-    // Debug: Log environment variable
-    console.log('RESEND_API_KEY exists:', !!process.env.RESEND_API_KEY);
-    console.log('RESEND_API_KEY length:', process.env.RESEND_API_KEY?.length || 0);
     
     // Send email using Resend
     const emailResult = await multiEmailService.sendEmail(
