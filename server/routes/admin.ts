@@ -8,9 +8,8 @@ const router = Router();
 const authService = new AuthService();
 
 // Apply auth middleware to all admin routes
-// TEMPORARILY DISABLED FOR TESTING
-// router.use(requireAuth);
-// router.use(requireAdmin);
+router.use(requireAuth);
+router.use(requireAdmin);
 
 // GET /api/admin/users - Get all users with their subscription data
 router.get('/users', async (req, res) => {
