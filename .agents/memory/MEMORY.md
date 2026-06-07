@@ -1,0 +1,1 @@
+- [Grant storage architecture](grant-storage-architecture.md) — grants live in Postgres now (not files); scheduled refresh needs the shared DB, not the local filesystem.

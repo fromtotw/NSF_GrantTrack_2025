@@ -308,10 +308,9 @@ export class NSFApiService {
         const grants = await this.fetchGrantsForMonth(year, month);
         
         if (grants.length > 0) {
-          // Save grants to CSV file
-          const { FileManager } = await import('./fileManager');
-          const fileManager = new FileManager();
-          await fileManager.saveGrantsForMonth(grants, year, month);
+          // Save grants to the database
+          const { grantStore } = await import('./grantStore');
+          await grantStore.upsertGrants(grants);
         }
         
         // Wait 2 seconds between months to be respectful to the API

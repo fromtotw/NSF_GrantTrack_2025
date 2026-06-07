@@ -283,14 +283,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`Sending test email to ${email}`);
       
       // Import services dynamically
-      const { FileManager } = await import('./services/fileManager');
       const { EmailService } = await import('./services/emailService');
       const { multiEmailService } = await import('./services/alternativeEmailService');
+      const { grantStore } = await import('./services/grantStore');
       
-      // Load recent grants
-      const fileManager = new FileManager();
-      const allGrants = await fileManager.loadGrantsFromMonthlyFiles();
-      const recentGrants = allGrants.slice(0, 10);
+      // Load recent grants from the database
+      const { grants: recentGrants } = await grantStore.getGrants({ sortBy: 'date', page: 1, pageSize: 10 });
       
       console.log(`Found ${recentGrants.length} recent grants`);
       

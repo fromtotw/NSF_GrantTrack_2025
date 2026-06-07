@@ -213,6 +213,57 @@ export const webhookEvents = pgTable("webhook_events", {
   createdAt: timestamp("created_at").default(sql`now()`)
 });
 
+// Grant data table (migrated from file-based storage)
+export const grants = pgTable("grants", {
+  id: varchar("id").primaryKey(),
+  agency: varchar("agency", { length: 100 }).notNull().default("NSF"),
+  title: text("title").notNull(),
+  abstractText: text("abstract_text"),
+  awardeeCity: varchar("awardee_city", { length: 255 }),
+  awardeeName: varchar("awardee_name", { length: 500 }),
+  awardeeStateCode: varchar("awardee_state_code", { length: 10 }),
+  awardeeZipCode: varchar("awardee_zip_code", { length: 20 }),
+  date: varchar("date", { length: 20 }), // Award date in MM/DD/YYYY
+  startDate: varchar("start_date", { length: 20 }),
+  expDate: varchar("exp_date", { length: 20 }),
+  fundsObligatedAmt: varchar("funds_obligated_amt", { length: 50 }),
+  estimatedTotalAmt: varchar("estimated_total_amt", { length: 50 }),
+  piFirstName: varchar("pi_first_name", { length: 255 }),
+  piLastName: varchar("pi_last_name", { length: 255 }),
+  piEmail: varchar("pi_email", { length: 255 }),
+  fundProgramName: varchar("fund_program_name", { length: 500 }),
+  cfdaNumber: text("cfda_number"),
+  transType: varchar("trans_type", { length: 100 }),
+  perfCity: varchar("perf_city", { length: 255 }),
+  perfStateCode: varchar("perf_state_code", { length: 10 }),
+  perfLocation: varchar("perf_location", { length: 500 }),
+  coPDPI: text("co_pd_pi"),
+  poName: varchar("po_name", { length: 255 }),
+  poEmail: varchar("po_email", { length: 255 }),
+  poPhone: varchar("po_phone", { length: 50 }),
+  primaryProgram: varchar("primary_program", { length: 500 }),
+  fetchedAt: varchar("fetched_at", { length: 50 }),
+  category: varchar("category", { length: 255 }),
+  fileCategory: varchar("file_category", { length: 255 }),
+  // Derived columns for efficient SQL filtering/sorting
+  awardDate: timestamp("award_date"),
+  fundsAmount: integer("funds_amount").default(0),
+  awardMonth: varchar("award_month", { length: 7 }), // YYYY-MM
+}, (table) => [
+  index("IDX_grants_award_date").on(table.awardDate),
+  index("IDX_grants_funds_amount").on(table.fundsAmount),
+  index("IDX_grants_award_month").on(table.awardMonth),
+  index("IDX_grants_state").on(table.awardeeStateCode),
+  index("IDX_grants_program").on(table.fundProgramName),
+]);
+
+// Generic app metadata key/value store (e.g. grantsLastUpdated)
+export const appMeta = pgTable("app_meta", {
+  key: varchar("key").primaryKey(),
+  value: text("value"),
+  updatedAt: timestamp("updated_at").default(sql`now()`),
+});
+
 // ====================
 // DRIZZLE ZOD SCHEMAS
 // ====================

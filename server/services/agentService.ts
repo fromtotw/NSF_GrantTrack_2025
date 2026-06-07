@@ -3,6 +3,7 @@ import { GeminiService } from "./gemini";
 import { EmailService } from "./emailService";
 import { multiEmailService } from "./alternativeEmailService";
 import { FileManager } from "./fileManager";
+import { grantStore } from "./grantStore";
 import { db } from "../db";
 import { eq, and } from "drizzle-orm";
 import fs from 'fs/promises';
@@ -159,26 +160,9 @@ export class AgentService {
     console.log('Running agent test with current configuration');
     console.log('Available email providers:', multiEmailService.getAvailableProviders());
 
-    // Get recent grants for testing (last 10 grants by award date)
-    const allGrants = await this.fileManager.loadGrantsFromMonthlyFiles();
-    
-    // Sort by award date (most recent first) 
-    // Handle MM/DD/YYYY date format properly
-    const sortedGrants = allGrants.sort((a, b) => {
-      // Parse MM/DD/YYYY format correctly
-      const parseDate = (dateStr: string) => {
-        const [month, day, year] = dateStr.split('/');
-        return new Date(parseInt(year), parseInt(month) - 1, parseInt(day)).getTime();
-      };
-      
-      const dateA = parseDate(a.date);
-      const dateB = parseDate(b.date);
-      return dateB - dateA; // Descending order (newest first)
-    });
-    
-    console.log(`Sorted ${allGrants.length} grants by date - using ${sortedGrants.length > 0 ? sortedGrants[0].date : 'N/A'} as most recent`);
-    
-    const recentGrants = sortedGrants.slice(0, 10); // Test with 10 most recent grants by award date
+    // Get recent grants for testing (last 10 grants by award date) from the database
+    const { grants: recentGrants } = await grantStore.getGrants({ sortBy: 'date', page: 1, pageSize: 10 });
+    console.log(`Loaded ${recentGrants.length} most recent grants for test - newest: ${recentGrants.length > 0 ? recentGrants[0].date : 'N/A'}`);
 
     if (recentGrants.length === 0) {
       throw new Error('No grants available for testing');
