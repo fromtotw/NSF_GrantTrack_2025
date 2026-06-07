@@ -40,7 +40,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/nmin_123", adminRoutes);
 
   // Refresh grants data from NSF API
-  app.post("/api/grants/refresh", async (req, res) => {
+  app.post("/api/grants/refresh", isAuthenticated, async (req, res) => {
     try {
       await storage.refreshGrantsData();
       res.json({ success: true, message: "Data refreshed successfully" });
@@ -54,7 +54,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Fetch all historical data from January 2023 to today
-  app.post("/api/grants/fetch-historical", async (req, res) => {
+  app.post("/api/grants/fetch-historical", isAuthenticated, async (req, res) => {
     try {
       // Send immediate response since this is a long-running operation
       res.json({ success: true, message: "Historical data fetch started. This may take several minutes..." });
@@ -231,7 +231,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Agent configuration routes
-  app.get("/api/agent/config", async (req, res) => {
+  app.get("/api/agent/config", isAuthenticated, async (req, res) => {
     try {
       const config = await storage.getAgentConfig();
       res.json(config || {});
@@ -244,7 +244,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/agent/config", async (req, res) => {
+  app.post("/api/agent/config", isAuthenticated, async (req, res) => {
     try {
       const config = agentConfigSchema.parse(req.body);
       const savedConfig = await storage.saveAgentConfig(config);
@@ -258,7 +258,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/agent/test", async (req, res) => {
+  app.post("/api/agent/test", isAuthenticated, async (req, res) => {
     try {
       const result = await storage.testAgent();
       res.json(result);
@@ -272,7 +272,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Test email endpoint
-  app.post("/api/test-email", async (req, res) => {
+  app.post("/api/test-email", isAuthenticated, async (req, res) => {
     try {
       const { email } = req.body;
       
