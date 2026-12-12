@@ -1,12 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Search, Settings, ChevronDown, ChevronUp, X } from 'lucide-react';
+import { Link } from 'wouter';
+import { Search, SlidersHorizontal, ChevronDown, Sparkles } from 'lucide-react';
 import { FilterState } from '@/types/filters';
 
 interface FilterSidebarProps {
@@ -16,292 +11,359 @@ interface FilterSidebarProps {
   onClearFilters: () => void;
 }
 
-export default function FilterSidebar({ 
-  filters, 
-  onFiltersChange, 
-  onApplyFilters, 
-  onClearFilters 
+const US_STATES = [
+  { code: 'CA', name: 'California' },
+  { code: 'NY', name: 'New York' },
+  { code: 'TX', name: 'Texas' },
+  { code: 'MA', name: 'Massachusetts' },
+  { code: 'IL', name: 'Illinois' },
+  { code: 'PA', name: 'Pennsylvania' },
+  { code: 'FL', name: 'Florida' },
+  { code: 'GA', name: 'Georgia' },
+  { code: 'MI', name: 'Michigan' },
+  { code: 'NC', name: 'North Carolina' },
+  { code: 'OH', name: 'Ohio' },
+  { code: 'VA', name: 'Virginia' },
+  { code: 'WA', name: 'Washington' },
+  { code: 'IN', name: 'Indiana' },
+  { code: 'CO', name: 'Colorado' },
+  { code: 'MD', name: 'Maryland' },
+  { code: 'NJ', name: 'New Jersey' },
+  { code: 'OR', name: 'Oregon' },
+  { code: 'AZ', name: 'Arizona' },
+  { code: 'WI', name: 'Wisconsin' },
+];
+
+const AMOUNT_PRESETS = [
+  { label: 'Under $100K', value: 'under-100k', min: undefined, max: 100000 },
+  { label: '$100K – $500K', value: '100k-500k', min: 100000, max: 500000 },
+  { label: '$500K+', value: '500k-plus', min: 500000, max: undefined },
+];
+
+export default function FilterSidebar({
+  filters,
+  onFiltersChange,
+  onApplyFilters,
+  onClearFilters,
 }: FilterSidebarProps) {
-  const [programsExpanded, setProgramsExpanded] = useState(true);
+  const [expanded, setExpanded] = useState({
+    dates: true,
+    programs: true,
+    amount: false,
+    geography: false,
+  });
   const [programSearch, setProgramSearch] = useState('');
 
-  // Get actual fund program names from API
-  const { data: allFundPrograms = [], isLoading: fundProgramsLoading } = useQuery({
-    queryKey: ['/api/fund-programs']
+  const { data: allFundPrograms = [], isLoading: fundProgramsLoading } = useQuery<string[]>({
+    queryKey: ['/api/fund-programs'],
   });
 
-  // Filter programs based on search
-  const filteredFundPrograms = (allFundPrograms as string[]).filter((program: string) =>
-    program.toLowerCase().includes(programSearch.toLowerCase())
-  ).slice(0, 50); // Show top 50 results
+  const filteredFundPrograms = allFundPrograms
+    .filter((program) => program.toLowerCase().includes(programSearch.toLowerCase()))
+    .slice(0, 50);
 
-  const amountRanges = [
-    { label: 'Under $100K', value: 'under-100k' },
-    { label: '$100K - $500K', value: '100k-500k' },
-    { label: '$500K+', value: '500k-plus' }
-  ];
-
-  const states = [
-    { code: 'CA', name: 'California', count: 18 },
-    { code: 'NY', name: 'New York', count: 12 },
-    { code: 'TX', name: 'Texas', count: 15 },
-    { code: 'MA', name: 'Massachusetts', count: 9 },
-    { code: 'FL', name: 'Florida', count: 8 }
-  ];
+  const toggleSection = (key: keyof typeof expanded) => {
+    setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   const handleProgramToggle = (programName: string) => {
     const currentPrograms = filters.fundPrograms || [];
     const newPrograms = currentPrograms.includes(programName)
-      ? currentPrograms.filter(p => p !== programName)
+      ? currentPrograms.filter((p) => p !== programName)
       : [...currentPrograms, programName];
-    
+
     onFiltersChange({ fundPrograms: newPrograms });
   };
 
-  const handleAmountRangeChange = (range: string) => {
-    let minAmount, maxAmount;
-    
-    switch (range) {
-      case 'under-100k':
-        minAmount = undefined;
-        maxAmount = 100000;
-        break;
-      case '100k-500k':
-        minAmount = 100000;
-        maxAmount = 500000;
-        break;
-      case '500k-plus':
-        minAmount = 500000;
-        maxAmount = undefined;
-        break;
-      default:
-        minAmount = undefined;
-        maxAmount = undefined;
+  const handleAmountPreset = (preset: (typeof AMOUNT_PRESETS)[number]) => {
+    if (filters.amountRange === preset.value) {
+      onFiltersChange({ amountRange: '', minAmount: undefined, maxAmount: undefined });
+    } else {
+      onFiltersChange({
+        amountRange: preset.value,
+        minAmount: preset.min,
+        maxAmount: preset.max,
+      });
     }
-    
-    onFiltersChange({ 
-      amountRange: range, 
-      minAmount, 
-      maxAmount 
-    });
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      onApplyFilters();
+    }
   };
 
   return (
-    <Card className="w-full lg:w-80 flex-shrink-0 sticky top-24">
-      <CardHeader className="pb-4">
-        <CardTitle className="text-lg">Search & Filter</CardTitle>
-      </CardHeader>
-      
-      <CardContent className="space-y-6">
-        {/* Search Section */}
-        <div className="space-y-4">
+    <aside className="wb-panel-shadow w-full rounded-xl border border-[#dce4e7] bg-white lg:sticky lg:top-[88px]">
+      <div className="flex items-center justify-between border-b border-[#e7edef] px-4 py-3.5">
+        <div className="flex items-center gap-2 text-[13px] font-semibold text-[#263b47]">
+          <SlidersHorizontal size={15} className="text-[#47747a]" />
+          Refine records
+        </div>
+        <button
+          type="button"
+          onClick={onClearFilters}
+          className="wb-button text-[11px] font-medium text-[#72838b] hover:text-[#174d56]"
+        >
+          Clear all
+        </button>
+      </div>
+
+      {/* Search */}
+      <div className="border-b border-[#e7edef] p-3.5">
+        <label className="relative block">
+          <Search
+            size={15}
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-[#91a0a7]"
+          />
+          <input
+            type="text"
+            value={filters.searchQuery}
+            onChange={(e) => onFiltersChange({ searchQuery: e.target.value })}
+            onKeyDown={handleKeyDown}
+            placeholder="Search awards, PIs, institutions"
+            className="wb-focus h-10 w-full rounded-md border border-[#dce4e7] bg-[#fbfcfc] pl-9 pr-3 text-[12px] text-[#2b414d] placeholder:text-[#98a5ab] focus:border-[#86aaa7] focus:outline-none"
+          />
+        </label>
+        <p className="mt-2 px-0.5 text-[10px] text-[#93a0a6]">
+          Search title, investigator, institution, or ID
+        </p>
+      </div>
+
+      {/* Award Date Range */}
+      <FilterSection
+        title="Award date range"
+        open={expanded.dates}
+        onToggle={() => toggleSection('dates')}
+        count={(filters.dateFrom ? 1 : 0) + (filters.dateTo ? 1 : 0)}
+      >
+        <div className="grid grid-cols-2 gap-2">
+          <label className="block text-[10px] font-medium text-[#829199]">
+            From
+            <input
+              type="date"
+              value={filters.dateFrom}
+              onChange={(e) => onFiltersChange({ dateFrom: e.target.value })}
+              className="wb-focus mt-1.5 h-9 w-full min-w-0 rounded-md border border-[#dce4e7] bg-white px-2 text-[10px] text-[#50646e] focus:border-[#86aaa7] focus:outline-none"
+            />
+          </label>
+          <label className="block text-[10px] font-medium text-[#829199]">
+            To
+            <input
+              type="date"
+              value={filters.dateTo}
+              onChange={(e) => onFiltersChange({ dateTo: e.target.value })}
+              className="wb-focus mt-1.5 h-9 w-full min-w-0 rounded-md border border-[#dce4e7] bg-white px-2 text-[10px] text-[#50646e] focus:border-[#86aaa7] focus:outline-none"
+            />
+          </label>
+        </div>
+      </FilterSection>
+
+      {/* Fund Programs */}
+      <FilterSection
+        title="Fund programs"
+        open={expanded.programs}
+        onToggle={() => toggleSection('programs')}
+        count={filters.fundPrograms?.length || 0}
+      >
+        <div className="space-y-2">
           <div className="relative">
-            <Search className="absolute left-3 top-3 text-gray-400 w-4 h-4" />
-            <Input
+            <Search
+              size={13}
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#9aa8af]"
+            />
+            <input
               type="text"
-              placeholder="Search grants, investigators, institutions..."
-              className="pl-10"
-              value={filters.searchQuery}
-              onChange={(e) => onFiltersChange({ searchQuery: e.target.value })}
+              value={programSearch}
+              onChange={(e) => setProgramSearch(e.target.value)}
+              placeholder="Filter programs..."
+              className="wb-focus h-8 w-full rounded-md border border-[#dce4e7] bg-[#fbfcfc] pl-8 pr-2.5 text-[11px] text-[#2b414d] placeholder:text-[#9ca9af] focus:border-[#86aaa7] focus:outline-none"
             />
           </div>
-          
-          <Button variant="link" className="text-primary text-sm p-0 h-auto">
-            <Settings className="w-4 h-4 mr-1" />
-            Advanced Search
-          </Button>
-        </div>
 
-        {/* Date Range Filter */}
-        <div className="space-y-3">
-          <Label className="font-medium">Award Date Range</Label>
-          <div className="space-y-3">
-            <div>
-              <Label className="text-sm text-gray-600">From</Label>
-              <Input
-                type="date"
-                className="text-sm"
-                value={filters.dateFrom}
-                onChange={(e) => onFiltersChange({ dateFrom: e.target.value })}
-              />
-            </div>
-            <div>
-              <Label className="text-sm text-gray-600">To</Label>
-              <Input
-                type="date"
-                className="text-sm"
-                value={filters.dateTo}
-                onChange={(e) => onFiltersChange({ dateTo: e.target.value })}
-              />
-            </div>
+          <div className="wb-scrollbar max-h-[194px] space-y-0.5 overflow-auto pr-1">
+            {fundProgramsLoading ? (
+              <div className="py-2 text-[11px] text-[#8a9aa5]">Loading programs…</div>
+            ) : filteredFundPrograms.length === 0 ? (
+              <div className="py-2 text-[11px] text-[#8a9aa5]">
+                {programSearch ? 'No matching programs' : 'No programs available'}
+              </div>
+            ) : (
+              filteredFundPrograms.map((program) => (
+                <label
+                  key={program}
+                  className="flex cursor-pointer items-start gap-2.5 rounded px-1.5 py-1.5 text-[11px] leading-[1.35] text-[#566a75] hover:bg-[#f4f8f7]"
+                >
+                  <input
+                    type="checkbox"
+                    checked={filters.fundPrograms?.includes(program) || false}
+                    onChange={() => handleProgramToggle(program)}
+                    className="mt-[1px] h-3.5 w-3.5 shrink-0 accent-[#174d56]"
+                  />
+                  <span className="break-words">{program}</span>
+                </label>
+              ))
+            )}
           </div>
         </div>
+      </FilterSection>
 
-        {/* Fund Program Categories */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <Label className="font-medium">Fund Programs</Label>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setProgramsExpanded(!programsExpanded)}
-              className="p-0 h-auto text-gray-400 hover:text-gray-600"
-            >
-              {programsExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-            </Button>
-          </div>
-          
-          {programsExpanded && (
-            <div className="space-y-3">
-              {/* Selected Programs Display */}
-              {filters.fundPrograms && filters.fundPrograms.length > 0 && (
-                <div className="space-y-2">
-                  <Label className="text-xs text-gray-600">Selected Programs:</Label>
-                  <div className="flex flex-wrap gap-1">
-                    {filters.fundPrograms.map((program) => (
-                      <div
-                        key={program}
-                        className="flex items-center bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full"
-                      >
-                        <span className="max-w-24 truncate" title={program}>
-                          {program}
-                        </span>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleProgramToggle(program)}
-                          className="ml-1 p-0 h-auto w-4 hover:bg-blue-200"
-                        >
-                          <X className="w-3 h-3" />
-                        </Button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Search Input */}
-              <div className="relative">
-                <Search className="absolute left-3 top-3 text-gray-400 w-4 h-4" />
-                <Input
-                  type="text"
-                  placeholder="Search fund programs..."
-                  className="pl-10 text-sm"
-                  value={programSearch}
-                  onChange={(e) => setProgramSearch(e.target.value)}
+      {/* Funding Amount */}
+      <FilterSection
+        title="Funding amount"
+        open={expanded.amount}
+        onToggle={() => toggleSection('amount')}
+        count={filters.minAmount !== undefined || filters.maxAmount !== undefined ? 1 : 0}
+      >
+        <div className="space-y-2.5">
+          <div className="grid grid-cols-2 gap-2">
+            <label className="block text-[10px] font-medium text-[#829199]">
+              Minimum
+              <div className="mt-1.5 flex h-9 items-center rounded-md border border-[#dce4e7] bg-white px-2 focus-within:border-[#86aaa7]">
+                <span className="wb-mono text-[10px] text-[#98a4a9]">$</span>
+                <input
+                  inputMode="numeric"
+                  type="number"
+                  min="0"
+                  value={filters.minAmount ?? ''}
+                  onChange={(e) =>
+                    onFiltersChange({
+                      minAmount: e.target.value ? Number(e.target.value) : undefined,
+                      amountRange: '',
+                    })
+                  }
+                  onKeyDown={handleKeyDown}
+                  placeholder="Any"
+                  className="wb-mono wb-focus w-full min-w-0 border-0 bg-transparent pl-1 text-[10px] text-[#50646e] outline-none placeholder:text-[#a6b0b4]"
                 />
               </div>
-
-              {/* Programs List */}
-              <div className="space-y-2 max-h-64 overflow-y-auto border rounded-md p-2">
-                {fundProgramsLoading ? (
-                  <div className="text-sm text-gray-500">Loading fund programs...</div>
-                ) : filteredFundPrograms.length === 0 ? (
-                  <div className="text-sm text-gray-500">
-                    {programSearch ? 'No programs found' : 'No programs available'}
-                  </div>
-                ) : (
-                  <>
-                    {programSearch === '' && (
-                      <div className="text-xs text-gray-500 mb-2">
-                        Showing top 50 most popular programs
-                      </div>
-                    )}
-                    {filteredFundPrograms.map((program: string) => (
-                      <div key={program} className="flex items-center space-x-2 hover:bg-gray-50 p-1 rounded">
-                        <Checkbox
-                          id={program}
-                          checked={filters.fundPrograms?.includes(program) || false}
-                          onCheckedChange={() => handleProgramToggle(program)}
-                        />
-                        <Label htmlFor={program} className="text-sm cursor-pointer flex-1">
-                          {program}
-                        </Label>
-                      </div>
-                    ))}
-                  </>
-                )}
+            </label>
+            <label className="block text-[10px] font-medium text-[#829199]">
+              Maximum
+              <div className="mt-1.5 flex h-9 items-center rounded-md border border-[#dce4e7] bg-white px-2 focus-within:border-[#86aaa7]">
+                <span className="wb-mono text-[10px] text-[#98a4a9]">$</span>
+                <input
+                  inputMode="numeric"
+                  type="number"
+                  min="0"
+                  value={filters.maxAmount ?? ''}
+                  onChange={(e) =>
+                    onFiltersChange({
+                      maxAmount: e.target.value ? Number(e.target.value) : undefined,
+                      amountRange: '',
+                    })
+                  }
+                  onKeyDown={handleKeyDown}
+                  placeholder="Any"
+                  className="wb-mono wb-focus w-full min-w-0 border-0 bg-transparent pl-1 text-[10px] text-[#50646e] outline-none placeholder:text-[#a6b0b4]"
+                />
               </div>
-            </div>
-          )}
-        </div>
-
-        {/* Funding Amount Filter */}
-        <div className="space-y-3">
-          <Label className="font-medium">Funding Amount</Label>
-          <div className="space-y-3">
-            <div className="flex space-x-2">
-              <Input
-                type="number"
-                placeholder="Min"
-                value={filters.minAmount || ''}
-                onChange={(e) => onFiltersChange({ 
-                  minAmount: e.target.value ? Number(e.target.value) : undefined 
-                })}
-                className="text-sm"
-              />
-              <Input
-                type="number"
-                placeholder="Max"
-                value={filters.maxAmount || ''}
-                onChange={(e) => onFiltersChange({ 
-                  maxAmount: e.target.value ? Number(e.target.value) : undefined 
-                })}
-                className="text-sm"
-              />
-            </div>
-            
-            <div className="space-y-2">
-              {amountRanges.map((range) => (
-                <div key={range.value} className="flex items-center space-x-2">
-                  <input
-                    type="radio"
-                    name="amountRange"
-                    id={range.value}
-                    checked={filters.amountRange === range.value}
-                    onChange={() => handleAmountRangeChange(range.value)}
-                    className="text-primary focus:ring-primary"
-                  />
-                  <Label htmlFor={range.value} className="text-sm cursor-pointer">
-                    {range.label}
-                  </Label>
-                </div>
-              ))}
-            </div>
+            </label>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {AMOUNT_PRESETS.map((preset) => {
+              const active = filters.amountRange === preset.value;
+              return (
+                <button
+                  key={preset.value}
+                  type="button"
+                  onClick={() => handleAmountPreset(preset)}
+                  className={`wb-button rounded-md border px-2 py-1 text-[10px] font-medium ${
+                    active
+                      ? 'border-[#174d56] bg-[#e8f0ef] text-[#174d56]'
+                      : 'border-[#dce4e7] bg-[#fbfcfc] text-[#637780] hover:bg-[#f1f6f5]'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
           </div>
         </div>
+      </FilterSection>
 
-        {/* State Filter */}
-        <div className="space-y-3">
-          <Label className="font-medium">State</Label>
-          <Select
-            value={filters.selectedState || 'all'}
-            onValueChange={(value) => onFiltersChange({ selectedState: value === 'all' ? '' : value })}
+      {/* Awardee State */}
+      <FilterSection
+        title="Awardee state"
+        open={expanded.geography}
+        onToggle={() => toggleSection('geography')}
+        count={filters.selectedState ? 1 : 0}
+      >
+        <label className="block text-[10px] font-medium text-[#829199]">
+          State / territory
+          <select
+            value={filters.selectedState || ''}
+            onChange={(e) => onFiltersChange({ selectedState: e.target.value })}
+            className="wb-focus mt-1.5 h-9 w-full rounded-md border border-[#dce4e7] bg-white px-2.5 text-[12px] text-[#40545f] focus:border-[#86aaa7] focus:outline-none"
           >
-            <SelectTrigger>
-              <SelectValue placeholder="All States" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All States</SelectItem>
-              {states.map((state) => (
-                <SelectItem key={state.code} value={state.code}>
-                  {state.name} ({state.count})
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+            <option value="">All locations</option>
+            {US_STATES.map((state) => (
+              <option key={state.code} value={state.code}>
+                {state.name} ({state.code})
+              </option>
+            ))}
+          </select>
+        </label>
+      </FilterSection>
 
-        {/* Filter Actions */}
-        <div className="flex space-x-2 pt-4">
-          <Button onClick={onApplyFilters} className="flex-1">
-            Apply Filters
-          </Button>
-          <Button variant="outline" onClick={onClearFilters}>
-            Clear
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+      {/* Actions */}
+      <div className="space-y-2.5 p-4">
+        <button
+          type="button"
+          onClick={onApplyFilters}
+          className="wb-button wb-focus flex h-9 w-full items-center justify-center rounded-md bg-[#174d56] text-[12px] font-semibold text-white hover:bg-[#103f47]"
+          data-testid="button-apply-filters"
+        >
+          Apply filters
+        </button>
+
+        <Link
+          href="/grant-alerts"
+          className="wb-button flex w-full items-center justify-center gap-2 rounded-md border border-dashed border-[#b8cdcd] bg-[#f7faf9] py-2.5 text-[11px] font-semibold text-[#35696b] hover:bg-[#eef5f3]"
+        >
+          <Sparkles size={13} />
+          Track this filter with AI
+        </Link>
+      </div>
+    </aside>
+  );
+}
+
+function FilterSection({
+  title,
+  open,
+  onToggle,
+  count,
+  children,
+}: {
+  title: string;
+  open: boolean;
+  onToggle: () => void;
+  count: number;
+  children: ReactNode;
+}) {
+  return (
+    <section className="border-b border-[#e8edef]">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="wb-button flex w-full items-center justify-between px-4 py-3 text-left"
+      >
+        <span className="flex items-center gap-2 text-[11px] font-semibold text-[#405560]">
+          {title}
+          {count > 0 && (
+            <span className="wb-mono flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-[#e7f0ee] px-1 text-[9px] text-[#3d706c]">
+              {count}
+            </span>
+          )}
+        </span>
+        <ChevronDown
+          size={14}
+          className={`text-[#91a0a5] transition-transform ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+      {open && <div className="px-4 pb-4">{children}</div>}
+    </section>
   );
 }
