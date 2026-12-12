@@ -2,6 +2,7 @@ import { db } from "../db";
 import { grants, appMeta } from "@shared/schema";
 import { NSFGrant, GrantFilters, GrantStats } from "@shared/schema";
 import { and, or, ilike, gte, lte, eq, inArray, desc, asc, sql } from "drizzle-orm";
+import { getNeonGrantMirrorDb } from "../neonGrantMirrorDb";
 
 const LAST_UPDATED_KEY = "grantsLastUpdated";
 
@@ -117,6 +118,7 @@ export class GrantStore {
     const rows = Array.from(byId.values()).map(grantToRow);
 
     let inserted = 0;
+    const mirrorDb = getNeonGrantMirrorDb();
     const chunkSize = 500;
     for (let i = 0; i < rows.length; i += chunkSize) {
       const chunk = rows.slice(i, i + chunkSize);
@@ -126,6 +128,13 @@ export class GrantStore {
         .onConflictDoNothing({ target: grants.id })
         .returning({ id: grants.id });
       inserted += result.length;
+
+      if (mirrorDb) {
+        await mirrorDb
+          .insert(grants)
+          .values(chunk)
+          .onConflictDoNothing({ target: grants.id });
+      }
     }
     return inserted;
   }
@@ -337,6 +346,17 @@ export class GrantStore {
         target: appMeta.key,
         set: { value: iso, updatedAt: new Date() },
       });
+
+    const mirrorDb = getNeonGrantMirrorDb();
+    if (mirrorDb) {
+      await mirrorDb
+        .insert(appMeta)
+        .values({ key: LAST_UPDATED_KEY, value: iso, updatedAt: new Date() })
+        .onConflictDoUpdate({
+          target: appMeta.key,
+          set: { value: iso, updatedAt: new Date() },
+        });
+    }
   }
 }
 

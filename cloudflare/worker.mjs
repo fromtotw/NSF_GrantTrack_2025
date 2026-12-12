@@ -1,13 +1,27 @@
+import {
+  exportGrants,
+  getCategories,
+  getCurrentMonthStats,
+  getFundPrograms,
+  getGrants,
+  getStats,
+} from "./neon-api.mjs";
+
 const REPLIT_ORIGIN = 'https://grant-track.replit.app';
 
 const PUBLIC_GET_PATHS = new Set([
-  '/api/grants',
-  '/api/grants/export',
-  '/api/stats',
-  '/api/stats/current-month',
-  '/api/categories',
-  '/api/fund-programs',
   '/api/payments/plans',
+]);
+
+const NEON_GET_ROUTES = new Map([
+  ["/api/grants", (env, url) => getGrants(env, url.searchParams)],
+  ["/api/grants/export", async (env, url) => ({
+    csv: await exportGrants(env, url.searchParams),
+  })],
+  ["/api/stats", (env) => getStats(env)],
+  ["/api/stats/current-month", (env) => getCurrentMonthStats(env)],
+  ["/api/categories", (env) => getCategories(env)],
+  ["/api/fund-programs", (env) => getFundPrograms(env)],
 ]);
 
 const REPLIT_ACCOUNT_PATHS = [
@@ -36,7 +50,49 @@ export default {
     }
 
     if (url.pathname.startsWith('/api/')) {
-      if (request.method !== 'GET' || !PUBLIC_GET_PATHS.has(url.pathname)) {
+      const neonHandler = NEON_GET_ROUTES.get(url.pathname);
+      if (neonHandler && request.method !== 'GET') {
+        return Response.json(
+          { message: "This public Neon endpoint supports GET requests only." },
+          { status: 405, headers: { 'Cache-Control': 'no-store', Allow: 'GET' } },
+        );
+      }
+
+      if (neonHandler) {
+        try {
+          const result = await neonHandler(env, url);
+          if (url.pathname === "/api/grants/export") {
+            return new Response(result.csv, {
+              headers: {
+                "Content-Type": "text/csv; charset=utf-8",
+                "Content-Disposition": "attachment; filename=nsf_grants.csv",
+                "Cache-Control": "public, max-age=15, s-maxage=15",
+              },
+            });
+          }
+          return Response.json(result, {
+            headers: { "Cache-Control": "public, max-age=15, s-maxage=15" },
+          });
+        } catch (error) {
+          console.error("Neon read API failed", {
+            path: url.pathname,
+            errorName: error instanceof Error ? error.name : "UnknownError",
+          });
+          return Response.json(
+            { message: "The Neon grants service is not available for this request." },
+            { status: 503, headers: { "Cache-Control": "no-store" } },
+          );
+        }
+      }
+
+      if (request.method !== 'GET') {
+        return Response.json(
+          { message: 'This preview keeps account actions on the current NSF Grants Tracker site.' },
+          { status: 401, headers: { 'Cache-Control': 'no-store' } },
+        );
+      }
+
+      if (!PUBLIC_GET_PATHS.has(url.pathname)) {
         return Response.json(
           { message: 'This preview keeps account actions on the current NSF Grants Tracker site.' },
           { status: 401, headers: { 'Cache-Control': 'no-store' } },
