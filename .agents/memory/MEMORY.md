@@ -1,2 +1,2 @@
 - [Grant storage architecture](grant-storage-architecture.md) — grants live in Postgres now (not files); scheduled refresh needs the shared DB, not the local filesystem.
-- [Cloudflare preview and authentication](cloudflare-preview-auth.md) — keep the workers.dev preview read-only and Replit authoritative until the user approves an auth migration.
+- [Cloudflare preview and authentication](cloudflare-preview-auth.md) — keep Replit auth and production; the workers.dev preview may read public grants directly from Neon.
