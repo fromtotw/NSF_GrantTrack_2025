@@ -9,6 +9,8 @@ let mirrorPool: Pool | undefined;
 let mirrorDb: ReturnType<typeof drizzle<typeof schema>> | undefined;
 let mirrorValidation: Promise<void> | undefined;
 let warnedMissingUrl = false;
+const allowAdminRole =
+  process.env.NEON_GRANT_SYNC_ALLOW_ADMIN === "true";
 
 async function validateMirrorRole(pool: Pool): Promise<void> {
   const result = await pool.query<{
@@ -16,6 +18,8 @@ async function validateMirrorRole(pool: Pool): Promise<void> {
     canCreateRoles: boolean;
     canCreateDatabases: boolean;
     bypassesRowSecurity: boolean;
+    currentBranchId: string | null;
+    currentDatabase: string;
     canCreatePublicObjects: boolean;
     isNeonSuperuserMember: boolean;
     isDatabaseOwnerMember: boolean;
@@ -36,6 +40,8 @@ async function validateMirrorRole(pool: Pool): Promise<void> {
       role.rolcreaterole AS "canCreateRoles",
       role.rolcreatedb AS "canCreateDatabases",
       role.rolbypassrls AS "bypassesRowSecurity",
+      current_setting('neon.branch_id', true) AS "currentBranchId",
+      current_database() AS "currentDatabase",
       has_schema_privilege(current_user, 'public', 'CREATE') AS "canCreatePublicObjects",
       pg_has_role(current_user, 'neon_superuser', 'member') AS "isNeonSuperuserMember",
       pg_has_role(current_user, 'neondb_owner', 'member') AS "isDatabaseOwnerMember",
@@ -67,8 +73,19 @@ async function validateMirrorRole(pool: Pool): Promise<void> {
   `);
 
   const role = result.rows[0];
-  const acceptable =
+  const expectedBranchId = process.env.NEON_GRANT_SYNC_EXPECTED_BRANCH_ID;
+  const hasRequiredPrivileges =
     role &&
+    role.canReadGrants &&
+    role.canInsertGrants &&
+    role.canReadMeta &&
+    role.canInsertMeta &&
+    role.canUpdateMeta;
+  const isLeastPrivilege =
+    expectedBranchId &&
+    role?.currentBranchId === expectedBranchId &&
+    role?.currentDatabase === "neondb" &&
+    hasRequiredPrivileges &&
     !role.isSuperuser &&
     !role.canCreateRoles &&
     !role.canCreateDatabases &&
@@ -77,20 +94,30 @@ async function validateMirrorRole(pool: Pool): Promise<void> {
     !role.isNeonSuperuserMember &&
     !role.isDatabaseOwnerMember &&
     !role.hasUnexpectedPublicTablePrivileges &&
-    role.canReadGrants &&
-    role.canInsertGrants &&
     !role.canUpdateGrants &&
     !role.canDeleteGrants &&
     !role.canTruncateGrants &&
-    role.canReadMeta &&
-    role.canInsertMeta &&
-    role.canUpdateMeta &&
     !role.canDeleteMeta &&
     !role.canTruncateMeta;
 
-  if (!acceptable) {
+  const isExpectedTarget =
+    Boolean(expectedBranchId) &&
+    role?.currentBranchId === expectedBranchId &&
+    role?.currentDatabase === "neondb";
+
+  if (
+    !isExpectedTarget ||
+    !hasRequiredPrivileges ||
+    (!isLeastPrivilege && !allowAdminRole)
+  ) {
     throw new Error(
-      "Neon grant mirroring requires a narrowly scoped database role; the configured role was rejected.",
+      "Neon grant mirroring requires the configured target branch and an approved database role.",
+    );
+  }
+
+  if (!isLeastPrivilege && allowAdminRole) {
+    console.warn(
+      "Neon grant mirroring is using an approved high-privilege connection; only grant-mirroring code should use it.",
     );
   }
 }
@@ -124,4 +151,12 @@ export async function getNeonGrantMirrorDb() {
 
   await mirrorValidation;
   return mirrorDb;
+}
+
+export async function closeNeonGrantMirrorDb(): Promise<void> {
+  const pool = mirrorPool;
+  mirrorPool = undefined;
+  mirrorDb = undefined;
+  mirrorValidation = undefined;
+  await pool?.end();
 }

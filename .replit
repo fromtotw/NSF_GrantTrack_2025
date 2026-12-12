@@ -49,6 +49,8 @@ integrations = ["javascript_database:1.0.0", "javascript_openai:1.0.0", "javascr
 
 [userenv.shared]
 NODE_OPTIONS = "--max-old-space-size=1024"
+NEON_GRANT_SYNC_ALLOW_ADMIN = "true"
+NEON_GRANT_SYNC_EXPECTED_BRANCH_ID = "br-lingering-poetry-av7efbng"
 
 [postMerge]
 path = "scripts/post-merge.sh"
