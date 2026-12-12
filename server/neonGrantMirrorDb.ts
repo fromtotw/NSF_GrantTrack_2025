@@ -7,9 +7,95 @@ neonConfig.webSocketConstructor = ws;
 
 let mirrorPool: Pool | undefined;
 let mirrorDb: ReturnType<typeof drizzle<typeof schema>> | undefined;
+let mirrorValidation: Promise<void> | undefined;
 let warnedMissingUrl = false;
 
-export function getNeonGrantMirrorDb() {
+async function validateMirrorRole(pool: Pool): Promise<void> {
+  const result = await pool.query<{
+    isSuperuser: boolean;
+    canCreateRoles: boolean;
+    canCreateDatabases: boolean;
+    bypassesRowSecurity: boolean;
+    canCreatePublicObjects: boolean;
+    isNeonSuperuserMember: boolean;
+    isDatabaseOwnerMember: boolean;
+    hasUnexpectedPublicTablePrivileges: boolean;
+    canReadGrants: boolean;
+    canInsertGrants: boolean;
+    canUpdateGrants: boolean;
+    canDeleteGrants: boolean;
+    canTruncateGrants: boolean;
+    canReadMeta: boolean;
+    canInsertMeta: boolean;
+    canUpdateMeta: boolean;
+    canDeleteMeta: boolean;
+    canTruncateMeta: boolean;
+  }>(`
+    SELECT
+      role.rolsuper AS "isSuperuser",
+      role.rolcreaterole AS "canCreateRoles",
+      role.rolcreatedb AS "canCreateDatabases",
+      role.rolbypassrls AS "bypassesRowSecurity",
+      has_schema_privilege(current_user, 'public', 'CREATE') AS "canCreatePublicObjects",
+      pg_has_role(current_user, 'neon_superuser', 'member') AS "isNeonSuperuserMember",
+      pg_has_role(current_user, 'neondb_owner', 'member') AS "isDatabaseOwnerMember",
+      EXISTS (
+        SELECT 1
+        FROM pg_class AS relation
+        JOIN pg_namespace AS namespace ON namespace.oid = relation.relnamespace
+        WHERE namespace.nspname = 'public'
+          AND relation.relkind IN ('r', 'p', 'v', 'm', 'f')
+          AND relation.relname NOT IN ('grants', 'app_meta')
+          AND has_table_privilege(
+            current_user,
+            relation.oid,
+            'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'
+          )
+      ) AS "hasUnexpectedPublicTablePrivileges",
+      has_table_privilege(current_user, 'public.grants', 'SELECT') AS "canReadGrants",
+      has_table_privilege(current_user, 'public.grants', 'INSERT') AS "canInsertGrants",
+      has_table_privilege(current_user, 'public.grants', 'UPDATE') AS "canUpdateGrants",
+      has_table_privilege(current_user, 'public.grants', 'DELETE') AS "canDeleteGrants",
+      has_table_privilege(current_user, 'public.grants', 'TRUNCATE') AS "canTruncateGrants",
+      has_table_privilege(current_user, 'public.app_meta', 'SELECT') AS "canReadMeta",
+      has_table_privilege(current_user, 'public.app_meta', 'INSERT') AS "canInsertMeta",
+      has_table_privilege(current_user, 'public.app_meta', 'UPDATE') AS "canUpdateMeta",
+      has_table_privilege(current_user, 'public.app_meta', 'DELETE') AS "canDeleteMeta",
+      has_table_privilege(current_user, 'public.app_meta', 'TRUNCATE') AS "canTruncateMeta"
+    FROM pg_roles AS role
+    WHERE role.rolname = current_user
+  `);
+
+  const role = result.rows[0];
+  const acceptable =
+    role &&
+    !role.isSuperuser &&
+    !role.canCreateRoles &&
+    !role.canCreateDatabases &&
+    !role.bypassesRowSecurity &&
+    !role.canCreatePublicObjects &&
+    !role.isNeonSuperuserMember &&
+    !role.isDatabaseOwnerMember &&
+    !role.hasUnexpectedPublicTablePrivileges &&
+    role.canReadGrants &&
+    role.canInsertGrants &&
+    !role.canUpdateGrants &&
+    !role.canDeleteGrants &&
+    !role.canTruncateGrants &&
+    role.canReadMeta &&
+    role.canInsertMeta &&
+    role.canUpdateMeta &&
+    !role.canDeleteMeta &&
+    !role.canTruncateMeta;
+
+  if (!acceptable) {
+    throw new Error(
+      "Neon grant mirroring requires a narrowly scoped database role; the configured role was rejected.",
+    );
+  }
+}
+
+export async function getNeonGrantMirrorDb() {
   const connectionString = process.env.NEON_GRANT_SYNC_DATABASE_URL;
   if (!connectionString) {
     if (!warnedMissingUrl) {
@@ -24,7 +110,18 @@ export function getNeonGrantMirrorDb() {
   if (!mirrorDb) {
     mirrorPool = new Pool({ connectionString, max: 2 });
     mirrorDb = drizzle({ client: mirrorPool, schema });
+    mirrorValidation = validateMirrorRole(mirrorPool).catch(async () => {
+      const pool = mirrorPool;
+      mirrorPool = undefined;
+      mirrorDb = undefined;
+      mirrorValidation = undefined;
+      await pool?.end();
+      throw new Error(
+        "Neon grant mirroring is blocked until NEON_GRANT_SYNC_DATABASE_URL uses a narrowly scoped role.",
+      );
+    });
   }
 
+  await mirrorValidation;
   return mirrorDb;
 }

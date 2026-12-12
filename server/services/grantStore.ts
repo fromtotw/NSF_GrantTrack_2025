@@ -118,7 +118,7 @@ export class GrantStore {
     const rows = Array.from(byId.values()).map(grantToRow);
 
     let inserted = 0;
-    const mirrorDb = getNeonGrantMirrorDb();
+    const mirrorDb = await getNeonGrantMirrorDb();
     const chunkSize = 500;
     for (let i = 0; i < rows.length; i += chunkSize) {
       const chunk = rows.slice(i, i + chunkSize);
@@ -347,7 +347,7 @@ export class GrantStore {
         set: { value: iso, updatedAt: new Date() },
       });
 
-    const mirrorDb = getNeonGrantMirrorDb();
+    const mirrorDb = await getNeonGrantMirrorDb();
     if (mirrorDb) {
       await mirrorDb
         .insert(appMeta)
