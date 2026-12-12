@@ -108,16 +108,16 @@ function grantToRow(grant: NSFGrant): typeof grants.$inferInsert {
 }
 
 export class GrantStore {
-  // Insert grants, skipping ones whose id already exists. Returns # newly inserted.
-  async upsertGrants(incoming: NSFGrant[]): Promise<number> {
-    if (incoming.length === 0) return 0;
+  // Insert grants idempotently and return records newly added to either store.
+  async insertNewGrants(incoming: NSFGrant[]): Promise<NSFGrant[]> {
+    if (incoming.length === 0) return [];
 
     // Deduplicate within the incoming batch by id
     const byId = new Map<string, NSFGrant>();
     for (const g of incoming) byId.set(g.id, g);
     const rows = Array.from(byId.values()).map(grantToRow);
 
-    let inserted = 0;
+    const insertedIds = new Set<string>();
     const mirrorDb = await getNeonGrantMirrorDb();
     const chunkSize = 500;
     for (let i = 0; i < rows.length; i += chunkSize) {
@@ -127,16 +127,23 @@ export class GrantStore {
         .values(chunk)
         .onConflictDoNothing({ target: grants.id })
         .returning({ id: grants.id });
-      inserted += result.length;
+      for (const row of result) insertedIds.add(row.id);
 
       if (mirrorDb) {
-        await mirrorDb
+        const mirrorResult = await mirrorDb
           .insert(grants)
           .values(chunk)
-          .onConflictDoNothing({ target: grants.id });
+          .onConflictDoNothing({ target: grants.id })
+          .returning({ id: grants.id });
+        for (const row of mirrorResult) insertedIds.add(row.id);
       }
     }
-    return inserted;
+    return Array.from(byId.values()).filter((grant) => insertedIds.has(grant.id));
+  }
+
+  // Compatibility wrapper for import and backfill callers.
+  async upsertGrants(incoming: NSFGrant[]): Promise<number> {
+    return (await this.insertNewGrants(incoming)).length;
   }
 
   async getGrants(filters?: GrantFilters): Promise<{ grants: NSFGrant[]; total: number }> {

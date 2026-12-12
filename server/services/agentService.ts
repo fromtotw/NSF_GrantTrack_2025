@@ -147,6 +147,34 @@ export class AgentService {
     }
   }
 
+  async sendGrantRefreshSummary(newGrants: NSFGrant[]): Promise<void> {
+    if (newGrants.length === 0) return;
+
+    try {
+      const config = await this.getConfig();
+      if (!config?.email) {
+        console.warn("Skipping grant refresh summary: no Agent email is configured.");
+        return;
+      }
+
+      const html = this.emailService.generateGrantRefreshSummaryEmail(newGrants);
+      const result = await multiEmailService.sendEmail(
+        config,
+        `${newGrants.length} New NSF Grants Added`,
+        html,
+      );
+
+      if (result.success) {
+        console.log(`Grant refresh summary sent using ${result.provider}.`);
+      } else {
+        console.error("Grant refresh summary email failed:", result.error);
+      }
+    } catch (error) {
+      // Email delivery must not turn a successful data refresh into a failed refresh.
+      console.error("Unable to send grant refresh summary:", error);
+    }
+  }
+
   async testAgent(): Promise<{ matchCount: number; totalAnalyzed: number }> {
     const config = await this.getConfig();
     if (!config || !config.keywords || config.keywords.length === 0) {

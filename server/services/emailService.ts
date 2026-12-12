@@ -196,6 +196,69 @@ export class EmailService {
 </html>`;
   }
 
+  generateGrantRefreshSummaryEmail(grants: NSFGrant[]): string {
+    const totalFunding = grants.reduce((sum, grant) => {
+      const amount = Number(grant.fundsObligatedAmt.replace(/[^\d.-]/g, "")) || 0;
+      return sum + amount;
+    }, 0);
+    const formatCurrency = (amount: number) =>
+      new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+      }).format(amount);
+    const largestGrants = [...grants]
+      .sort((a, b) => {
+        const amountA = Number(a.fundsObligatedAmt.replace(/[^\d.-]/g, "")) || 0;
+        const amountB = Number(b.fundsObligatedAmt.replace(/[^\d.-]/g, "")) || 0;
+        return amountB - amountA;
+      })
+      .slice(0, 10);
+    const generatedAt = new Intl.DateTimeFormat("en-US", {
+      dateStyle: "long",
+      timeStyle: "short",
+      timeZone: "America/New_York",
+    }).format(new Date());
+
+    return `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body style="font-family:Arial,sans-serif;line-height:1.6;color:#25324a;margin:0;padding:24px;background:#f4f7fb">
+  <div style="max-width:720px;margin:0 auto;background:#fff;border:1px solid #e5eaf1;border-radius:12px;overflow:hidden">
+    <div style="background:#0b3b68;color:#fff;padding:24px">
+      <h1 style="margin:0;font-size:24px">NSF Grant Refresh Summary</h1>
+      <p style="margin:8px 0 0;color:#d9e8f7">New awards added to your grant tracker</p>
+    </div>
+    <div style="padding:24px">
+      <p style="margin-top:0">The latest NSF refresh added <strong>${grants.length.toLocaleString("en-US")} new grants</strong>.</p>
+      <p><strong>Combined obligated funding:</strong> ${formatCurrency(totalFunding)}</p>
+      <p><strong>Refresh time:</strong> ${this.escapeHtml(generatedAt)} (Eastern Time)</p>
+      <h2 style="font-size:18px;margin:28px 0 12px">Largest new awards</h2>
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr>
+          <th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dbe3ed">Grant</th>
+          <th style="text-align:left;padding:10px 8px;border-bottom:1px solid #dbe3ed">Institution</th>
+          <th style="text-align:right;padding:10px 8px;border-bottom:1px solid #dbe3ed">Amount</th>
+        </tr></thead>
+        <tbody>${largestGrants.map((grant) => {
+          const title = this.escapeHtml(grant.title);
+          const institution = this.escapeHtml(grant.awardeeName || "Not listed");
+          const amount = Number(grant.fundsObligatedAmt.replace(/[^\d.-]/g, "")) || 0;
+          const href = `https://www.nsf.gov/awardsearch/showAward?AWD_ID=${encodeURIComponent(grant.id)}`;
+          return `<tr>
+            <td style="padding:10px 8px;border-bottom:1px solid #edf1f6"><a href="${href}" style="color:#1266a8">${title}</a><br><small>NSF award ${this.escapeHtml(grant.id)}</small></td>
+            <td style="padding:10px 8px;border-bottom:1px solid #edf1f6">${institution}</td>
+            <td style="padding:10px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid #edf1f6">${formatCurrency(amount)}</td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table>
+      ${grants.length > largestGrants.length ? `<p style="color:#65748b">Showing the 10 largest grants out of ${grants.length.toLocaleString("en-US")} new awards.</p>` : ""}
+    </div>
+  </div>
+</body>
+</html>`;
+  }
+
   async sendGrantMatches(
     matches: GrantMatch[],
     keywords: string[],

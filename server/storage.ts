@@ -61,14 +61,18 @@ export class MemStorage implements IStorage {
       const newGrants = await this.nsfApi.fetchRecentGrants(daysBack);
 
       if (newGrants.length > 0) {
-        const inserted = await grantStore.upsertGrants(newGrants);
-        console.log(`Upserted grants into database: ${inserted} new of ${newGrants.length} fetched`);
+        const insertedGrants = await grantStore.insertNewGrants(newGrants);
+        console.log(`Upserted grants into database: ${insertedGrants.length} new of ${newGrants.length} fetched`);
 
-        // Run agent analysis on new grants
-        try {
-          await this.agentService.analyzeNewGrants(newGrants);
-        } catch (agentError) {
-          console.error('Error in agent analysis:', agentError);
+        if (insertedGrants.length > 0) {
+          await this.agentService.sendGrantRefreshSummary(insertedGrants);
+
+          // Analyze only rows newly inserted by this refresh to avoid duplicate alerts.
+          try {
+            await this.agentService.analyzeNewGrants(insertedGrants);
+          } catch (agentError) {
+            console.error('Error in agent analysis:', agentError);
+          }
         }
       }
 
