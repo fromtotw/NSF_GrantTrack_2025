@@ -9,12 +9,23 @@ vite.config.ts.*
 data/
 *.csv
 *.json
+!package.json
+!package-lock.json
+!tsconfig.json
+!components.json
 
 # Environment variables
 .env
 .env.local
 .env.production
 .env.development
+.env.*
+!.env.example
+cookies.txt
+*.dump
+*.sql.gz
+*.pem
+*.key
 
 # Logs
 logs
