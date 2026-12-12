@@ -66,6 +66,21 @@ export default {
       }
     }
 
-    return env.ASSETS.fetch(request);
+    const asset = await env.ASSETS.fetch(request);
+    if (!asset.ok) return asset;
+
+    const headers = new Headers(asset.headers);
+    const extension = url.pathname.split('.').pop()?.toLowerCase();
+    const contentTypes = {
+      css: 'text/css; charset=utf-8',
+      html: 'text/html; charset=utf-8',
+      js: 'text/javascript; charset=utf-8',
+      json: 'application/json; charset=utf-8',
+    };
+    if (extension && contentTypes[extension]) {
+      headers.set('Content-Type', contentTypes[extension]);
+    }
+    headers.set('X-Content-Type-Options', 'nosniff');
+    return new Response(asset.body, { status: asset.status, headers });
   },
 };
