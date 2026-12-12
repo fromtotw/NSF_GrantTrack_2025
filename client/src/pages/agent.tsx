@@ -1,11 +1,10 @@
+import WorkbenchPage from "@/components/WorkbenchPage";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { agentConfigSchema, type AgentConfig } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
-import Navigation from "@/components/Navigation";
-import Header from "@/components/Header";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -35,7 +34,7 @@ export default function AgentPage() {
   });
 
   // Fetch existing agent config
-  const { data: agentConfig, isLoading } = useQuery({
+  const { data: agentConfig, isLoading } = useQuery<AgentConfig & { lastRunAt?: string }>({
     queryKey: ["/api/agent/config"],
     enabled: true
   });
@@ -147,33 +146,24 @@ export default function AgentPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Header />
-      <div className="container mx-auto p-6 max-w-4xl">
-      <Navigation />
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold flex items-center gap-2 mb-2">
-          <Brain className="h-8 w-8 text-primary" />
-          AI Grant Agent
-        </h1>
-        <p className="text-muted-foreground">
-          Configure the AI agent to automatically analyze new NSF grants and email you relevant matches every 3 days.
-        </p>
-      </div>
-
-      <Alert className="mb-6 border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950">
-        <Info className="h-4 w-4 text-amber-600" />
-        <AlertTitle className="text-amber-800 dark:text-amber-200">Demo Only</AlertTitle>
-        <AlertDescription className="text-amber-700 dark:text-amber-300">
-          {"This is a demo preview of the AI Agent. Please "}<a href="/auth" className="font-semibold underline hover:text-amber-900">sign in</a>{" to use the full agent tracking features."}
+    <WorkbenchPage
+      section="Research automation"
+      title="Demo AI Agent"
+      description="Explore how keywords and a relevance threshold shape your NSF award reports."
+    >
+      <Alert className="mb-6 border-[#c9dddb] bg-[#e8f2f0] dark:border-amber-700 dark:bg-amber-950">
+        <Info className="h-4 w-4 text-teal-600" />
+        <AlertTitle className="text-teal-800 dark:text-teal-200">Demo workspace</AlertTitle>
+        <AlertDescription className="text-teal-700 dark:text-teal-300">
+          <a href="/auth" className="font-semibold underline hover:text-teal-900">Sign in</a> to set up personal alerts in My AI Tracker Agent.
         </AlertDescription>
       </Alert>
 
       {/* Current Active Configuration */}
       {agentConfig && (
-        <Card className="mb-6 border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950">
+        <Card className="mb-6 border-teal-200 bg-teal-50 dark:border-teal-800 dark:bg-teal-950">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-green-800 dark:text-green-200">
+            <CardTitle className="flex items-center gap-2 text-teal-800 dark:text-teal-200">
               <Activity className="h-5 w-5" />
               Current Active Configuration
             </CardTitle>
@@ -181,12 +171,12 @@ export default function AgentPage() {
           <CardContent>
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <h4 className="font-medium text-green-900 dark:text-green-100">Agent Details</h4>
+                <h4 className="font-medium text-teal-900 dark:text-teal-100">Agent Details</h4>
                 <div className="space-y-2 mt-2 text-sm">
                   <div><strong>Name:</strong> {agentConfig.name}</div>
                   <div><strong>Email:</strong> {agentConfig.email}</div>
                   <div><strong>Status:</strong> 
-                    <Badge className={`ml-2 ${agentConfig.isActive ? 'bg-green-500' : 'bg-gray-500'}`}>
+                    <Badge className={`ml-2 ${agentConfig.isActive ? 'bg-teal-500' : 'bg-gray-500'}`}>
                       {agentConfig.isActive ? 'Active' : 'Inactive'}
                     </Badge>
                   </div>
@@ -194,7 +184,7 @@ export default function AgentPage() {
                 </div>
               </div>
               <div>
-                <h4 className="font-medium text-green-900 dark:text-green-100">Keywords</h4>
+                <h4 className="font-medium text-teal-900 dark:text-teal-100">Keywords</h4>
                 <div className="flex flex-wrap gap-1 mt-2">
                   {agentConfig.keywords?.map((keyword, index) => (
                     <Badge key={index} variant="outline" className="text-xs">
@@ -202,8 +192,8 @@ export default function AgentPage() {
                     </Badge>
                   ))}
                 </div>
-                <div className="text-xs text-green-700 dark:text-green-300 mt-2">
-                  🤖 Agent monitors grants every 3 days and emails relevant matches
+                <div className="text-xs text-teal-700 dark:text-teal-300 mt-2">
+                  Agent monitors grants every 3 days and emails relevant matches
                 </div>
               </div>
             </div>
@@ -211,9 +201,9 @@ export default function AgentPage() {
         </Card>
       )}
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-5 lg:grid-cols-3">
         {/* Configuration Form */}
-        <div className="md:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           <Card data-testid="agent-config-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -403,11 +393,11 @@ export default function AgentPage() {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm">Keywords:</span>
-                <span className="text-sm font-medium">{form.watch("keywords").length}</span>
+                <span className="wb-mono text-sm font-medium">{form.watch("keywords").length}</span>
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-sm">Min Score:</span>
-                <span className="text-sm font-medium">{form.watch("minRelevanceScore")}%</span>
+                <span className="wb-mono text-sm font-medium">{form.watch("minRelevanceScore")}%</span>
               </div>
               {agentConfig && typeof agentConfig === 'object' && 'lastRunAt' in agentConfig && agentConfig.lastRunAt ? (
                 <div className="flex items-center justify-between">
@@ -450,19 +440,19 @@ export default function AgentPage() {
             </CardHeader>
             <CardContent className="space-y-3 text-sm">
               <div className="flex items-start gap-2">
-                <div className="bg-primary text-primary-foreground rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">1</div>
+                <div className="wb-mono shrink-0 bg-secondary text-primary rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">1</div>
                 <p>Every 3 days, the system fetches new NSF grants</p>
               </div>
               <div className="flex items-start gap-2">
-                <div className="bg-primary text-primary-foreground rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">2</div>
+                <div className="wb-mono shrink-0 bg-secondary text-primary rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">2</div>
                 <p>AI analyzes each grant against your keywords</p>
               </div>
               <div className="flex items-start gap-2">
-                <div className="bg-primary text-primary-foreground rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">3</div>
+                <div className="wb-mono shrink-0 bg-secondary text-primary rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">3</div>
                 <p>Relevant grants are compiled into a report</p>
               </div>
               <div className="flex items-start gap-2">
-                <div className="bg-primary text-primary-foreground rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">4</div>
+                <div className="wb-mono shrink-0 bg-secondary text-primary rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">4</div>
                 <p>Report is automatically sent to your email</p>
               </div>
             </CardContent>
@@ -470,28 +460,6 @@ export default function AgentPage() {
         </div>
       </div>
 
-      {/* Email Status */}
-      <Card className="mt-6">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Mail className="h-5 w-5 text-primary" />
-            Email Service Status
-          </CardTitle>
-          <CardDescription>
-            Using Resend for reliable email delivery
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Alert>
-            <Info className="h-4 w-4" />
-            <AlertTitle>Resend Configured</AlertTitle>
-            <AlertDescription>
-              Email service is ready for sending grant reports.
-            </AlertDescription>
-          </Alert>
-        </CardContent>
-      </Card>
-      </div>
-    </div>
+    </WorkbenchPage>
   );
 }

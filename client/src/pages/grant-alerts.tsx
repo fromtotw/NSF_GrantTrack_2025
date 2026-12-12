@@ -1,3 +1,4 @@
+import WorkbenchPage from "@/components/WorkbenchPage";
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,8 +24,6 @@ import { apiRequest } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createNotificationSubscriptionSchema, type CreateNotificationSubscription, type NotificationSubscription } from "@shared/schema";
-import Navigation from "@/components/Navigation";
-import Header from "@/components/Header";
 
 export default function GrantAlertsPage() {
   const [, setLocation] = useLocation();
@@ -185,9 +184,9 @@ export default function GrantAlertsPage() {
   const getFrequencyBadge = (frequency: string) => {
     switch (frequency) {
       case '5days':
-        return <Badge variant="default" className="bg-blue-100 text-blue-800">Every 5 Days</Badge>;
+        return <Badge variant="default" className="bg-teal-100 text-teal-800">Every 5 Days</Badge>;
       case '15days':
-        return <Badge variant="secondary" className="bg-green-100 text-green-800">Every 15 Days</Badge>;
+        return <Badge variant="secondary" className="bg-teal-100 text-teal-800">Every 15 Days</Badge>;
       case 'monthly':
         return <Badge variant="outline" className="bg-gray-100 text-gray-800">Monthly</Badge>;
       default:
@@ -199,7 +198,7 @@ export default function GrantAlertsPage() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600 mx-auto"></div>
           <p className="mt-4 text-gray-600 dark:text-gray-400">Loading...</p>
         </div>
       </div>
@@ -211,27 +210,17 @@ export default function GrantAlertsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Header />
-      <div className="container mx-auto p-6 max-w-4xl">
-      <Navigation />
-
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold flex items-center gap-2 mb-2">
-          <Bell className="h-8 w-8 text-primary" />
-          Grant Alerts
-        </h1>
-        <p className="text-muted-foreground">
-          Create and manage notification subscriptions to receive automated grant alerts
-        </p>
-      </div>
-
+    <WorkbenchPage
+      section="Research automation"
+      title="My AI Tracker Agent"
+      description="Manage your research keywords, relevance thresholds and email schedule."
+    >
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center justify-between">
+          <CardTitle className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center">
               <Mail className="w-5 h-5 mr-2" />
-              Your Subscriptions
+              Grant alerts
             </div>
             <Dialog open={showSubscriptionDialog} onOpenChange={setShowSubscriptionDialog}>
               <DialogTrigger asChild>
@@ -254,7 +243,7 @@ export default function GrantAlertsPage() {
                   Add Subscription
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[500px]">
+              <DialogContent className="max-h-[90dvh] w-[94vw] overflow-y-auto rounded-xl sm:max-w-[500px]">
                 <DialogHeader>
                   <DialogTitle>
                     {editingSubscription ? 'Edit Notification Subscription' : 'Create Notification Subscription'}
@@ -375,7 +364,7 @@ export default function GrantAlertsPage() {
                       )}
                     />
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid sm:grid-cols-2 gap-4">
                       <FormField
                         control={form.control}
                         name="notificationFrequency"
@@ -451,18 +440,18 @@ export default function GrantAlertsPage() {
             </Dialog>
           </CardTitle>
           <CardDescription>
-            Manage your notification subscriptions to receive automated grant alerts
+            Each subscription tracks a separate research topic.
           </CardDescription>
         </CardHeader>
         <CardContent>
           {subscriptionsLoading ? (
             <div className="text-center py-8">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-teal-600 mx-auto"></div>
               <p className="text-sm text-gray-500 mt-2">Loading notification subscriptions...</p>
             </div>
           ) : notificationSubscriptions.length === 0 ? (
             <div className="text-center py-8">
-              <Mail className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+              <Mail className="w-12 h-12 mx-auto rounded-xl p-3 bg-secondary text-primary mb-4" />
               <p className="text-gray-600 dark:text-gray-400 mb-4">No notification subscriptions yet</p>
               <p className="text-sm text-gray-500">Create your first notification subscription to get started.</p>
             </div>
@@ -471,11 +460,11 @@ export default function GrantAlertsPage() {
               {notificationSubscriptions.map((subscription) => (
                 <div
                   key={subscription.id}
-                  className="border rounded-lg p-4 space-y-3"
+                  className="border rounded-lg p-4 space-y-3 bg-[#fbfcfc] break-words"
                   data-testid={`subscription-card-${subscription.id}`}
                 >
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 mb-2">
                         <h3 className="font-semibold text-lg" data-testid={`subscription-name-${subscription.id}`}>
                           {subscription.name}
@@ -488,12 +477,12 @@ export default function GrantAlertsPage() {
                         {subscription.email}
                       </p>
                     </div>
-                    <div className="flex items-center space-x-2 ml-4">
+                    <div className="flex items-center space-x-2">
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => handleEditSubscription(subscription)}
-                        data-testid={`button-edit-subscription-${subscription.id}`}
+                        aria-label={`Edit ${subscription.name}`} data-testid={`button-edit-subscription-${subscription.id}`}
                       >
                         <Edit className="w-3 h-3" />
                       </Button>
@@ -502,7 +491,7 @@ export default function GrantAlertsPage() {
                         size="sm"
                         onClick={() => handleDeleteSubscription(subscription.id)}
                         disabled={deleteSubscriptionMutation.isPending}
-                        data-testid={`button-delete-subscription-${subscription.id}`}
+                        aria-label={`Delete ${subscription.name}`} data-testid={`button-delete-subscription-${subscription.id}`}
                       >
                         <Trash2 className="w-3 h-3" />
                       </Button>
@@ -554,7 +543,6 @@ export default function GrantAlertsPage() {
           )}
         </CardContent>
       </Card>
-      </div>
-    </div>
+    </WorkbenchPage>
   );
 }

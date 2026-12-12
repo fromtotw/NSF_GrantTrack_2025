@@ -1,3 +1,4 @@
+import WorkbenchPage from "@/components/WorkbenchPage";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -205,10 +206,10 @@ export default function AdminPage() {
 
   const getStatusBadge = (user: AdminUser) => {
     if (user.isAdmin) {
-      return <Badge variant="default" className="bg-purple-500"><Crown className="w-3 h-3 mr-1" />Admin</Badge>;
+      return <Badge variant="default" className="bg-teal-500"><Crown className="w-3 h-3 mr-1" />Admin</Badge>;
     }
     if (user.subscriptionStatus === 'active') {
-      return <Badge variant="default" className="bg-green-500"><CheckCircle className="w-3 h-3 mr-1" />Active</Badge>;
+      return <Badge variant="default" className="bg-teal-500"><CheckCircle className="w-3 h-3 mr-1" />Active</Badge>;
     }
     if (user.subscriptionStatus === 'trial') {
       return <Badge variant="secondary"><Clock className="w-3 h-3 mr-1" />Trial ({user.trialDaysRemaining}d)</Badge>;
@@ -242,19 +243,8 @@ export default function AdminPage() {
   }
 
   return (
-    <div className="container mx-auto p-6 space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight" data-testid="heading-admin">Admin Dashboard</h1>
-          <p className="text-muted-foreground">Manage users, subscriptions, and grant alerts</p>
-        </div>
-        <Badge variant="outline" className="text-purple-600 border-purple-600">
-          <Shield className="w-4 h-4 mr-2" />
-          Administrator Access
-        </Badge>
-      </div>
-
+    <WorkbenchPage wide section="Administration" title="Admin dashboard" description="Manage users, subscriptions and grant alerts." action={<Badge variant="secondary"><Shield size={14} className="mr-2" />Administrator access</Badge>}>
+      <div className="space-y-6" data-testid="heading-admin">
       {/* Statistics Cards */}
       {stats && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -272,10 +262,10 @@ export default function AdminPage() {
           <Card data-testid="card-active-subscriptions">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Active Subscriptions</CardTitle>
-              <CheckCircle className="h-4 w-4 text-green-600" />
+              <CheckCircle className="h-4 w-4 text-teal-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600" data-testid="stat-active-subs">{stats.subscribedUsers}</div>
+              <div className="text-2xl font-bold text-teal-600" data-testid="stat-active-subs">{stats.subscribedUsers}</div>
               <p className="text-xs text-muted-foreground">{stats.trialUsers} on trial</p>
             </CardContent>
           </Card>
@@ -283,10 +273,10 @@ export default function AdminPage() {
           <Card data-testid="card-grant-alerts">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Grant Alerts</CardTitle>
-              <Mail className="h-4 w-4 text-blue-600" />
+              <Mail className="h-4 w-4 text-teal-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-blue-600" data-testid="stat-total-alerts">{stats.totalSubscriptions}</div>
+              <div className="text-2xl font-bold text-teal-600" data-testid="stat-total-alerts">{stats.totalSubscriptions}</div>
               <p className="text-xs text-muted-foreground">Total subscriptions</p>
             </CardContent>
           </Card>
@@ -294,10 +284,10 @@ export default function AdminPage() {
           <Card data-testid="card-admin-users">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Administrators</CardTitle>
-              <Crown className="h-4 w-4 text-purple-600" />
+              <Crown className="h-4 w-4 text-teal-600" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-purple-600" data-testid="stat-admin-count">{stats.adminUsers}</div>
+              <div className="text-2xl font-bold text-teal-600" data-testid="stat-admin-count">{stats.adminUsers}</div>
               <p className="text-xs text-muted-foreground">Admin accounts</p>
             </CardContent>
           </Card>
@@ -383,7 +373,7 @@ export default function AdminPage() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center">
-                          <Mail className="w-4 h-4 mr-2 text-blue-600" />
+                          <Mail className="w-4 h-4 mr-2 text-teal-600" />
                           <span data-testid={`text-alert-count-${user.id}`}>
                             {user.subscriptionCount} subscription{user.subscriptionCount !== 1 ? 's' : ''}
                           </span>
@@ -633,6 +623,7 @@ export default function AdminPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+      </div>
+    </WorkbenchPage>
   );
 }

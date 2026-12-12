@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 interface User {
@@ -54,7 +55,7 @@ export function useAuth() {
     },
   });
 
-  const user = authData || null;
+  const user = useMemo(() => authData ? { ...authData, name: [authData.firstName, authData.lastName].filter(Boolean).join(" ") || authData.email, avatarUrl: authData.profileImageUrl } : null, [authData]);
   const isAuthenticated = !!user;
   const isTrialActive = user?.subscriptionStatus === 'trial';
   const isSubscriptionActive = user?.subscriptionStatus === 'active';

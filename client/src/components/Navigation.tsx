@@ -34,27 +34,24 @@ export default function Navigation() {
           const isActive = location === item.path;
 
           return (
-            <Link key={item.path} href={item.path}>
-              <button
-                type="button"
+            <Link key={item.path} href={item.path} aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "wb-button wb-focus flex items-center gap-2 rounded-md px-3.5 py-2 text-[12px]",
+                  "wb-button wb-focus flex items-center gap-2 rounded-md px-2 sm:px-3.5 py-2 text-[11px] sm:text-[12px]",
                   isActive
                     ? "bg-[#e8f0ef] font-semibold text-[#174d56]"
                     : "font-medium text-[#72828a] hover:bg-[#f4f7f7] hover:text-[#345461]"
                 )}
                 data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, "-")}`}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="hidden sm:block h-3.5 w-3.5" />
                 <span>{item.label}</span>
-              </button>
             </Link>
           );
         })}
       </nav>
 
       <div className="hidden items-center gap-2 text-[11px] text-[#84929a] sm:flex">
-        <CircleHelp className="h-3.5 w-3.5" />
+        <CircleHelp className="hidden sm:block h-3.5 w-3.5" />
         <span>Award records from NSF public data</span>
       </div>
     </div>

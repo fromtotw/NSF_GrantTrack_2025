@@ -21,13 +21,13 @@ export default function AuthSuccess() {
   }, [user, isLoading, setLocation]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <CheckCircle className="h-16 w-16 text-green-500" />
+            <CheckCircle className="h-10 w-10 text-teal-500" />
           </div>
-          <CardTitle className="text-2xl font-bold text-green-700 dark:text-green-400">
+          <CardTitle className="text-2xl font-bold text-teal-700 dark:text-teal-400">
             Welcome to NSF Grants Explorer!
           </CardTitle>
           <CardDescription>
@@ -59,8 +59,8 @@ export default function AuthSuccess() {
             </Button>
           )}
           
-          <div className="text-center text-sm text-muted-foreground mt-4 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg">
-            <p className="font-semibold text-green-700 dark:text-green-400">🎉 Your free trial includes:</p>
+          <div className="text-center text-sm text-muted-foreground mt-4 p-4 bg-teal-50 dark:bg-teal-900/20 rounded-lg">
+            <p className="font-semibold text-teal-700 dark:text-teal-400">Your free trial includes:</p>
             <p>• Unlimited keyword tracking</p>
             <p>• AI-powered grant analysis</p>
             <p>• Email notifications for matching grants</p>

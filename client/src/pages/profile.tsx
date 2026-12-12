@@ -1,3 +1,4 @@
+import WorkbenchPage from "@/components/WorkbenchPage";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -77,9 +78,9 @@ export default function ProfilePage() {
     
     switch (user.subscriptionStatus) {
       case 'trial':
-        return <Badge variant="secondary" className="bg-blue-100 text-blue-800"><Clock className="w-3 h-3 mr-1" />Free Trial</Badge>;
+        return <Badge variant="secondary" className="bg-teal-100 text-teal-800"><Clock className="w-3 h-3 mr-1" />Free Trial</Badge>;
       case 'active':
-        return <Badge variant="default" className="bg-green-100 text-green-800"><CheckCircle className="w-3 h-3 mr-1" />Active</Badge>;
+        return <Badge variant="default" className="bg-teal-100 text-teal-800"><CheckCircle className="w-3 h-3 mr-1" />Active</Badge>;
       case 'past_due':
         return <Badge variant="destructive">Payment Due</Badge>;
       case 'canceled':
@@ -101,7 +102,7 @@ export default function ProfilePage() {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-teal-600 mx-auto"></div>
           <p className="mt-4 text-gray-600 dark:text-gray-400">Loading profile...</p>
         </div>
       </div>
@@ -115,35 +116,13 @@ export default function ProfilePage() {
   const subscription = (subscriptionData as any)?.squareSubscription;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center">
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              onClick={() => setLocation('/')}
-              className="mr-4"
-              data-testid="button-back-dashboard"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Dashboard
-            </Button>
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Profile & Subscription</h1>
-          </div>
-          <Button 
-            variant="outline" 
-            onClick={() => logout()}
-            disabled={isLoggingOut}
-            data-testid="button-logout"
-          >
-            <LogOut className="w-4 h-4 mr-2" />
-            {isLoggingOut ? 'Logging out...' : 'Logout'}
-          </Button>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <WorkbenchPage
+      section="Account settings"
+      title="Profile & subscription"
+      description="Review your account details, notification settings and membership."
+      action={<Button variant="outline" onClick={() => logout()} disabled={isLoggingOut} data-testid="button-logout"><LogOut size={15} className="mr-2" />{isLoggingOut ? 'Logging out…' : 'Log out'}</Button>}
+    >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Profile Information */}
           <Card>
             <CardHeader>
@@ -157,10 +136,10 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent className="space-y-6">
               {/* User Avatar and Basic Info */}
-              <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-4 [overflow-wrap:anywhere]">
                 <Avatar className="w-16 h-16">
                   <AvatarImage src={user?.avatarUrl} alt={user?.name || user?.email || 'User'} />
-                  <AvatarFallback className="bg-blue-100 text-blue-600 text-lg font-semibold">
+                  <AvatarFallback className="bg-teal-100 text-teal-600 text-lg font-semibold">
                     {user?.name?.charAt(0)?.toUpperCase() || user?.email?.charAt(0)?.toUpperCase() || '?'}
                   </AvatarFallback>
                 </Avatar>
@@ -173,7 +152,7 @@ export default function ProfilePage() {
               <Separator />
 
               {/* Email Notifications */}
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <Label htmlFor="email-notifications" className="text-base">Email Notifications</Label>
                   <p className="text-sm text-gray-600 dark:text-gray-400">
@@ -192,7 +171,7 @@ export default function ProfilePage() {
               <Separator />
 
               {/* Account Created */}
-              <div className="flex items-center justify-between text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
                 <span className="text-gray-600 dark:text-gray-400">Member since</span>
                 <span className="font-medium" data-testid="text-member-since">
                   {user?.createdAt ? formatDate(user.createdAt) : 'N/A'}
@@ -214,7 +193,7 @@ export default function ProfilePage() {
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Current Status */}
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="font-medium">Status</span>
                 <div data-testid="badge-subscription-status">
                   {getSubscriptionStatusBadge()}
@@ -223,15 +202,15 @@ export default function ProfilePage() {
 
               {/* Trial Information */}
               {user?.subscriptionStatus === 'trial' && (
-                <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
+                <div className="bg-teal-50 dark:bg-teal-900/20 p-4 rounded-lg">
                   <div className="flex items-center mb-2">
-                    <Clock className="w-4 h-4 mr-2 text-blue-600" />
-                    <span className="font-medium text-blue-800 dark:text-blue-200">Free Trial Active</span>
+                    <Clock className="w-4 h-4 mr-2 text-teal-600" />
+                    <span className="font-medium text-teal-800 dark:text-teal-200">Free Trial Active</span>
                   </div>
-                  <p className="text-sm text-blue-600 dark:text-blue-300">
+                  <p className="text-sm text-teal-600 dark:text-teal-300">
                     <span className="font-semibold" data-testid="text-trial-days">{user?.trialDaysRemaining || 0}</span> days remaining
                   </p>
-                  <p className="text-xs text-blue-500 mt-1">
+                  <p className="text-xs text-teal-500 mt-1">
                     Trial ends on {user?.trialEndsAt ? formatDate(user.trialEndsAt) : 'N/A'}
                   </p>
                 </div>
@@ -239,17 +218,17 @@ export default function ProfilePage() {
 
               {/* Active Subscription Information */}
               {user?.subscriptionStatus === 'active' && (
-                <div className="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg">
+                <div className="bg-teal-50 dark:bg-teal-900/20 p-4 rounded-lg">
                   <div className="flex items-center mb-2">
-                    <CheckCircle className="w-4 h-4 mr-2 text-green-600" />
-                    <span className="font-medium text-green-800 dark:text-green-200">Active Subscription</span>
+                    <CheckCircle className="w-4 h-4 mr-2 text-teal-600" />
+                    <span className="font-medium text-teal-800 dark:text-teal-200">Active Subscription</span>
                   </div>
                   <div className="text-sm space-y-1">
-                    <p className="text-green-600 dark:text-green-300">
+                    <p className="text-teal-600 dark:text-teal-300">
                       Status: <span className="capitalize">Active</span>
                     </p>
                     {user?.subscriptionEndsAt && (
-                      <p className="text-green-600 dark:text-green-300">
+                      <p className="text-teal-600 dark:text-teal-300">
                         Renews: {formatDate(user.subscriptionEndsAt)}
                       </p>
                     )}
@@ -285,7 +264,7 @@ export default function ProfilePage() {
 
               {subscriptionLoading && (
                 <div className="text-center py-4">
-                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto"></div>
+                  <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-teal-600 mx-auto"></div>
                   <p className="text-sm text-gray-500 mt-2">Loading subscription details...</p>
                 </div>
               )}
@@ -294,8 +273,8 @@ export default function ProfilePage() {
         </div>
 
         {/* Grant Alerts Link */}
-        <Card className="mt-8">
-          <CardContent className="flex items-center justify-between py-6">
+        <Card className="mt-5">
+          <CardContent className="flex flex-wrap items-center justify-between gap-3 py-6">
             <div className="flex items-center">
               <Mail className="w-5 h-5 mr-3 text-primary" />
               <div>
@@ -310,7 +289,7 @@ export default function ProfilePage() {
         </Card>
 
         {/* Additional Information */}
-        <Card className="mt-8">
+        <Card className="mt-5">
           <CardHeader>
             <CardTitle className="flex items-center">
               <Mail className="w-5 h-5 mr-2" />
@@ -320,24 +299,23 @@ export default function ProfilePage() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
               <div className="p-4 border rounded-lg">
-                <Calendar className="w-8 h-8 mx-auto mb-2 text-blue-600" />
+                <Calendar className="w-8 h-8 mx-auto mb-2 text-teal-600" />
                 <h3 className="font-semibold">Grant Tracking</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400">Monitor NSF grants automatically</p>
               </div>
               <div className="p-4 border rounded-lg">
-                <Crown className="w-8 h-8 mx-auto mb-2 text-purple-600" />
+                <Crown className="w-8 h-8 mx-auto mb-2 text-teal-600" />
                 <h3 className="font-semibold">AI Analysis</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400">AI-powered grant relevance scoring</p>
               </div>
               <div className="p-4 border rounded-lg">
-                <Mail className="w-8 h-8 mx-auto mb-2 text-green-600" />
+                <Mail className="w-8 h-8 mx-auto mb-2 text-teal-600" />
                 <h3 className="font-semibold">Email Alerts</h3>
                 <p className="text-sm text-gray-600 dark:text-gray-400">Get notified of matching opportunities</p>
               </div>
             </div>
           </CardContent>
         </Card>
-      </div>
-    </div>
+    </WorkbenchPage>
   );
 }

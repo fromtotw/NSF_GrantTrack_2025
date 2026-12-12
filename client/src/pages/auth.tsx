@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Chrome, Shield, Code2 } from "lucide-react";
+import { FlaskConical, ArrowRight, Check } from "lucide-react";
 
 export default function AuthPage() {
   const handleLogin = () => {
@@ -8,17 +8,15 @@ export default function AuthPage() {
     window.location.href = '/api/login';
   };
 
-  const handleGoogleLogin = handleLogin;
-  const handleAppleLogin = handleLogin;  
-  const handleReplitLogin = handleLogin;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold">Welcome to NSF Grants Explorer</CardTitle>
+          <a href="/" className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-lg bg-primary text-white" aria-label="Dashboard"><FlaskConical size={22}/></a>
+          <CardTitle className="text-xl">NSF Grants Tracker</CardTitle>
           <CardDescription>
-            Sign in to access AI-powered grant analysis with your 30-day free trial
+            Sign in to manage your research alerts.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -28,20 +26,18 @@ export default function AuthPage() {
             className="w-full"
             data-testid="button-login"
           >
-            <Code2 className="mr-2 h-4 w-4" />
-            Sign In
+            Sign in <ArrowRight size={15} className="ml-2" />
           </Button>
           
           <div className="text-center text-xs text-muted-foreground">
             <p>Sign in with Google, Apple, GitHub, or email</p>
           </div>
           
-          <div className="text-center text-sm text-muted-foreground mt-6">
-            <p>🎉 <strong>30-day free trial</strong> included</p>
-            <p className="mt-2">• Unlimited keyword tracking</p>
-            <p>• AI-powered grant analysis</p>
-            <p>• Email notifications</p>
+          <div className="space-y-2 rounded-lg bg-[#f1f6f5] p-4 text-sm text-[#405660]">
+            <p className="text-[11px] uppercase tracking-widest font-semibold text-primary">30-day free trial</p>
+            {["Unlimited keyword tracking", "AI-powered grant analysis", "Email notifications"].map(label => <p key={label} className="flex items-center gap-2"><Check size={14} className="text-primary" />{label}</p>)}
           </div>
+          <a href="/" className="block text-center text-xs text-primary hover:underline">Back to dashboard</a>
         </CardContent>
       </Card>
     </div>

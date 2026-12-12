@@ -43,11 +43,11 @@ export default function AuthError() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 to-rose-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
-            <AlertCircle className="h-16 w-16 text-red-500" />
+            <AlertCircle className="h-10 w-10 text-red-500" />
           </div>
           <CardTitle className="text-2xl font-bold text-red-700 dark:text-red-400">
             Sign-in Failed
