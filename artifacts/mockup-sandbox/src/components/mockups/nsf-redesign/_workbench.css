@@ -1,0 +1,46 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap");
+
+.precision-workbench {
+  --wb-ink: #1b2b38;
+  --wb-muted: #677783;
+  --wb-faint: #8a9aa5;
+  --wb-line: #dce4e7;
+  --wb-paper: #f4f7f7;
+  --wb-panel: #ffffff;
+  --wb-teal: #146b70;
+  --wb-teal-dark: #10575d;
+  --wb-teal-pale: #e6f1f0;
+  --wb-cobalt: #315f7d;
+  --wb-warm: #f5f0e7;
+  color: var(--wb-ink);
+  background: var(--wb-paper);
+  font-family: "DM Sans", sans-serif;
+  min-height: 100vh;
+}
+
+.precision-workbench *,
+.precision-workbench *::before,
+.precision-workbench *::after { box-sizing: border-box; }
+
+.precision-workbench .wb-display { font-family: "Manrope", sans-serif; }
+.precision-workbench .wb-mono { font-family: "DM Mono", monospace; font-variant-numeric: tabular-nums; }
+.precision-workbench .wb-scrollbar { scrollbar-width: thin; scrollbar-color: #c3d0d4 transparent; }
+
+.precision-workbench .wb-appear { animation: wb-appear .42s ease-out both; }
+.precision-workbench .wb-appear-delay { animation: wb-appear .52s .06s ease-out both; }
+@keyframes wb-appear {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.precision-workbench .wb-panel-shadow { box-shadow: 0 2px 8px rgba(27, 43, 56, .035), 0 12px 28px rgba(27, 43, 56, .025); }
+.precision-workbench .wb-button { transition: background-color .16s ease, color .16s ease, border-color .16s ease, transform .16s ease; }
+.precision-workbench .wb-button:active { transform: translateY(1px); }
+.precision-workbench .wb-focus:focus-visible { outline: 2px solid #458d90; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .precision-workbench *, .precision-workbench *::before, .precision-workbench *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
