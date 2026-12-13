@@ -3,6 +3,7 @@ import { SquareService } from '../services/squareService';
 import { AuthService } from '../services/authService';
 import { requireAuth } from '../middleware/auth';
 import { z } from 'zod';
+import { getRequestOrigin } from '../requestOrigin';
 
 const router = Router();
 const squareService = new SquareService();
@@ -49,9 +50,11 @@ router.post('/create-checkout-session', requireAuth, async (req, res) => {
       });
     }
 
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
-    const successUrl = `${frontendUrl}/dashboard?payment=success`;
-    const cancelUrl = `${frontendUrl}/pricing?payment=canceled`;
+    // Square requires absolute return URLs. Build them from the current
+    // request so checkout returns to the site hostname the user started on.
+    const requestOrigin = getRequestOrigin(req);
+    const successUrl = new URL('/dashboard?payment=success', requestOrigin).toString();
+    const cancelUrl = new URL('/pricing?payment=canceled', requestOrigin).toString();
 
     const session = await squareService.createCheckoutSession(
       user,

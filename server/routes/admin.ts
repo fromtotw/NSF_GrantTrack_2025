@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { getRequestOrigin } from '../requestOrigin';
 import { requireAuth, requireAdmin } from '../middleware/auth';
 import { AuthService } from '../services/authService';
 import { multiEmailService } from '../services/alternativeEmailService';
@@ -112,6 +113,7 @@ router.post('/users/:id/extend-subscription', async (req, res) => {
     }
 
     const formattedDate = result.newEndDate.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    const appOrigin = getRequestOrigin(req);
 
     const htmlContent = `
       <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
@@ -128,7 +130,7 @@ router.post('/users/:id/extend-subscription', async (req, res) => {
           <p style="margin: 16px 0 0 0; font-size: 14px; color: #666;">You can continue using all features including AI-powered grant matching and email notifications.</p>
         </div>
         <div style="text-align: center; padding: 16px;">
-          <a href="https://nsf-grant-tracker-2025.sequencingmaster.com" style="display: inline-block; background: #667eea; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: bold;">Visit NSF Grant Tracker</a>
+          <a href="${appOrigin}/" style="display: inline-block; background: #667eea; color: white; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: bold;">Visit NSF Grant Tracker</a>
         </div>
         <p style="text-align: center; font-size: 12px; color: #999; margin-top: 24px;">NSF Grant Tracker - Your AI-Powered Grant Discovery Platform</p>
       </div>

@@ -29,7 +29,6 @@ const authService = new AuthService();
 const requiredEnvVars = {
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
   GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
-  FRONTEND_URL: process.env.FRONTEND_URL || 'http://localhost:5173',
   BASE_URL: process.env.BASE_URL || 'http://localhost:5000'
 };
 
@@ -145,17 +144,17 @@ router.get('/google/callback', async (req, res) => {
     const { code, state, error } = req.query;
 
     if (error) {
-      return res.redirect(`${requiredEnvVars.FRONTEND_URL}/auth/error?error=${encodeURIComponent(error as string)}`);
+      return res.redirect(`/auth/error?error=${encodeURIComponent(error as string)}`);
     }
 
     if (!code || !state) {
-      return res.redirect(`${requiredEnvVars.FRONTEND_URL}/auth/error?error=missing_parameters`);
+      return res.redirect('/auth/error?error=missing_parameters');
     }
 
     // Verify state parameter (CSRF protection)
     const sessionOAuth = req.session?.oauth;
     if (!sessionOAuth || sessionOAuth.state !== state || sessionOAuth.provider !== 'google') {
-      return res.redirect(`${requiredEnvVars.FRONTEND_URL}/auth/error?error=invalid_state`);
+      return res.redirect('/auth/error?error=invalid_state');
     }
 
     // Exchange code for tokens
@@ -182,7 +181,7 @@ router.get('/google/callback', async (req, res) => {
         statusText: tokenResponse.statusText,
         error: errorData
       });
-      return res.redirect(`${requiredEnvVars.FRONTEND_URL}/auth/error?error=token_exchange_failed`);
+      return res.redirect('/auth/error?error=token_exchange_failed');
     }
 
     const tokens = await tokenResponse.json();
@@ -196,7 +195,7 @@ router.get('/google/callback', async (req, res) => {
 
     if (!userResponse.ok) {
       console.error('Failed to fetch user info');
-      return res.redirect(`${requiredEnvVars.FRONTEND_URL}/auth/error?error=user_info_failed`);
+      return res.redirect('/auth/error?error=user_info_failed');
     }
 
     const googleUser = await userResponse.json();
@@ -233,10 +232,10 @@ router.get('/google/callback', async (req, res) => {
     });
 
     // Redirect to frontend with success
-    res.redirect(`${requiredEnvVars.FRONTEND_URL}/auth/success`);
+    res.redirect('/auth/success');
   } catch (error) {
     console.error('Google OAuth callback error:', error);
-    res.redirect(`${requiredEnvVars.FRONTEND_URL}/auth/error?error=callback_failed`);
+    res.redirect('/auth/error?error=callback_failed');
   }
 });
 
