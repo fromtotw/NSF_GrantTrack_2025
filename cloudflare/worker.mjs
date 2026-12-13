@@ -6,6 +6,7 @@ import {
   getGrants,
   getStats,
 } from "./neon-api.mjs";
+import { refreshNeonGrants } from "./refresh.mjs";
 
 const REPLIT_ORIGIN = 'https://grant-track.replit.app';
 
@@ -38,6 +39,22 @@ function redirectToReplit(request, pathname = new URL(request.url).pathname) {
 }
 
 export default {
+  async scheduled(_controller, env, context) {
+    context.waitUntil(
+      refreshNeonGrants(env)
+        .then((result) => {
+          console.log("Scheduled NSF refresh completed", result);
+        })
+        .catch((error) => {
+          console.error("Scheduled NSF refresh failed", {
+            errorName: error instanceof Error ? error.name : "UnknownError",
+            message: error instanceof Error ? error.message : "Unknown error",
+          });
+          throw error;
+        }),
+    );
+  },
+
   async fetch(request, env) {
     const url = new URL(request.url);
 
