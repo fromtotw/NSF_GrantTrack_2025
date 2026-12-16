@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { SquareService } from '../services/squareService';
+import { PlanUnavailableError, SquareService } from '../services/squareService';
 import { AuthService } from '../services/authService';
 import { requireAuth } from '../middleware/auth';
 import { z } from 'zod';
@@ -68,6 +68,9 @@ router.post('/create-checkout-session', requireAuth, async (req, res) => {
       sessionId: session.id
     });
   } catch (error) {
+    if (error instanceof PlanUnavailableError) {
+      return res.status(409).json({ message: error.message });
+    }
     console.error('Create checkout session error:', error);
     res.status(500).json({ 
       error: 'Failed to create checkout session',

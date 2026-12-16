@@ -5,25 +5,29 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Check, Zap, Crown } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { isDisplayablePlan, planAvailability } from "@shared/planAvailability";
 import { Link } from "wouter";
 
 interface Plan {
   id: string;
   name: string;
-  description: string;
+  description: string | null;
   priceMonthly: number;
-  features: string[];
-  isActive: boolean;
+  features: string[] | null;
+  isActive: boolean | null;
 }
 
 export default function PricingPage() {
   const [loading, setLoading] = useState<string | null>(null);
   
-  const { data: plansData, isLoading } = useQuery({
+  const { data: plansData, isLoading, isError, refetch } = useQuery<{ plans: Plan[] }>({
+    staleTime: 0,
     queryKey: ['/api/payments/plans'],
   });
 
-  const handleSubscribe = async (planId: string) => {
+  const handleSubscribe = async (plan: Plan) => {
+    if (loading || planAvailability(plan) !== "paid") return;
+    const planId = plan.id;
     setLoading(planId);
     try {
       const response = await fetch('/api/payments/create-checkout-session', {
@@ -44,6 +48,7 @@ export default function PricingPage() {
           // Redirect to login
           window.location.href = '/auth';
         } else {
+          if (response.status === 409) void refetch();
           alert(error.message || 'Failed to create checkout session');
         }
       }
@@ -70,7 +75,7 @@ export default function PricingPage() {
     );
   }
 
-  const plans: Plan[] = (plansData as any)?.plans || [];
+  const plans = !isError && Array.isArray(plansData?.plans) ? plansData.plans.filter(isDisplayablePlan) : [];
 
   return (
     <WorkbenchPage
@@ -79,12 +84,11 @@ export default function PricingPage() {
       description="Track research keywords and receive AI-matched award alerts by email."
     >
       <div className={`mx-auto grid gap-6 ${plans.length === 1 ? 'max-w-lg' : 'max-w-4xl md:grid-cols-2'}`}>
-        {!plans.length && <p className="rounded-xl border bg-white p-6 md:col-span-2">Plans are currently unavailable. Please try again later.</p>}
+        {!plans.length && <p className="rounded-xl border bg-white p-6 md:col-span-2">{isError ? "Could not load plans." : "Plans are currently unavailable."} Please try again later.</p>}
           {plans.map((plan) => {
             const isYearly = plan.id === 'yearly';
-            const monthlyPrice = formatPrice(plan.priceMonthly);
-            const yearlyDiscount = isYearly ? (plan.priceMonthly * 12) - (plan.priceMonthly * 10) : 0;
-            
+            const isFree = planAvailability(plan) === 'free';
+
             return (
               <Card 
                 key={plan.id} 
@@ -109,30 +113,19 @@ export default function PricingPage() {
                   <CardDescription>{plan.description}</CardDescription>
                   <div className="mt-4">
                     <span className="wb-mono text-3xl font-medium tracking-tight text-gray-900 dark:text-white">
-                      ${monthlyPrice}
+                      {isFree ? 'Free' : `$${formatPrice(plan.priceMonthly)}`}
                     </span>
-                    <span className="text-gray-600 dark:text-gray-300">
-                      /{isYearly ? 'year' : 'month'}
-                    </span>
-                    {isYearly && (
-                      <div className="text-sm text-teal-600 font-medium mt-1">
-                        Save ${formatPrice(yearlyDiscount)} per year
-                      </div>
+                    {!isFree && (
+                      <span className="text-gray-600 dark:text-gray-300">
+                        /{isYearly ? 'year' : 'month'}
+                      </span>
                     )}
                   </div>
                 </CardHeader>
                 
                 <CardContent className="flex flex-1 flex-col">
-                  <div className="mb-6">
-                    <div className="bg-secondary border border-[#d1e3e0] rounded-lg p-3 mb-4">
-                      <p className="text-primary text-sm font-medium text-center">
-                        30-day free trial included
-                      </p>
-                    </div>
-                  </div>
-                  
                   <ul className="space-y-3 mb-6 flex-1">
-                    {plan.features.map((feature, index) => (
+                    {plan.features?.map((feature, index) => (
                       <li key={index} className="flex items-center text-sm" data-testid={`feature-${plan.id}-${index}`}>
                         <Check className="w-4 h-4 text-teal-500 mr-3 flex-shrink-0" />
                         {feature}
@@ -140,25 +133,16 @@ export default function PricingPage() {
                     ))}
                   </ul>
                   
-                  <Button
-                    onClick={() => handleSubscribe(plan.id)}
-                    disabled={loading === plan.id}
-                    className="w-full"
-                    data-testid={`button-subscribe-${plan.id}`}
-                  >
-                    {loading === plan.id ? (
-                      <div className="flex items-center">
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                        Processing...
-                      </div>
-                    ) : (
-                      `Start Free Trial`
-                    )}
-                  </Button>
-                  
-                  <p className="text-xs text-center text-gray-500 mt-3">
-                    Cancel anytime during trial • No commitment
-                  </p>
+                  {!isFree && (
+                    <Button
+                      onClick={() => handleSubscribe(plan)}
+                      disabled={loading !== null}
+                      className="w-full"
+                      data-testid={`button-subscribe-${plan.id}`}
+                    >
+                      {loading === plan.id ? 'Processing...' : 'Continue to checkout'}
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             );

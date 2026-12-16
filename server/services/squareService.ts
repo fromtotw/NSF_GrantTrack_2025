@@ -4,10 +4,13 @@ import { neon } from '@neondatabase/serverless';
 import { eq, sql } from 'drizzle-orm';
 import { users, subscriptionPlans } from '@shared/schema';
 import type { User } from '@shared/schema';
+import { isDisplayablePlan, planAvailability } from '@shared/planAvailability';
 import crypto from 'crypto';
 
 const neonSql = neon(process.env.DATABASE_URL!);
 const db = drizzle(neonSql);
+
+export class PlanUnavailableError extends Error {}
 
 export class SquareService {
   private client: SquareClient;
@@ -64,18 +67,17 @@ export class SquareService {
   }
 
   async createCheckoutSession(user: User, planId: string, successUrl: string, cancelUrl: string) {
-    const customerId = await this.getOrCreateCustomer(user);
-
     const [plan] = await db
       .select()
       .from(subscriptionPlans)
       .where(eq(subscriptionPlans.id, planId))
       .limit(1);
 
-    if (!plan || !plan.isActive) {
-      throw new Error('Invalid subscription plan');
+    if (planAvailability(plan) !== 'paid') {
+      throw new PlanUnavailableError('This plan is not available for checkout.');
     }
 
+    const customerId = await this.getOrCreateCustomer(user);
     console.log(`Creating Square checkout: sandbox=${this.isSandbox}, plan=${planId}, customer=${customerId}`);
 
     try {
@@ -121,10 +123,11 @@ export class SquareService {
   }
 
   async getSubscriptionPlans() {
-    return await db
+    const plans = await db
       .select()
       .from(subscriptionPlans)
       .where(eq(subscriptionPlans.isActive, true));
+    return plans.filter(isDisplayablePlan);
   }
 
   async handleWebhook(rawBody: string, signature: string, notificationUrl: string) {
