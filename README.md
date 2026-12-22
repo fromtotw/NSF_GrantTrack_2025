@@ -16,6 +16,8 @@ GrantTrack 从美国国家科学基金会（NSF）获取资助项目，支持按
 
 ## 在新环境运行
 
+Replit 到本机、Antigravity 的迁移方式及本地安装步骤，见 [本机迁移与安装说明](./LOCAL_SETUP_AND_MIGRATION.md)。
+
 使用 Node.js 20、npm 和兼容 `@neondatabase/serverless` WebSocket 驱动的 PostgreSQL 服务。普通本地 PostgreSQL 实例需要兼容的代理或更换驱动。
 
 1. 在项目根目录运行 `npm ci`，使用锁文件安装依赖。
