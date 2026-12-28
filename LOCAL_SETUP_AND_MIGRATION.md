@@ -98,4 +98,4 @@ Cloudflare Worker 的源码在 `cloudflare/`，它与 Express 网站是分开的
 
 ## 当前项目上传状态
 
-本次对 GitHub `main` 的推送被远端以 403 拒绝，因此 GitHub 上的代码可能落后于当前 Replit 工作区。若要继续用 GitHub 克隆，请先为当前 GitHub 账号授予该仓库写权限，再将当前代码推送到 `main`；不要用强制推送覆盖远端分支。
+当前代码已推送到 GitHub 仓库 `fromtotw/NSF_GrantTrack_2025`。默认分支为大写 `MAIN`；小写 `main` 也存在，最后核实时两者指向同一提交。克隆时可指定 `--branch MAIN`。若需要重新部署整个网站和所有外部服务，请先阅读 [全量重新部署交接](./FULL_REDEPLOY_HANDOFF.md)；其中列出 Cloudflare Worker 的预览边界、API 密钥名称、域名切换前提和上线验收项。
