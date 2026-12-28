@@ -98,7 +98,7 @@ export async function setupAuth(app: Express) {
   ) => {
     try {
       console.log(`[AUTH] Verify function called with tokens`);
-      const user = {};
+      const user = {} as any;
       updateUserSession(user, tokens);
       console.log(`[AUTH] User session updated:`, user);
       const actualUserId = await upsertUser(tokens.claims());

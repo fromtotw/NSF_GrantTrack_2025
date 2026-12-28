@@ -54,6 +54,17 @@ npm run start   # 运行构建后的应用
 
 启动后，查看 `/api/stats` 的 `totalGrants` 和 `lastUpdated`，再访问 `/api/grants?sortBy=date&pageSize=3` 检查最新项目。若恢复后数量不符，先核对目标数据库及备份时间，不要直接覆盖已有数据。
 
+## Cloudflare Worker（nsf-grants-preview）
+
+`wrangler.toml` 记录了线上 Worker 的配置：静态资源 `ASSETS`、Neon 的 `HYPERDRIVE` 绑定、每日刷新 cron。2026-12-28 核对：本仓库 `MAIN` 构建出的前端和 Worker 脚本与线上 `https://nsf-grants-preview.112299a.workers.dev/` 逐字节一致，公开资助 API 已经由这个 Worker 提供。
+
+```bash
+npm run build:cloudflare      # 生成 dist/cloudflare/worker.mjs（先跑 npm run build 生成 dist/public）
+npm run deploy:cloudflare     # 重新部署 Worker（上线动作，需要 Cloudflare 登录和业主同意）
+```
+
+Worker 只做静态页面和公开资助 GET API；登录、账户、支付、邮件、AI 仍走 Replit 后端。域名绑定现状、准备步骤和限制见 [CLOUDFLARE_WORKER.md](./CLOUDFLARE_WORKER.md)。
+
 ## 数据更新与恢复边界
 
 - `grants` 保存资助项目，`app_meta` 中的 `grantsLastUpdated` 记录刷新时间。网站不再依赖旧版 CSV 或 JSON 文件查询项目。

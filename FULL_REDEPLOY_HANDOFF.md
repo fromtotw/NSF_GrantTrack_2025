@@ -44,7 +44,7 @@ npm run build:cloudflare
 | GitHub | 默认分支 `MAIN`；大小写两个分支最后核实时提交相同 | 从 `MAIN` 克隆；新改动只推到用户确认的目标分支 |
 | 原网站 | `https://grant-track.replit.app`；Worker 把登录和账户页面转回这里 | 这是当前回退/认证目标，不等于新域名。新站验证前保留 |
 | Cloudflare 预览 | Worker `nsf-grants-preview`，地址 `https://nsf-grants-preview.112299a.workers.dev/` | 最近一次可核实的部署验证在 2026-12-22；重新部署前要重新检查 Worker、域名、绑定和日志 |
-| Cloudflare Worker 能力 | `ASSETS` 静态资源、`HYPERDRIVE` PostgreSQL 绑定、`nodejs_compat`；每日 `04:00 UTC` cron，刷新代码还会检查是否已满 72 小时 | 此 Worker 只处理公开资助接口和静态站点；当前仓库没有 `wrangler.toml` 或一条完整的 Cloudflare 部署脚本，需在 Cloudflare 控制台/已授权集成核实并配置 |
+| Cloudflare Worker 能力 | `ASSETS` 静态资源、`HYPERDRIVE` PostgreSQL 绑定、`nodejs_compat`；每日 `04:00 UTC` cron，刷新代码还会检查是否已满 72 小时。2026-12-28 复核：本地按 `MAIN` 构建的静态资源和 Worker 脚本与线上逐字节一致 | 此 Worker 只处理公开资助接口和静态站点。2026-12-28 已补 `wrangler.toml`、`npm run build:cloudflare`、`npm run deploy:cloudflare`，绑定按线上配置写入；核对结果和域名准备见 [`CLOUDFLARE_WORKER.md`](./CLOUDFLARE_WORKER.md) |
 | Neon | 主服务使用 PostgreSQL；公开资助数据可由 Worker 经 Hyperdrive 查询；Worker 刷新只应写 grants 和必要的 `app_meta` | 核实账号、项目、生产分支、备份和角色权限；不要把管理员连接放入 Worker |
 | 自定义域名 | 本次交接没有核实域名所有权、DNS 区域或生产域名绑定 | 先让用户确认准确域名及 DNS 服务商，不要猜域名或直接改 DNS |
 

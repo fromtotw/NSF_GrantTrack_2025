@@ -1,0 +1,39 @@
+# Cloudflare Worker nsf-grants-preview (NSF Grants Tracker preview).
+# Values mirror the deployed Worker configuration checked on 2026-12-28
+# (Cloudflare API: script settings, version 11, schedules).
+# Deploy from a machine logged in to the account that owns the Worker:
+#   npm run deploy:cloudflare
+# No secrets belong in this file. HYPERDRIVE is a public config id; the database
+# credentials stay inside the Hyperdrive config / Neon.
+
+name = "nsf-grants-preview"
+main = "dist/cloudflare/worker.mjs"
+compatibility_date = "2026-12-12"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+
+# Static SPA built by Vite into dist/public (index.html + assets/*).
+[assets]
+directory = "./dist/public"
+binding = "ASSETS"
+html_handling = "none"
+not_found_handling = "single-page-application"
+run_worker_first = true
+
+# Neon connection for the public grants API (cloudflare/neon-api.mjs).
+[[hyperdrive]]
+binding = "HYPERDRIVE"
+id = "bbf3bb10fdee4626a5d3f5863463d066"
+
+# Daily public-data refresh (cloudflare/refresh.mjs).
+[triggers]
+crons = ["0 4 * * *"]
+
+# Custom domain / zone routes are added only after the owner confirms the domain
+# and the domain is a zone in this Cloudflare account. See CLOUDFLARE_WORKER.md.
+# Example (do not uncomment before the zone exists):
+# routes = [
+#   { pattern = "example.com", custom_domain = true },
+#   { pattern = "www.example.com", custom_domain = true },
+# ]

@@ -2,15 +2,15 @@ import { Request, Response, NextFunction } from 'express';
 import { AuthService } from '../services/authService';
 import { isAuthenticated } from '../replitAuth';
 import { storage } from '../storage';
-import { User } from '@shared/schema';
+import { User as DbUser } from '@shared/schema';
 
 const authService = new AuthService();
 
-// Extend Express Request type to include user
+// Extend the Passport Express.User type (Request.user is already declared by @types/passport)
 declare global {
   namespace Express {
+    interface User extends DbUser {}
     interface Request {
-      user?: User;
       sessionId?: string;
     }
   }

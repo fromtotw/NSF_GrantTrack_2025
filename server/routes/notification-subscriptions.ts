@@ -1,4 +1,4 @@
-import { Router } from 'express';
+﻿import { Router } from 'express';
 import { AuthService } from '../services/authService';
 import { requireAuth } from '../middleware/auth';
 import { 
@@ -18,7 +18,7 @@ const authService = new AuthService();
 // Get all notification subscriptions for the authenticated user
 router.get('/', requireAuth, async (req, res) => {
   try {
-    const userId = req.user.id;
+    const userId = req.user!.id;
     
     const userSubscriptions = await db
       .select()
@@ -47,7 +47,7 @@ router.post('/', requireAuth, async (req, res) => {
       });
     }
 
-    const userId = req.user.id;
+    const userId = req.user!.id;
 
     const subscriptionData = {
       ...result.data,
@@ -88,7 +88,7 @@ router.put('/:id', requireAuth, async (req, res) => {
       });
     }
 
-    const userId = req.user.id;
+    const userId = req.user!.id;
 
     // Check if the subscription exists and belongs to the user
     const [existingSubscription] = await db
@@ -144,7 +144,7 @@ router.delete('/:id', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'Invalid subscription ID' });
     }
 
-    const userId = req.user.id;
+    const userId = req.user!.id;
 
     // Check if the subscription exists and belongs to the user
     const [existingSubscription] = await db
@@ -187,7 +187,7 @@ router.get('/:id', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'Invalid subscription ID' });
     }
 
-    const userId = req.user.id;
+    const userId = req.user!.id;
 
     const [subscription] = await db
       .select()
