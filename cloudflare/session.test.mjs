@@ -77,3 +77,42 @@ test("Email codes are browser-bound, session tokens are hashed, and mail uses a 
   assert.equal(saved, digest(token));
   assert.equal((await request(cookie, code)).status, 401);
 });
+
+test("Cloudflare sends one login code using the configured sender and never falls back after errors", async (t) => {
+  t.mock.method(globalThis, "fetch", () => assert.fail("unexpected fallback"));
+  const sent = [];
+  const env = {
+    MAIL_FROM: "grants@alerts.sequencingmaster.com",
+    EMAIL: {
+      async send(message) {
+        sent.push(message);
+        return { messageId: "test" };
+      },
+    },
+    RESEND_API_KEY: "unused",
+  };
+  const request = () => {
+    const url = new URL("/api/auth/email", origin);
+    return session(
+      new Request(url, {
+        method: "POST",
+        headers: { origin, "Content-Type": "application/json" },
+        body: JSON.stringify({ email: "test@example.com" }),
+      }),
+      env,
+      async () => [{}],
+      url,
+    );
+  };
+  const r = await request();
+  assert.equal(r.status, 200);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].from, env.MAIL_FROM);
+  assert.equal(sent[0].to, "test@example.com");
+  assert.match(sent[0].text, /\b\d{8}\b/);
+  env.EMAIL.send = async () => {
+    throw new Error("test");
+  };
+  t.mock.method(console, "error", () => {});
+  assert.equal((await request()).status, 503);
+});

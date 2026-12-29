@@ -11,6 +11,14 @@ compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 preview_urls = false
 
+[vars]
+MAIL_FROM = "grants@alerts.sequencingmaster.com"
+ALERTS_ENABLED = "false"
+
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["grants@alerts.sequencingmaster.com"]
+
 # Static SPA built by Vite into dist/public (index.html + assets/*).
 [assets]
 directory = "./dist/public"

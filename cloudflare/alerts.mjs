@@ -1,4 +1,20 @@
 export async function send(env, to, subject, text, key) {
+  if (!to || typeof to !== "string" || /[,;\r\n<>]/.test(to)) return false;
+  if (env.EMAIL) {
+    try {
+      const result = await env.EMAIL.send({
+        from: env.MAIL_FROM,
+        to,
+        subject,
+        text,
+      });
+      return Boolean(result?.messageId);
+    } catch (err) {
+      // Do not retry with a different sender after an ambiguous delivery error.
+      console.error("Cloudflare email failed", err.code || err.name);
+      return false;
+    }
+  }
   if (!env.RESEND_API_KEY || !to) return false;
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",

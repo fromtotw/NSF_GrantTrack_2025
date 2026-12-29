@@ -11,14 +11,14 @@
 
 ## 2. Worker 后端
 
-线上版本 6417cb1d-4106-4bcf-966b-3f5dc47355f2。静态站点和 API 均由 Worker 处理。旧 Express 服务独立保留，新域名没有到旧站的代理或重定向。旧站的写入不会自动同步到 Neon。切换后需要重新登录。
+线上版本 906a1120-aef4-4954-9099-c4e1bc083baa。静态站点和 API 均由 Worker 处理。旧 Express 服务独立保留，新域名没有到旧站的代理或重定向。旧站的写入不会自动同步到 Neon。切换后需要重新登录。
 
-在新的 Neon 库先恢复原业务表，再由表所有者执行 cloudflare/accounts.sql。数据库凭据保存在 Hyperdrive。用 Wrangler secret put 设置 GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET、GEMINI_API_KEY、RESEND_API_KEY、SQUARE_APPLICATION_ID、SQUARE_ACCESS_TOKEN 和 SQUARE_LOCATION_ID。运行 node --test cloudflare/session.test.mjs 验证登录逻辑。
+在新的 Neon 库先恢复原业务表，再由表所有者执行 cloudflare/accounts.sql。数据库凭据保存在 Hyperdrive。用 Wrangler secret put 设置 GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET、GEMINI_API_KEY、SQUARE_APPLICATION_ID、SQUARE_ACCESS_TOKEN 和 SQUARE_LOCATION_ID。运行 node --test cloudflare/session.test.mjs 验证登录逻辑。
 
 ### 外部配置和限制
 
-- Google 控制台需允许 https://grant.sequencingmaster.com/api/auth/google/callback 。部署时 Google 返回 redirect_uri_mismatch。Apple 可选，需 APPLE_CLIENT_ID、APPLE_TEAM_ID、APPLE_KEY_ID、APPLE_PRIVATE_KEY 和同域 /api/auth/apple/callback，当前未配置。
-- 邮箱登录使用同一浏览器内的 8 位验证码，10 分钟有效，最多 5 次尝试。默认 onboarding@resend.dev 仅供测试。向一般用户发信前需要在 Resend 验证域名并设置 MAIL_FROM。确认旧站不再投递且获准恢复群发后再设置 ALERTS_ENABLED=true。默认关闭。Agent 测试仅发给登录者。AI 先按关键词筛选，再使用 Gemini 对最近最多 30 条候选评分。
+- Google 控制台已添加 https://grant.sequencingmaster.com/api/auth/google/callback 。线上回调已返回 302，随后用户接口返回 200。Apple 可选，需 APPLE_CLIENT_ID、APPLE_TEAM_ID、APPLE_KEY_ID、APPLE_PRIVATE_KEY 和同域 /api/auth/apple/callback，当前未配置。
+- 邮箱登录使用同一浏览器内的 8 位验证码，10 分钟有效，最多 5 次尝试。线上通过 Cloudflare EMAIL 绑定从 grants@alerts.sequencingmaster.com 发送。发件域 alerts.sequencingmaster.com 已启用 SPF、DKIM、DMARC，主域仍使用 Zoho 收信。保留 RESEND_API_KEY 仅供没有 EMAIL 绑定的旧环境使用。线上发送失败不会自动重发。wrangler.toml 中 ALERTS_ENABLED 固定为 false，未经明确授权不启用定时通知。Agent 测试仅发给登录者。AI 先按关键词筛选，再使用 Gemini 对最近最多 30 条候选评分。
 - Square 使用沙盒。用 /api/payments/webhook 的完整 HTTPS 地址配置签名，设置 SQUARE_WEBHOOK_SIGNATURE_KEY。当前无有效付费套餐，缺签名密钥时禁止结账和入账。支付链接为单次付款，不会自动续费。
 - 迁移用的中转 Worker 和 Neon 临时记录已清除。迁移日志曾出现敏感信息，需轮换相关密钥并同步更新使用它们的服务。
 
