@@ -46,7 +46,7 @@ npm run build:cloudflare
 | Cloudflare 预览 | Worker `nsf-grants-preview`，地址 `https://nsf-grants-preview.112299a.workers.dev/` | 最近一次可核实的部署验证在 2026-12-22；重新部署前要重新检查 Worker、域名、绑定和日志 |
 | Cloudflare Worker 能力 | `ASSETS` 静态资源、`HYPERDRIVE` PostgreSQL 绑定、`nodejs_compat`；每日 `04:00 UTC` cron，刷新代码还会检查是否已满 72 小时。2026-12-28 复核：本地按 `MAIN` 构建的静态资源和 Worker 脚本与线上逐字节一致 | 此 Worker 只处理公开资助接口和静态站点。2026-12-28 已补 `wrangler.toml`、`npm run build:cloudflare`、`npm run deploy:cloudflare`，绑定按线上配置写入；核对结果和域名准备见 [`CLOUDFLARE_WORKER.md`](./CLOUDFLARE_WORKER.md) |
 | Neon | 主服务使用 PostgreSQL；公开资助数据可由 Worker 经 Hyperdrive 查询；Worker 刷新只应写 grants 和必要的 `app_meta` | 核实账号、项目、生产分支、备份和角色权限；不要把管理员连接放入 Worker |
-| 自定义域名 | 本次交接没有核实域名所有权、DNS 区域或生产域名绑定 | 先让用户确认准确域名及 DNS 服务商，不要猜域名或直接改 DNS |
+| 自定义域名 | 2026-12-28 已处理：`sequencingmaster.com` 的 DNS 从 Squarespace 迁到 Cloudflare（账号 `112299a@gmail.com`），原有 17 条记录已复制；Worker `nsf-grants-preview` 直接绑定 `https://grant.sequencingmaster.com/`（Workers Custom Domain，证书有效）。`www` 仍指向 `sequencingmaster.pages.dev`，Zoho/SMTP2GO 邮件记录保持不变 | 详见 [`CLOUDFLARE_WORKER.md`](./CLOUDFLARE_WORKER.md)；以后改域名或再迁移 DNS 时保留现有记录 |
 
 Cloudflare Worker 中的 `REPLIT_ORIGIN` 目前写为 `https://grant-track.replit.app`。登录、个人资料、通知和 Agent 页面会被重定向到该站；`/api/payments/plans` 也会代理到该站。换域名时必须核对并更新这些回退/代理目标，重新部署后检查浏览器地址、Cookie、OAuth 回调和支付返回地址。
 

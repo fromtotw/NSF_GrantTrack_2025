@@ -30,10 +30,10 @@ id = "bbf3bb10fdee4626a5d3f5863463d066"
 [triggers]
 crons = ["0 4 * * *"]
 
-# Custom domain / zone routes are added only after the owner confirms the domain
-# and the domain is a zone in this Cloudflare account. See CLOUDFLARE_WORKER.md.
-# Example (do not uncomment before the zone exists):
-# routes = [
-#   { pattern = "example.com", custom_domain = true },
-#   { pattern = "www.example.com", custom_domain = true },
-# ]
+# Direct Worker custom domain. The zone sequencingmaster.com now lives in this
+# Cloudflare account (DNS moved from Squarespace-Domains on 2026-12-28; see
+# CLOUDFLARE_WORKER.md). Custom Domains point at the Worker and Cloudflare
+# manages the DNS record and certificate.
+[[routes]]
+pattern = "grant.sequencingmaster.com"
+custom_domain = true

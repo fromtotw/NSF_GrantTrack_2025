@@ -56,7 +56,7 @@ npm run start   # 运行构建后的应用
 
 ## Cloudflare Worker（nsf-grants-preview）
 
-`wrangler.toml` 记录了线上 Worker 的配置：静态资源 `ASSETS`、Neon 的 `HYPERDRIVE` 绑定、每日刷新 cron。2026-12-28 核对：本仓库 `MAIN` 构建出的前端和 Worker 脚本与线上 `https://nsf-grants-preview.112299a.workers.dev/` 逐字节一致，公开资助 API 已经由这个 Worker 提供。
+`wrangler.toml` 记录了线上 Worker 的配置：静态资源 `ASSETS`、Neon 的 `HYPERDRIVE` 绑定、每日刷新 cron，以及自定义域名 `https://grant.sequencingmaster.com/`（Workers Custom Domain）。2026-12-28 核对：本仓库 `MAIN` 构建出的前端和 Worker 脚本与线上 `https://nsf-grants-preview.112299a.workers.dev/` 逐字节一致，公开资助 API 已经由这个 Worker 提供；`sequencingmaster.com` 的 DNS 也已迁到 Cloudflare。
 
 ```bash
 npm run build:cloudflare      # 生成 dist/cloudflare/worker.mjs（先跑 npm run build 生成 dist/public）
