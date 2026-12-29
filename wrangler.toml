@@ -1,6 +1,4 @@
 # Cloudflare Worker nsf-grants-preview (NSF Grants Tracker preview).
-# Values mirror the deployed Worker configuration checked on 2026-12-28
-# (Cloudflare API: script settings, version 11, schedules).
 # Deploy from a machine logged in to the account that owns the Worker:
 #   npm run deploy:cloudflare
 # No secrets belong in this file. HYPERDRIVE is a public config id; the database
@@ -21,14 +19,14 @@ html_handling = "none"
 not_found_handling = "single-page-application"
 run_worker_first = true
 
-# Neon connection for the public grants API (cloudflare/neon-api.mjs).
+# Neon connection for public data and account APIs. See cloudflare/accounts.sql.
 [[hyperdrive]]
 binding = "HYPERDRIVE"
 id = "bbf3bb10fdee4626a5d3f5863463d066"
 
-# Daily public-data refresh (cloudflare/refresh.mjs).
+# Daily grant refresh and 15-minute maintenance.
 [triggers]
-crons = ["0 4 * * *"]
+crons = ["0 4 * * *", "*/15 * * * *"]
 
 # Direct Worker custom domain. The zone sequencingmaster.com now lives in this
 # Cloudflare account (DNS moved from Squarespace-Domains on 2026-12-28; see

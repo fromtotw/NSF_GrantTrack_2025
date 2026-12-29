@@ -87,7 +87,7 @@ export default function AgentPage() {
     onSuccess: (data: any) => {
       toast({
         title: "Test completed!",
-        description: `Found ${data.matchCount} matching grants. Check your email for results.`,
+        description: `Found ${data.matchCount} matching grants. ${data.emailSent ? 'Check your email for results.' : 'No email was sent.'}`,
       });
     },
     onError: (error: any) => {

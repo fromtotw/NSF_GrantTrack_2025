@@ -9,24 +9,18 @@
 - 域名原有 17 条 DNS 记录全部搬到 Cloudflare（见第 4 节），原有 `www.sequencingmaster.com` 和 Zoho / SMTP2GO 邮件记录继续有效。
 - 临时用过的 Pages 代理项目（`nsf-grants-preview.pages.dev`）和它的自定义域名已删除，仓库里的 `cloudflare/pages-grant-domain/` 也已删除；现在只有 Worker。
 
-## 2. 本地文件和线上 Worker 是否一致
+## 2. Worker 后端
 
-**一致。** 用 `fromtotw/NSF_GrantTrack_2025` 的 `MAIN`（提交 `09ae307` + 本次不改变 Worker/前端产物的改动）在本机构建，和 `https://nsf-grants-preview.112299a.workers.dev/`（版本 11，2026-12-22 21:26 UTC 部署）对比：
+线上版本 6417cb1d-4106-4bcf-966b-3f5dc47355f2。静态站点和 API 均由 Worker 处理。旧 Express 服务独立保留，新域名没有到旧站的代理或重定向。旧站的写入不会自动同步到 Neon。切换后需要重新登录。
 
-| 文件 | 本地构建 | 线上 Worker | 结果 |
-| --- | --- | --- | --- |
-| 前端 JS | `dist/public/assets/index-BZEX9TSJ.js`（613,134 字节，SHA-256 `1fee97e3f7792cef…`） | `/assets/index-BZEX9TSJ.js` | 逐字节相同 |
-| 前端 CSS | `dist/public/assets/index-DHaFJ7sq.css`（85,845 字节，SHA-256 `11b4dbf153f58171…`） | `/assets/index-DHaFJ7sq.css` | 逐字节相同 |
-| Worker 脚本 | `dist/cloudflare/worker.mjs`（104,142 字节，SHA-256 `261a0271a32040d6…`） | 版本 11 | 逐字节相同 |
+在新的 Neon 库先恢复原业务表，再由表所有者执行 cloudflare/accounts.sql。数据库凭据保存在 Hyperdrive。用 Wrangler secret put 设置 GOOGLE_CLIENT_ID、GOOGLE_CLIENT_SECRET、GEMINI_API_KEY、RESEND_API_KEY、SQUARE_APPLICATION_ID、SQUARE_ACCESS_TOKEN 和 SQUARE_LOCATION_ID。运行 node --test cloudflare/session.test.mjs 验证登录逻辑。
 
-GitHub、本地、线上 Worker 是同一份前端和 Worker 代码。Replit 站（`grant-track.replit.app`）用的是另一次构建（`index-Cm66Ldp4.js`），作为登录/账户/支付/邮件/AI 的后端，不是静态前端。
+### 外部配置和限制
 
-### 为保证本机可构建做的小改动（不改变线上前端/Worker 产物）
-
-- `package-lock.json`：74 个依赖的 `resolved` 地址原来指向 Replit 内网镜像 `http://package-firewall.replit.internal/npm/`，改为 `https://registry.npmjs.org/`。不改依赖版本。
-- `package.json`：`build:cloudflare` 改为 `node scripts/build-cloudflare.mjs`（原脚本的单引号在 Windows cmd 下会被拆坏；esbuild 参数一样，产物和线上逐字节相同）；新增 `deploy:cloudflare`。
-- `server/middleware/auth.ts`、`server/replitAuth.ts`、`server/routes/notification-subscriptions.ts`：只改 TypeScript 类型（`Express.User` 声明合并、`req.user` 判空），原来 `npm run check` 报 15 个类型错误，现在通过；不改运行时逻辑。
-- `.gitignore`：加 `.wrangler/`。
+- Google 控制台需允许 https://grant.sequencingmaster.com/api/auth/google/callback 。部署时 Google 返回 redirect_uri_mismatch。Apple 可选，需 APPLE_CLIENT_ID、APPLE_TEAM_ID、APPLE_KEY_ID、APPLE_PRIVATE_KEY 和同域 /api/auth/apple/callback，当前未配置。
+- 邮箱登录使用同一浏览器内的 8 位验证码，10 分钟有效，最多 5 次尝试。默认 onboarding@resend.dev 仅供测试。向一般用户发信前需要在 Resend 验证域名并设置 MAIL_FROM。确认旧站不再投递且获准恢复群发后再设置 ALERTS_ENABLED=true。默认关闭。Agent 测试仅发给登录者。AI 先按关键词筛选，再使用 Gemini 对最近最多 30 条候选评分。
+- Square 使用沙盒。用 /api/payments/webhook 的完整 HTTPS 地址配置签名，设置 SQUARE_WEBHOOK_SIGNATURE_KEY。当前无有效付费套餐，缺签名密钥时禁止结账和入账。支付链接为单次付款，不会自动续费。
+- 迁移用的中转 Worker 和 Neon 临时记录已清除。迁移日志曾出现敏感信息，需轮换相关密钥并同步更新使用它们的服务。
 
 ## 3. Worker 配置和 API 绑定
 
@@ -43,19 +37,17 @@ GitHub、本地、线上 Worker 是同一份前端和 Worker 代码。Replit 站
 | 兼容 | `compatibility_date = "2026-12-12"`，`nodejs_compat` |
 | 定时任务 | `0 4 * * *`（每天 04:00 UTC，`refresh.mjs` 刷新公开资助数据，有 72 小时门槛） |
 
-2026-12-28 实测 `https://grant.sequencingmaster.com`：
+每 15 分钟清理过期会话、处理历史导入并检查通知开关。管理员 POST /api/grants/fetch-historical 可从 2023 年起每次导入 7 天，进度保存在 worker_jobs。
 
-| 路径 | 行为 | 结果 |
-| --- | --- | --- |
-| `/`、`/pricing` | SPA 的 `index.html` | 200 |
-| `/assets/index-BZEX9TSJ.js`、`/assets/index-DHaFJ7sq.css` | 静态资源 | 200（613,134 / 85,845 字节） |
-| `/api/grants`、`/api/grants/export`、`/api/stats`、`/api/stats/current-month`、`/api/categories`、`/api/fund-programs` | GET，经 `HYPERDRIVE` 查 Neon | 200，真实数据（如 `totalGrants` ~38,523） |
-| `/api/payments/plans` | GET，代理到 Replit 站 | 200 |
-| `/api/login`、`/api/logout`、`/auth`、`/profile`、`/grant-alerts`、`/agent`、`/nmin_123` | 302 跳回 `https://grant-track.replit.app` | 302 |
-| 其他 `/api/*`（刷新、订阅、管理等写操作） | 401 `This preview keeps account actions on the current NSF Grants Tracker site.` | 401 |
-| 其他路径 | 由 `ASSETS` 返回 SPA | 正常 |
-
-**边界（来自 `FULL_REDEPLOY_HANDOFF.md`）**：Worker 只是静态站点 + 公开资助 GET API + 每日刷新。登录、账户、订阅、邮件、AI、支付仍由 Replit 上的 Express 后端处理；要全部搬离 Replit，需要另选能跑 Express 的后端或改造 Worker 后端（不在本次范围）。
+| 路径 | 线上验证 |
+| --- | --- |
+| /auth、/profile、/grant-alerts、/agent、/nmin_123 | 200，本站 SPA |
+| /api/stats、/api/grants | 200，38,523 条 |
+| /api/auth/user、/api/auth/me、/api/auth/keywords、/api/auth/update-email-notifications | 临时会话读写通过，退出后 401 |
+| /api/notification-subscriptions | 增删改查通过，跨账户 404 |
+| /api/nmin_123/stats | 普通用户 403，测试管理员 200 |
+| /api/payments/plans、/api/payments/subscription | 200，套餐列表为空 |
+| /api/agent/config、/api/agent/test | 配置读写和零候选路径通过，未真实投递 |
 
 ## 4. 域名和 DNS 迁移记录（2026-12-28，Squarespace → Cloudflare）
 
@@ -82,7 +74,7 @@ npx wrangler deploy --dry-run # 只验证打包和绑定，不上传
 npm run deploy:cloudflare     # 会真的上传 Worker（上线动作，先得到业主同意）
 ```
 
-`wrangler.toml` 里的 `[[routes]] pattern = "grant.sequencingmaster.com" custom_domain = true` 和 `[[hyperdrive]]`、`[assets]`、`[triggers]` 一起使用；`deploy:cloudflare` 用 `npx wrangler@4.177.0`，需要登录有 `nsf-grants-preview` 的 Cloudflare 账号（本机 wrangler 登录的是 `112299a@gmail.com`）。**不要**往 Worker 加 `DATABASE_URL` 或其他密钥。
+`wrangler.toml` 里的 `[[routes]] pattern = "grant.sequencingmaster.com" custom_domain = true` 和 `[[hyperdrive]]`、`[assets]`、`[triggers]` 一起使用；`deploy:cloudflare` 用 `npx wrangler@4.177.0`，需要登录有 `nsf-grants-preview` 的 Cloudflare 账号（本机 wrangler 登录的是 `112299a@gmail.com`）。数据库连接只走 Hyperdrive。第三方凭据只存入 Worker Secrets。
 
 ## 6. 备注
 

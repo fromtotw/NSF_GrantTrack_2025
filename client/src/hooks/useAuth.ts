@@ -49,7 +49,7 @@ export function useAuth() {
   // Logout mutation
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      // Use Replit Auth logout which properly destroys OAuth session
+      // Revoke the Worker session and return to the dashboard
       window.location.href = '/api/logout';
       return Promise.resolve();
     },

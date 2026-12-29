@@ -80,66 +80,156 @@ function categoryForAward(award) {
     award.primaryProgram || "",
     award.title || "",
     award.abstractText || "",
-  ].join(" ").toLowerCase();
+  ]
+    .join(" ")
+    .toLowerCase();
   const checks = [
     [
       "Computer & Information Science",
       "computer_science",
-      ["computer", "information", "cyberspace", "cybersecurity", "networking", "software", "hardware", "algorithmic", "computational"],
+      [
+        "computer",
+        "information",
+        "cyberspace",
+        "cybersecurity",
+        "networking",
+        "software",
+        "hardware",
+        "algorithmic",
+        "computational",
+      ],
       ["CI", "CISE"],
     ],
     [
       "Biological Sciences",
       "biological_sciences",
-      ["biological", "bio", "ecology", "evolution", "genetics", "molecular", "cellular", "organism", "biodiversity", "neuroscience"],
+      [
+        "biological",
+        "bio",
+        "ecology",
+        "evolution",
+        "genetics",
+        "molecular",
+        "cellular",
+        "organism",
+        "biodiversity",
+        "neuroscience",
+      ],
       [],
     ],
     [
       "Engineering",
       "engineering",
-      ["engineering", "engineer", "manufacturing", "materials", "mechanical", "electrical", "civil", "chemical engineering"],
+      [
+        "engineering",
+        "engineer",
+        "manufacturing",
+        "materials",
+        "mechanical",
+        "electrical",
+        "civil",
+        "chemical engineering",
+      ],
       ["EPMD", "CMMI"],
     ],
     [
       "Mathematical Sciences",
       "mathematical_sciences",
-      ["mathematical", "mathematics", "algebra", "geometry", "analysis", "statistics", "probability"],
+      [
+        "mathematical",
+        "mathematics",
+        "algebra",
+        "geometry",
+        "analysis",
+        "statistics",
+        "probability",
+      ],
       ["APPLIED MATHEMATICS", "GEOMETRIC ANALYSIS", "ANALYSIS PROGRAM"],
     ],
     [
       "Chemistry",
       "chemistry",
-      ["chemistry", "chemical", "catalysis", "synthesis", "reaction", "molecules"],
+      [
+        "chemistry",
+        "chemical",
+        "catalysis",
+        "synthesis",
+        "reaction",
+        "molecules",
+      ],
       ["CHE", "Chemical"],
     ],
     [
       "Physical Sciences",
       "physical_sciences",
-      ["physics", "physical", "astronomy", "quantum", "atomic", "materials research", "condensed matter", "optics"],
+      [
+        "physics",
+        "physical",
+        "astronomy",
+        "quantum",
+        "atomic",
+        "materials research",
+        "condensed matter",
+        "optics",
+      ],
       [],
     ],
     [
       "Geosciences",
       "geosciences",
-      ["geoscience", "geology", "atmospheric", "oceanography", "earth", "climate", "hydrology"],
+      [
+        "geoscience",
+        "geology",
+        "atmospheric",
+        "oceanography",
+        "earth",
+        "climate",
+        "hydrology",
+      ],
       ["GEO"],
     ],
     [
       "Social Sciences",
       "social_sciences",
-      ["social", "psychology", "anthropology", "sociology", "economics", "political", "linguistics", "behavioral", "cultural", "society"],
+      [
+        "social",
+        "psychology",
+        "anthropology",
+        "sociology",
+        "economics",
+        "political",
+        "linguistics",
+        "behavioral",
+        "cultural",
+        "society",
+      ],
       [],
     ],
     [
       "Education",
       "education",
-      ["education", "teaching", "learning", "student", "curriculum", "pedagogy"],
+      [
+        "education",
+        "teaching",
+        "learning",
+        "student",
+        "curriculum",
+        "pedagogy",
+      ],
       ["IUSE", "Advanced Tech Education", "TwoYear College", "I-Corps"],
     ],
     [
       "Environmental Sciences",
       "environmental_sciences",
-      ["environmental", "environment", "sustainability", "conservation", "pollution", "renewable", "green technology"],
+      [
+        "environmental",
+        "environment",
+        "sustainability",
+        "conservation",
+        "pollution",
+        "renewable",
+        "green technology",
+      ],
       ["EnvE"],
     ],
   ];
@@ -184,7 +274,10 @@ function awardDateAndMonth(value) {
 }
 
 function amountAsNumber(value) {
-  const parsed = Number.parseInt(String(value || "0").replace(/[^\d]/g, ""), 10);
+  const parsed = Number.parseInt(
+    String(value || "0").replace(/[^\d]/g, ""),
+    10,
+  );
   return Number.isSafeInteger(parsed) ? parsed : 0;
 }
 
@@ -230,10 +323,9 @@ function normalizeAward(award, fetchedAt) {
   ];
 }
 
-async function fetchRecentAwards() {
-  const endDate = new Date();
+async function fetchRecentAwards(endDate = new Date(), days = FETCH_DAYS) {
   const startDate = new Date(endDate);
-  startDate.setUTCDate(startDate.getUTCDate() - FETCH_DAYS);
+  startDate.setUTCDate(startDate.getUTCDate() - days);
   const formatDate = (date) =>
     `${String(date.getUTCMonth() + 1).padStart(2, "0")}/${String(date.getUTCDate()).padStart(2, "0")}/${date.getUTCFullYear()}`;
 
@@ -257,7 +349,9 @@ async function fetchRecentAwards() {
     const payload = await response.json();
     const notification = payload?.response?.serviceNotification?.[0];
     if (notification) {
-      throw new Error(`NSF API reported an error: ${notification.notificationMessage || "unknown error"}`);
+      throw new Error(
+        `NSF API reported an error: ${notification.notificationMessage || "unknown error"}`,
+      );
     }
 
     const pageAwards = payload?.response?.award;
@@ -294,7 +388,8 @@ async function insertNewAwards(client, rows) {
 
 export async function refreshNeonGrants(env) {
   const connectionString = env.HYPERDRIVE?.connectionString;
-  if (!connectionString) throw new Error("The Hyperdrive binding is not configured.");
+  if (!connectionString)
+    throw new Error("The Hyperdrive binding is not configured.");
 
   const client = new Client({ connectionString });
   await client.connect();
@@ -303,7 +398,9 @@ export async function refreshNeonGrants(env) {
       "SELECT value FROM public.app_meta WHERE key = $1 LIMIT 1",
       ["cloudflareGrantsLastRefresh"],
     );
-    const previousRefreshTime = Date.parse(previousRefresh.rows[0]?.value || "");
+    const previousRefreshTime = Date.parse(
+      previousRefresh.rows[0]?.value || "",
+    );
     const now = Date.now();
     if (
       Number.isFinite(previousRefreshTime) &&
@@ -324,15 +421,49 @@ export async function refreshNeonGrants(env) {
       if (row) rowsById.set(row[0], row);
     }
 
-    const insertedCount = await insertNewAwards(client, Array.from(rowsById.values()));
+    const insertedCount = await insertNewAwards(
+      client,
+      Array.from(rowsById.values()),
+    );
     await client.query(
       `INSERT INTO public.app_meta (key, value, updated_at)
        VALUES ($1, $2, now()), ($3, $4, now())
        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
-      ["grantsLastUpdated", fetchedAt, "cloudflareGrantsLastRefresh", fetchedAt],
+      [
+        "grantsLastUpdated",
+        fetchedAt,
+        "cloudflareGrantsLastRefresh",
+        fetchedAt,
+      ],
     );
     return { fetchedCount: rowsById.size, insertedCount, updatedAt: fetchedAt };
   } finally {
     await client.end();
   }
+}
+
+export async function backfill(q) {
+  const [job] = await q(
+    "update worker_jobs set run_after=now()+interval '10 minutes' where name='history' and (run_after is null or run_after<now()) returning cursor_date::text as day",
+  );
+  if (!job) return;
+  const start = new Date(job.day + "T00:00:00Z");
+  const end = new Date(Math.min(Date.now(), start.getTime() + 6 * 86400000));
+  const awards = await fetchRecentAwards(
+    end,
+    Math.floor((end - start) / 86400000),
+  );
+  const rows = awards
+    .map((a) => normalizeAward(a, new Date().toISOString()))
+    .filter(Boolean);
+  await insertNewAwards(
+    { query: async (sql, args) => ({ rows: await q(sql, args) }) },
+    rows,
+  );
+  await q(
+    "update worker_jobs set cursor_date=cursor_date+7,run_after=null where name='history'",
+  );
+  await q(
+    "delete from worker_jobs where name='history' and cursor_date>current_date",
+  );
 }
