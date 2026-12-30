@@ -80,4 +80,9 @@ npm run deploy:cloudflare     # 会真的上传 Worker（上线动作，先得�
 
 - Workers Custom Domain 和 `grant` 的 DNS 记录、证书由 Cloudflare 管理；以后改域名或删域名，在 Cloudflare 的 Worker → Settings → Domains & Routes 或这里删掉对应 route 再部署即可。
 - 如果再把整个 `sequencingmaster.com` 迁回其他 DNS 服务：记得连 `www`、Zoho MX/SPF/DKIM、SMTP2GO 的 3 条 CNAME、Google 验证 CNAME 和 `grant` 的 Worker 记录一起迁；只迁 NS 会断网站/邮箱。
-- `nsf-grant-tracker-2025.sequencingmaster.com` 上还有旧的 Replit 验证 TXT 和 A 记录（34.111.179.208），与这次的 `grant` 无关，保留未动。
+
+### 旧 NSF 域名永久跳转
+
+- 2026-12-29 起，独立 Worker `nsf-legacy-redirect` 将 `nsf-grant-tracker-2025.sequencingmaster.com/*` 的 HTTP 和 HTTPS 请求以 301 跳转到 `https://grant.sequencingmaster.com`，保留路径和查询参数。
+- 旧 A 记录（34.111.179.208）需保持 Proxied，切回 DNS only 会绕过 Worker。原 Replit 验证 TXT 保留。
+- 单独部署跳转服务可运行 `npx wrangler deploy --config wrangler.redirect.toml`。验证时用 `curl -I "https://nsf-grant-tracker-2025.sequencingmaster.com/pricing?ref=nsf"`，应返回 301 和 `Location: https://grant.sequencingmaster.com/pricing?ref=nsf`。
