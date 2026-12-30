@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { z } from "zod";
+import guide from "./guide.html";
 
 const origin = "https://grant.sequencingmaster.com";
 const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true };
@@ -58,7 +59,17 @@ function createServer(env) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.origin !== origin || url.pathname !== "/mcp") return new Response(null, {status:404});
+    if (url.origin !== origin) return new Response(null, {status:404});
+    if (!["/mcp", "/mcp/"].includes(url.pathname)) return env.GRANTS.fetch(request);
+    if (request.method === "HEAD" || (request.method === "GET" &&
+        !request.headers.get("accept")?.includes("text/event-stream"))) {
+      return new Response(request.method === "HEAD" ? null : guide, {headers:{
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-cache",
+        "Vary": "Accept",
+        "X-Content-Type-Options": "nosniff",
+      }});
+    }
     const from = request.headers.get("Origin");
     if (from && from !== origin) return new Response(null, {status:403});
     if (request.method !== "POST") return new Response(null, {status:405, headers:{Allow:"POST"}});

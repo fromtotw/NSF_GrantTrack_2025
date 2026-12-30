@@ -6,8 +6,13 @@ workers_dev = false
 preview_urls = false
 
 [[routes]]
-pattern = "grant.sequencingmaster.com/mcp"
+pattern = "grant.sequencingmaster.com/mcp*"
 zone_name = "sequencingmaster.com"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
 
 [[services]]
 binding = "GRANTS"

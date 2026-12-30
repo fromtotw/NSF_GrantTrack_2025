@@ -3,6 +3,14 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
 const url = new URL("https://grant.sequencingmaster.com/mcp");
+const guide = await fetch(url);
+assert.equal(guide.status, 200);
+assert.match(guide.headers.get("content-type"), /text\/html/);
+const html = await guide.text();
+for (const cli of ["claude", "gemini", "codex"]) {
+  assert(html.includes(cli + " mcp add "));
+}
+assert.equal((await fetch(url, {headers:{Accept:"text/event-stream"}})).status, 405);
 const client = new Client({name:"nsf-smoke",version:"1.0.0"});
 try {
   await client.connect(new StreamableHTTPClientTransport(url));

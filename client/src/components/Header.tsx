@@ -113,6 +113,7 @@ export default function Header({ lastUpdated }: HeaderProps) {
             </span>
           </button>
 
+          <a href="/mcp" className="px-1 py-2 text-xs font-bold text-[#174d56] hover:underline" title="Connect an AI assistant to NSF grants">MCP</a>
           <AuthHeader />
           <AlertDialog open={loginRequired} onOpenChange={setLoginRequired}>
             <AlertDialogContent className="w-[92vw] max-w-sm rounded-xl">

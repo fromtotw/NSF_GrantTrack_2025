@@ -1,6 +1,6 @@
 # NSF Grants MCP
 
-Connect a Streamable HTTP MCP client to https://grant.sequencingmaster.com/mcp without authentication. A browser GET returns 405 because this endpoint accepts MCP POST requests only.
+Open https://grant.sequencingmaster.com/mcp for the Claude, Gemini CLI and Codex setup guide. The same URL handles Streamable HTTP POST requests without authentication. SSE GET requests return 405.
 
 For Codex CLI run `codex mcp add nsf-grants --url https://grant.sequencingmaster.com/mcp`.
 

@@ -1,0 +1,62 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSF Grants MCP Server for Claude, Gemini CLI and Codex</title>
+<meta name="description" content="Search funded NSF research and check funding totals from Claude, Gemini CLI or Codex. Connect to the public, read-only NSF Grants Tracker MCP server without an API key.">
+<link rel="canonical" href="https://grant.sequencingmaster.com/mcp">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192f39;background:#f5f8f8;font:16px/1.55 system-ui,sans-serif}header{background:white;border-bottom:1px solid #dce5e6}nav,main,footer{max-width:1020px;margin:auto;padding:0 24px}nav,nav a,.row,.bar{display:flex;align-items:center;gap:12px}nav,.row{justify-content:space-between}nav{height:72px}nav a{text-decoration:none;font-size:14px;font-weight:700}a{color:#155660}svg{background:#174d56;border-radius:9px;padding:8px}main{padding-top:54px}.hero{display:grid;grid-template-columns:1.55fr 1fr;align-items:center;gap:5%}small,b.label{font:600 12px monospace;color:#26685e;letter-spacing:.09em;text-transform:uppercase}h1{font-size:clamp(36px,5vw,58px);line-height:1.07;letter-spacing:-.055em;margin:14px 0}h1 span{color:#167568}p,footer{color:#536972}h2{font-size:23px;letter-spacing:-.04em;margin:34px 0 14px}.panel,article{padding:24px;border:1px solid #d7e3e3;border-radius:16px;background:white}aside{background:#133f46;color:white;padding:25px;border-radius:16px;position:relative;overflow:hidden}aside:after{content:"";position:absolute;width:180px;height:180px;right:-95px;top:-75px;border-radius:50%;box-shadow:0 0 0 12px #8ee0c216,0 0 0 26px #8ee0c216,0 0 0 40px #8ee0c216,0 0 0 54px #8ee0c216}aside small{color:#98e2c4}strong{display:block;font-size:36px;letter-spacing:-.04em}aside div{font-size:14px;color:#cee5e5}.bar{background:#edf4f3;padding:10px 12px 10px 16px;border-radius:10px;justify-content:space-between}code{font:14px/1.65 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}button{cursor:pointer;background:#16555a;color:white;padding:10px 16px;border-radius:7px;border:0;font:600 14px system-ui;white-space:nowrap}button:hover{background:#217474}.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 12px}.tabs button{background:white;color:#49616a;border:1px solid #d1dfe1}.tabs [aria-pressed=true]{color:white;background:#174d56}.panel p{font-size:15px;margin:12px 0}.panel p:last-child{margin-bottom:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}article code{font-weight:bold;color:#166856}article p{font-size:15px}blockquote{margin:14px 0 0;border-left:3px solid #8ecab2;padding-left:14px;font-size:15px}footer{padding-top:30px;padding-bottom:52px;font-size:13px}summary{cursor:pointer}details{margin-top:16px} @media(max-width:680px){.hero,.grid{display:block}aside,article{margin-top:12px}nav,main,footer{padding-inline:16px}main{padding-top:28px}.panel,article,aside{padding:16px}.bar{flex-wrap:wrap}nav a{font-size:12px}button{padding:9px 12px}code{font-size:13px}strong{font-size:28px}}
+</style>
+</head>
+<body>
+<header><nav><a href="/"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.7" stroke-linejoin="round"><path d="M8 3h8M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3M7 15h10"/></svg>NSF Grants Tracker</a><a href="/">Browse grants →</a></nav></header>
+<main>
+<div class="hero"><div><small>Model Context Protocol / MCP</small>
+<h1>Explore NSF awards<br><span>with your AI assistant</span></h1>
+<p>Find funded research by topic, university or investigator. Ask Claude, Gemini CLI or Codex for award amounts and links to the original NSF records.</p></div>
+<aside><small>Tracker dataset</small><strong id="count">NSF awards</strong><div id="coverage">Public research funding records</div><div id="date"></div></aside></div>
+<h2>Connect your assistant</h2>
+<section class="panel">
+<div class="row"><b class="label">Server URL</b><small>Streamable HTTP</small></div>
+<p>Public access · Read-only · No API key</p>
+<div class="bar"><code id="url">https://grant.sequencingmaster.com/mcp</code><button data-copy="url" aria-label="Copy server URL">Copy URL</button></div>
+<div class="tabs" role="group" aria-label="Choose a client">
+<button aria-pressed="true">Claude</button><button aria-pressed="false">Claude Code</button><button aria-pressed="false">Gemini CLI</button><button aria-pressed="false">Codex CLI</button></div>
+<div class="setup"><p>In Claude on the web or desktop, open <b>Settings → Connectors → Add custom connector</b>. Name it <b>NSF Grants</b>, paste the server URL above and save. Enable the connector in your chat. Managed workspaces may require an administrator.</p><a href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp">Claude connector guide ↗</a></div>
+<div class="setup" hidden><p>Run this in your project directory, then check the connection with <code>claude mcp get nsf-grants</code>.</p><div class="bar"><code id="claude">claude mcp add --transport http nsf-grants https://grant.sequencingmaster.com/mcp</code><button data-copy="claude">Copy</button></div><p><a href="https://code.claude.com/docs/en/mcp">Claude Code guide ↗</a></p></div>
+<div class="setup" hidden><p>Run this in a terminal to add the server to Gemini CLI for your user account. Run <code>gemini mcp list</code> in a trusted project to check the connection.</p><div class="bar"><code id="gemini">gemini mcp add --scope user --transport http nsf-grants https://grant.sequencingmaster.com/mcp</code><button data-copy="gemini">Copy</button></div><p><a href="https://geminicli.com/docs/tools/mcp-server/">Gemini CLI guide ↗</a></p></div>
+<div class="setup" hidden><p>Run this in a terminal, then check with <code>codex mcp list</code>.</p><div class="bar"><code id="codex">codex mcp add nsf-grants --url https://grant.sequencingmaster.com/mcp</code><button data-copy="codex">Copy</button></div></div>
+</section>
+<h2>Try a question</h2>
+<div class="grid">
+<article><code>search_grants</code><p>Filter by keyword, state, award date or funding amount. Get up to 20 records per page.</p><blockquote>Find the five largest quantum research awards in California. Include the university, award date, amount and NSF link.</blockquote></article>
+<article><code>grant_stats</code><p>Get dataset totals, institution count and the most recent refresh time.</p><blockquote>How many awards does the tracker cover? Show the total funding in USD and when the data was last updated.</blockquote></article>
+</div>
+</main>
+<footer>This independent tracker covers awarded grants, not open calls for proposals. Verify details on NSF award pages. Limit of 60 requests per minute per IP at each Cloudflare location. Only send public search terms.</footer>
+<script>
+const tabs = document.querySelectorAll('.tabs button');
+tabs.forEach((tab,i)=>tab.onclick=()=>{
+  tabs.forEach(t=>t.setAttribute('aria-pressed',String(t===tab)));
+  document.querySelectorAll('.setup').forEach((p,j)=>p.hidden=i!==j);
+});
+document.querySelectorAll('[data-copy]').forEach(btn=>{
+  const label=btn.textContent;
+  btn.onclick=async()=>{
+    const el=document.getElementById(btn.dataset.copy);
+    try{await navigator.clipboard.writeText(el.textContent);btn.textContent='Copied!'}
+    catch{getSelection().selectAllChildren(el);btn.textContent='Select & copy'}
+    setTimeout(()=>btn.textContent=label,1800);
+  };
+});
+fetch('/api/stats').then(r=>r.json()).then(s=>{
+  if(!Number.isFinite(s.totalGrants))return;
+  document.getElementById('count').textContent=s.totalGrants.toLocaleString('en-US')+' awards';
+  document.getElementById('coverage').textContent=s.uniqueInstitutions.toLocaleString('en-US')+' institutions';
+  document.getElementById('date').textContent='Updated '+new Date(s.lastUpdated).toLocaleDateString('en-US',{dateStyle:'medium',timeZone:'UTC'});
+}).catch(()=>{});
+</script>
+</body>
+</html>
